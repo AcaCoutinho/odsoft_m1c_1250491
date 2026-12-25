@@ -1,5 +1,5 @@
-# Use the official OpenJDK 21 slim image (Debian-based, Ubuntu-compatible)
-FROM openjdk:21-jdk-slim
+# Java 21 runtime (the openjdk images are no longer published)
+FROM eclipse-temurin:21-jre-alpine
 
 # Set a working directory inside the container
 WORKDIR /app

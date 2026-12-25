@@ -43,6 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import pt.psoft.g1.psoftg1.usermanagement.api.UserView;
 import pt.psoft.g1.psoftg1.usermanagement.api.UserViewMapper;
+import pt.psoft.g1.psoftg1.usermanagement.model.Role;
 import pt.psoft.g1.psoftg1.usermanagement.model.User;
 import pt.psoft.g1.psoftg1.usermanagement.services.CreateUserRequest;
 import pt.psoft.g1.psoftg1.usermanagement.services.UserService;
@@ -98,14 +99,14 @@ public class AuthApi {
     }
 
     /**
-     * signup to the service
-     *
-     * @param request
-     * 
-     * @return
+     * Public signup. It only creates readers: anyone can call it, so it must not give out other roles.
      */
     @PostMapping("register")
     public UserView register(@RequestBody @Valid final CreateUserRequest request) {
+        if (request.getRole() != null && !Role.READER.equals(request.getRole())) {
+            throw new IllegalArgumentException("Only readers can sign up");
+        }
+        request.setRole(Role.READER);
         final var user = userService.create(request);
         return userViewMapper.toUserView(user);
     }

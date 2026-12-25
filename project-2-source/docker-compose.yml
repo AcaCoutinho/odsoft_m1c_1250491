@@ -1,0 +1,50 @@
+# Both services together, each with its own database. Build the jars first (see README.md), then:
+#   docker compose up -d --build
+name: lms
+services:
+  users:
+    image: lmsusers:latest
+    build: ./lms-authnusers
+    environment:
+      SPRING_PROFILES_ACTIVE: instance1,bootstrap
+      SPRING_DATASOURCE_URL: jdbc:postgresql://users-db:5432/users_1
+      # The bootstrap profile recreates the schema on every start; the library refers to these accounts, so keep them
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8084:8080"
+    depends_on:
+      users-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  users-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: users_1
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password # development only, same as application-instance1.properties
+    volumes:
+      - users_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "users_1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  library:
+    image: psoft-g1:latest
+    build: ./psoft-project-2024-g1
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      AUTH_SERVICE_URL: http://users:8080
+      # H2 in a file, so the readers survive a restart like their accounts do
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/app/data/library;IGNORECASE=TRUE
+    ports:
+      - "8080:8080"
+    volumes:
+      - library_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  users_data:
+  library_data:

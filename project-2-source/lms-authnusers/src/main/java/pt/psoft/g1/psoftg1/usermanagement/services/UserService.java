@@ -26,7 +26,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,7 +54,6 @@ public class UserService implements UserDetailsService {
 
     private final ForbiddenNameRepository forbiddenNameRepository;
 
-    private final PasswordEncoder passwordEncoder;
 
     public List<User> findByName(String name) {
         return this.userRepo.findByNameName(name);
@@ -93,9 +91,6 @@ public class UserService implements UserDetailsService {
         }
         }
 
-        // final User user = userEditMapper.create(request);
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        // user.addAuthority(new Role(request.getRole()));
 
         return userRepo.save(user);
     }
@@ -105,6 +100,25 @@ public class UserService implements UserDetailsService {
         final User user = userRepo.getById(id);
         userEditMapper.update(request, user);
 
+        return userRepo.save(user);
+    }
+
+    /** Changes the user's own account; null fields are kept. Roles cannot be changed here. */
+    @Transactional
+    public User updateOwnAccount(final Long id, final UpdateOwnUserRequest request) {
+        final User user = userRepo.getById(id);
+        if (request.username() != null && !request.username().equals(user.getUsername())) {
+            if (userRepo.findByUsername(request.username()).isPresent()) {
+                throw new ConflictException("Username already exists!");
+            }
+            user.setUsername(request.username());
+        }
+        if (request.fullName() != null) {
+            user.setName(request.fullName());
+        }
+        if (request.password() != null) {
+            user.setPassword(request.password());
+        }
         return userRepo.save(user);
     }
 
