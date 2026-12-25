@@ -2,7 +2,7 @@
 
 Cada push corre um pipeline Jenkins que compila, analisa, testa e mede a qualidade. Só um build `SUCCESS` em `dev` ou `main` gera uma imagem Docker e faz deploy; PROD exige aprovação manual. Comparação com o estado inicial em [first-submission.md](../first-submission.md).
 
-## 1. Pipeline (`Jenkinsfile`)
+## 1. Pipeline (`project-1-source/Jenkinsfile`)
 
 | Stage | Branches | O que faz |
 |---|---|---|
@@ -28,7 +28,7 @@ Um quality gate falhado deixa o build `UNSTABLE`, e o deploy não corre:
 
 ## 2. Deploy
 
-![Deployment diagram planeado](/docs/diagrams/system-to-be/deploy-diagram-sys-to-be.png)
+![Deployment diagram planeado](/docs/project-1/diagrams/system-to-be/deploy-diagram-sys-to-be.png)
 
 Por problemas técnicos com as VMs, os ambientes correm numa só máquina:
 

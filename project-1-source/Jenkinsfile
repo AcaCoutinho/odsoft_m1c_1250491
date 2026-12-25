@@ -13,7 +13,7 @@ pipeline {
     }
 
     environment {
-        MVN = 'mvn -B -ntp -f psoft-project-2024-g1'
+        MVN = 'mvn -B -ntp -f project-1-source/psoft-project-2024-g1'
     }
 
     stages {
@@ -93,7 +93,7 @@ pipeline {
                 // Provenance: which branch, build and commit produced this jar and its image (the image only exists for dev/main)
                 writeFile file: 'release.properties',
                     text: "BRANCH=${env.BRANCH_NAME}\nBUILD=${env.BUILD_NUMBER}\nGIT_COMMIT=${env.GIT_COMMIT}\nIMAGE_TAG=${env.BRANCH_NAME}-${env.BUILD_NUMBER}\n"
-                archiveArtifacts artifacts: 'psoft-project-2024-g1/target/psoft-g1-*.jar,release.properties', fingerprint: true
+                archiveArtifacts artifacts: 'project-1-source/psoft-project-2024-g1/target/psoft-g1-*.jar,release.properties', fingerprint: true
             }
         }
 
@@ -112,7 +112,7 @@ pipeline {
                 stage('Image') {
                     options { timeout(time: 10, unit: 'MINUTES') }
                     // The commit goes into the image so smoke tests and deploys can check which build is running.
-                    steps { sh 'docker build --build-arg GIT_COMMIT=$GIT_COMMIT -t psoft-g1:$IMAGE_TAG psoft-project-2024-g1' }
+                    steps { sh 'docker build --build-arg GIT_COMMIT=$GIT_COMMIT -t psoft-g1:$IMAGE_TAG project-1-source/psoft-project-2024-g1' }
                 }
                 stage('Smoke Tests') {
                     // The new image runs in a throwaway container (random host port) once per profile, before any environment gets it:
@@ -194,7 +194,7 @@ def deploy(String appEnv, int port) {
     lock(resource: "psoft-g1-${appEnv}") {
         withEnv(["PROJECT=app-${appEnv}", "SPRING_PROFILE=${appEnv}", "APP_PORT=${port}"]) {
             sh '''
-                COMPOSE="docker compose -p $PROJECT -f psoft-project-2024-g1/docker-compose.yml"
+                COMPOSE="docker compose -p $PROJECT -f project-1-source/psoft-project-2024-g1/docker-compose.yml"
                 # Empty on the first deploy: there is nothing to roll back to
                 PREVIOUS=$($COMPOSE ps -q app | xargs -r docker inspect --format '{{.Config.Image}}')
                 $COMPOSE up -d

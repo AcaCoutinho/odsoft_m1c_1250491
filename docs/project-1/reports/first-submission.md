@@ -19,11 +19,11 @@ No início corriam 102 testes em 21 classes: 89 unitários do modelo de domínio
 
 No início não havia pipeline nem deploy: a aplicação só corria localmente.
 
-![Deployment diagram do estado inicial](/docs/diagrams/system-as-is/deploy-diagram-sys-as-is.png)
+![Deployment diagram do estado inicial](/docs/project-1/diagrams/system-as-is/deploy-diagram-sys-as-is.png)
 
 Agora um pipeline Jenkins faz deploy em DEV (branches `dev` e `main`) e, após aprovação manual com email, em PROD (só `main`). A solução planeada usava três VMs:
 
-![Deployment diagram planeado](/docs/diagrams/system-to-be/deploy-diagram-sys-to-be.png)
+![Deployment diagram planeado](/docs/project-1/diagrams/system-to-be/deploy-diagram-sys-to-be.png)
 
 Por problemas técnicos com as VMs, os ambientes foram simulados numa só máquina:
 

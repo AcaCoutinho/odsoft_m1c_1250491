@@ -53,7 +53,7 @@ A API expõe **50 endpoints REST** em 7 controllers:
 
 Não existe uma estratégio de deploy para o projeto atualmente. O projeto apenas corre locamente.
 
-![Deploy Diagram System as Is](/docs/diagrams/system-as-is/deploy-diagram-sys-as-is.png)
+![Deploy Diagram System as Is](/docs/project-1/diagrams/system-as-is/deploy-diagram-sys-as-is.png)
 
 ## 3. Práticas de build e de teste
 
@@ -107,9 +107,9 @@ Os relatórios desta secção e da secção 5 foram gerados com os plugins de me
 | Surefire | 93 | 0 | 4,4 s |
 | Failsafe | 9 | 0 | 5,8 s |
 
-![Relatório Surefire](/docs/reports/sys-as-is/surefire-report.png)
+![Relatório Surefire](/docs/project-1/reports/sys-as-is/surefire-report.png)
 
-![Relatório Failsafe](/docs/reports/sys-as-is/failsafe-report.png)
+![Relatório Failsafe](/docs/project-1/reports/sys-as-is/failsafe-report.png)
 
 ### 4.2 Cobertura
 
@@ -128,7 +128,7 @@ Cobertura medida com o JaCoCo, com os testes unitários e de integração juntos
 - **`configuration`:** tem 97%, mas só porque o contexto Spring arranca no `PsoftG1ApplicationTests`. Nenhum teste verifica estas classes (ver 4.3).
 - **`bootstrapping`:** tem 0%, porque o perfil `bootstrap` não está ativo nos testes.
 
-![Relatório JaCoCo](/docs/reports/sys-as-is/jacoco-report.png)
+![Relatório JaCoCo](/docs/project-1/reports/sys-as-is/jacoco-report.png)
 
 ### 4.3 Eficácia (mutation testing)
 
@@ -147,7 +147,7 @@ Mutation testing com o PIT, só com os testes unitários (as classes `*Integrati
 - **`configuration`:** 99% de cobertura de linhas, mas só 7% de mutation coverage e 8% de test strength. Confirma que a cobertura vem só do arranque do contexto.
 - **Modelo:** entre 11% (`usermanagement.model`) e 71% (`genremanagement.model`) de mutation coverage.
 
-![Relatório PIT](/docs/reports/sys-as-is/pit-test-coverage-report.png)
+![Relatório PIT](/docs/project-1/reports/sys-as-is/pit-test-coverage-report.png)
 
 ## 5. Indicadores de qualidade
 
@@ -173,5 +173,5 @@ O PMD, com o ruleset por defeito do `maven-pmd-plugin`, encontra **63 violaçõe
 
 A violação mais grave (prioridade 2) é um `AvoidBranchingStatementAsLastInLoop` em `shared/services/FileStorageService.java:135`. O mesmo ficheiro tem mais duas de prioridade 3: uma variável local e um método privado que não são usados. As restantes são sobretudo imports não usados, ou seja, código morto sem impacto funcional.
 
-![Relatório PMD](/docs/reports/sys-as-is/pmd-report.png)
+![Relatório PMD](/docs/project-1/reports/sys-as-is/pmd-report.png)
 
