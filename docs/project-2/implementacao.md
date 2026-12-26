@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary foi testado num Mac e ainda não correu em `illu`. O controlo da release por feature flag ainda não existe.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary promoveu a primeira versão em `illu` em 2026-12-26; a revogação só foi provocada num Mac. O controlo da release por feature flag ainda não existe.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -868,9 +868,21 @@ Num Mac, em 2026-12-26, com staging e prod a correr ao mesmo tempo, 2 instância
 | Deploy interrompido (SIGTERM) a 10% | Canary retirado; 0 falhas em 1 103 pedidos |
 | Deploy morto (SIGKILL) a 10% | O canary fica; o deploy seguinte retira-o. 0 falhas em 841 pedidos |
 
-Na primeira medição, 1 dos 4 223 pedidos do cliente ficou sem ligação, antes de o canary existir. Repetindo só `docker stack deploy`, o erro volta a aparecer a partir do Mac e não a partir de um contentor na rede da máquina Linux (0 em 722). Aponta para o encaminhamento de portas do Docker Desktop; confirmar em `illu`.
+Na primeira medição, 1 dos 4 223 pedidos do cliente ficou sem ligação, antes de o canary existir. Repetindo só `docker stack deploy`, o erro volta a aparecer a partir do Mac e não a partir de um contentor na rede da máquina Linux (0 em 722). Aponta para o encaminhamento de portas do Docker Desktop: em `illu` não apareceu.
 
-Falta correr em `illu`, a partir do Jenkins.
+Primeiro lançamento com canary em `illu`, pelos pipelines da `main`, com o commit `45d1952`. Medido a partir de outra máquina, com cerca de 2 pedidos por segundo a cada porta:
+
+| Serviço | Primeira resposta da versão nova | Última da antiga | Falhas nesse intervalo |
+|---|---|---|---|
+| Utilizadores, staging | 18:51:55 | 18:54:23 | 0 |
+| Biblioteca, staging | 18:56:59 | 18:59:16 | 0 |
+| Biblioteca, prod | 19:01:54 | 19:04:05 | 0 |
+
+- A versão nova respondeu a 12% a 14% dos pedidos no minuto do primeiro passo e a 46% a 50% no do segundo. São minutos inteiros, que não coincidem exatamente com os passos.
+- Os utilizadores também chegaram a prod, sem medição do canary.
+- **Houve uma interrupção de cerca de 5 s em cada ambiente** (18:51:10 em staging, 18:56:28 em prod), antes do canary: o `gateway.yml` mudou e o Swarm parou o proxy antigo antes de arrancar o novo. Perderam-se 8 a 9 pedidos por porta. Só acontece quando a configuração do proxy muda.
+
+Falta demonstrar a revogação em `illu`.
 
 ### Verificações em Compose
 
@@ -972,5 +984,6 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 | O canary só mede respostas 5xx e os smoke tests | Um erro de lógica que responda 200 passa | Cobrir com testes; alargar os smoke tests |
 | Os pedidos gerados no canary são só de leitura, num endpoint | Um erro noutro endpoint só é visto com tráfego real | Variar os pedidos nas campanhas de carga |
 | O job de inicialização altera o esquema antes do canary | Revogar o canary não desfaz o esquema | Só alterações compatíveis com a versão anterior |
+| Mudar o `gateway.yml` reinicia o proxy | Cerca de 5 s sem resposta nos dois serviços do ambiente | Arrancar o novo antes de parar o antigo (`start-first`), com health check |
 | O ficheiro dos pesos está dentro de um só proxy | Não serve para vários nós ou proxies | Assumir; um só nó |
 | O deploy precisa do registo do GitHub | Com ele em baixo não há versões novas; as que estão a correr continuam | Aceitar |

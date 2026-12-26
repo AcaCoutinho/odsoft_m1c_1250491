@@ -66,7 +66,7 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois; publicação no registo e deploy por digest, nos pipelines | Primeira publicação a partir do Jenkins |
 | Ambientes | dev, staging e prod definidos em `stack/` e `environments/`, em Docker Swarm, a correr em `illu` | Demonstrar em `illu` a destruição e recriação |
 | Health check | `/actuator/health` e `HEALTHCHECK` nos dois serviços | Estado não saudável demonstrado em prod |
-| Rollout | Canary em staging e prod, com revogação automática, testado num Mac | Correr em `illu` e guardar as provas |
+| Rollout | Canary em staging e prod, com revogação automática; primeira promoção em `illu` | Demonstrar a revogação em `illu` e guardar os logs |
 | Rollback | O Swarm repõe a versão anterior se a nova não ficar saudável; `deploy.sh`, se falhar os smoke tests | Demonstrar em prod, em `illu` |
 | Aprovação | Email e `input` no Projeto 1, com link para o Jenkins | Link para o serviço implantado; rejeição e expiração demonstradas |
 | Release, carga e falhas | Nada | Tudo |
@@ -139,7 +139,7 @@ Os ambientes usam Docker Swarm desde 2026-12-26, com atualização gradual e rol
 - [ ] **Smoke tests** em dev e staging: saúde, versão, login e um pedido autenticado à biblioteca. Demonstrar uma falha que bloqueia a progressão.
 - [ ] **Health checks** em prod, com intervalos e limites justificados e um caso não saudável demonstrado.
 - [ ] **Rollback automático** para a versão anterior quando a política de health check falha. Demonstrar com uma imagem defeituosa.
-- [ ] **Rollout:** uma estratégia, canary ou blue/green. Rolling update só conta em grupos de três. Canary pronto em 2026-12-26 e testado num Mac; falta correr em `illu`. Decisões em [implementacao.md](implementacao.md#canary).
+- [x] **Rollout:** uma estratégia, canary ou blue/green. Rolling update só conta em grupos de três. Canary a correr em `illu` desde 2026-12-26. Decisões em [implementacao.md](implementacao.md#canary).
 - [ ] **Testes de carga em staging:** perfil, dados, critérios de aceitação, latência, débito e erros.
 - [ ] **Escalabilidade por script** que decide o número de réplicas com base nas medições. Registar réplicas antes e depois e medir de novo. Tem de aumentar e também reduzir (NFR 2).
 
@@ -229,7 +229,7 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 | 4 | dev, staging e prod no servidor remoto (feito); smoke tests e health checks | 2.1, 3.3, 3.6, 3.7 | 1, 3 |
 | 5 | Deploy automático de A, aprovação de B, rollback automático | 3.1, 3.2 | 4 |
 | 6 | Contratos e gates nos dois pipelines (feito) | 1.4 | 3 |
-| 7 | Proxy com pesos, canary, exposição gradual e revogação (código feito; falta `illu`) | 3.8, 4.1, 4.2 | 4 |
+| 7 | Proxy com pesos, canary, exposição gradual e revogação (feito; falta demonstrar a revogação em `illu`) | 3.8, 4.1, 4.2 | 4 |
 | 8 | Feature flag: dark launch, kill switch e beta | 4.3, 4.4 | 4 |
 | 9 | Protocolo, campanhas e script de escala | 3.4, 3.5 | 4, 7 |
 | 10 | Relatório e ensaio da demonstração | todos | todos |
