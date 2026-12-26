@@ -60,11 +60,11 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Tema | Já existe | Falta |
 |---|---|---|
 | Serviços | `lms-authnusers` (contas, login, JWT) e `psoft-project-2024-g1` (biblioteca), ligados por REST | |
-| Pipeline | Um Jenkinsfile por serviço, até prod, a correr em `illu`; gate de contratos | Correr o gate de contratos em `illu` |
+| Pipeline | Um Jenkinsfile por serviço, até prod, a correr em `illu`; gate de contratos | Mostrar em `illu` um contrato incompatível |
 | Análise, cobertura e mutação | Plugins e gates nos dois serviços | |
 | Testes | Unitários e de integração nos dois; de sistema só na biblioteca; de contrato entre os dois | |
-| Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois | Publicação num registo |
-| Ambientes | dev, staging e prod definidos em `stack/` e `environments/`, em Docker Swarm | Passar `illu` de Compose para Swarm; demonstrar em `illu` a destruição e recriação |
+| Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois; publicação no registo e deploy por digest, nos pipelines | Primeira publicação a partir do Jenkins |
+| Ambientes | dev, staging e prod definidos em `stack/` e `environments/`, em Docker Swarm, a correr em `illu` | Demonstrar em `illu` a destruição e recriação |
 | Health check | `/actuator/health` e `HEALTHCHECK` nos dois serviços | Estado não saudável demonstrado em prod |
 | Rollback | O Swarm repõe a versão anterior se a nova não ficar saudável; `deploy.sh`, se falhar os smoke tests | Demonstrar em prod, em `illu` |
 | Aprovação | Email e `input` no Projeto 1, com link para o Jenkins | Link para o serviço implantado; rejeição e expiração demonstradas |
@@ -104,7 +104,7 @@ Cada ambiente gera as suas passwords e chaves JWT, fora do git. A chave privada 
 
 - [ ] Um Jenkinsfile por serviço, com jobs separados. Uma alteração num serviço não pode obrigar a implantar o outro.
 - [ ] Análise estática, testes unitários (pelo menos 2 classes) e mutação em classes de domínio, nos dois serviços, com gates que bloqueiam o deploy.
-- [x] **Contratos** (feito em 2026-12-26; falta correr em `illu`). O consumidor é a biblioteca (`AuthServiceClient`) e o fornecedor é o serviço de utilizadores:
+- [x] **Contratos** (feito em 2026-12-26, a correr em `illu`). O consumidor é a biblioteca (`AuthServiceClient`) e o fornecedor é o serviço de utilizadores:
 
   | Interação | Casos a cobrir |
   |---|---|
@@ -124,7 +124,7 @@ Cada ambiente gera as suas passwords e chaves JWT, fora do git. A chave privada 
 - [ ] Dev, staging e prod criados a partir de ficheiros versionados: serviços, redes, volumes, parâmetros e segredos.
 - [ ] Pelo menos 2 instâncias de cada serviço em prod e outras 2, separadas, em staging.
 - [ ] Demonstrar que o ambiente se destrói e recria só com os ficheiros e um comando.
-- [ ] Publicar cada imagem num registo, sem expor credenciais. Usar tags que não se reescrevem e implantar por digest.
+- [ ] Publicar cada imagem num registo, sem expor credenciais. Usar tags que não se reescrevem e implantar por digest. Código pronto em 2026-12-26 e testado com um registo local; falta correr em `illu`.
 - [ ] Construir uma só vez: a mesma imagem passa por dev, staging e prod.
 
 Os ambientes usam Docker Swarm desde 2026-12-26, com atualização gradual e rollback automático. Um único nó cumpre os requisitos, mas não tolera a falha da máquina: registar isso como limitação.
@@ -227,7 +227,7 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 | 3 | Pipelines dos dois serviços (feitos, a correr em `illu`), imagens no registo | 1.1, 1.2, 1.3, 1.5, 2.2 | 2 |
 | 4 | dev, staging e prod no servidor remoto (feito); smoke tests e health checks | 2.1, 3.3, 3.6, 3.7 | 1, 3 |
 | 5 | Deploy automático de A, aprovação de B, rollback automático | 3.1, 3.2 | 4 |
-| 6 | Contratos e gates nos dois pipelines (feito; falta correr em `illu`) | 1.4 | 3 |
+| 6 | Contratos e gates nos dois pipelines (feito) | 1.4 | 3 |
 | 7 | Proxy com pesos, canary, exposição gradual e revogação | 3.8, 4.1, 4.2 | 4 |
 | 8 | Feature flag: dark launch, kill switch e beta | 4.3, 4.4 | 4 |
 | 9 | Protocolo, campanhas e script de escala | 3.4, 3.5 | 4, 7 |

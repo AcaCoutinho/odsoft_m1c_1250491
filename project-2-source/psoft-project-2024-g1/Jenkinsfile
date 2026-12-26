@@ -1,8 +1,9 @@
 // CI pipeline for the library service of project 2 (its own Multibranch Pipeline job, Script Path project-2-source/psoft-project-2024-g1/Jenkinsfile).
 // Every branch: build, static analysis, unit and integration tests, coverage, mutation testing, archive.
-// dev and main -> Docker image + deploy to DEV with smoke tests. Every deploy first checks the contracts (contracts.sh).
+// dev and main -> Docker image published to the registry + deploy to DEV with smoke tests. Every deploy first checks the contracts (contracts.sh).
 // main only    -> the same image goes to STAGING and then to PROD (automatically).
 // Needs JDK 21, Docker in Swarm mode and the secret file credentials lms-<env>-secrets, created with ./env.sh <env> secrets.
+// Also needs the username and password credential lms-registry, whose password is a GitHub token with write:packages.
 
 pipeline {
     agent any
@@ -112,15 +113,15 @@ pipeline {
                             anyOf { branch 'dev'; branch 'main' }
                         }
                     }
-                    environment {
-                        // The tag is the commit, so an image can always be traced to its code
-                        IMAGE = "lms-library:${env.GIT_COMMIT.substring(0, 12)}"
-                    }
                     stages {
                         stage('Image') {
                             options { timeout(time: 10, unit: 'MINUTES') }
                             steps {
-                                sh 'docker build --build-arg GIT_COMMIT=$GIT_COMMIT -t $IMAGE $DIR'
+                                // <registry>/lms-<service>:<commit>@<digest>: the same bytes go to every environment
+                                withRegistry {
+                                    script { env.IMAGE = sh(returnStdout: true, script: 'project-2-source/publish.sh $SERVICE').trim() }
+                                }
+                                echo "Published ${env.IMAGE}"
                             }
                         }
                         stage('DEV') {
@@ -128,7 +129,7 @@ pipeline {
                             steps {
                                 deploy('dev')
                                 // Keeps the 5 newest images of this service; rmi refuses the ones used by a container
-                                sh "docker images lms-$SERVICE --format '{{.Repository}}:{{.Tag}}' | tail -n +6 | xargs -r docker rmi || true"
+                                sh 'docker images -q "${IMAGE%:*@*}" | awk "!seen[\\$0]++" | tail -n +6 | xargs -r docker rmi || true'
                             }
                         }
                         stage('STAGING') {
@@ -162,7 +163,7 @@ def serviceChanged() {
     return 0 != sh(returnStatus: true, script: '''
         git diff --quiet $GIT_PREVIOUS_SUCCESSFUL_COMMIT $GIT_COMMIT -- $DIR project-2-source/environments \\
             project-2-source/stack/gateway.yml project-2-source/stack/$SERVICE.yml project-2-source/stack/$SERVICE-init.yml \\
-            project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh \\
+            project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh project-2-source/publish.sh \\
             project-2-source/contracts project-2-source/contracts.sh
     ''')
 }
@@ -173,7 +174,23 @@ def deploy(String target) {
     lock("lms-${target}") {
         sh "project-2-source/contracts.sh ${target} \$SERVICE"
         withCredentials([file(credentialsId: "lms-${target}-secrets", variable: 'SECRETS_FILE')]) {
-            sh "project-2-source/deploy.sh ${target} \$SERVICE \$IMAGE \$GIT_COMMIT"
+            withRegistry {
+                sh "project-2-source/deploy.sh ${target} \$SERVICE \$IMAGE \$GIT_COMMIT"
+            }
+        }
+    }
+}
+
+// Logs in to the registry only while body runs. The login goes to a folder of this build, not to the home of the jenkins user.
+def withRegistry(Closure body) {
+    withCredentials([usernamePassword(credentialsId: 'lms-registry', usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_TOKEN')]) {
+        withEnv(["DOCKER_CONFIG=${pwd(tmp: true)}/docker"]) {
+            try {
+                sh 'set +x; printf %s "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin'
+                body()
+            } finally {
+                sh 'rm -rf "$DOCKER_CONFIG"'
+            }
         }
     }
 }
