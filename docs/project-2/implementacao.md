@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes e um pipeline por serviço até dev. Implantação em `illu`, staging e prod no pipeline, rollout e release ainda não existem. Tudo foi testado num Mac; os Jenkinsfiles ainda não correram num Jenkins.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes e um pipeline por serviço até dev. Os dois pipelines já implantam em dev, em `illu`. Staging e prod em `illu`, rollout e release ainda não existem; os três ambientes juntos só foram testados num Mac.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -750,6 +750,16 @@ Verificações do `deploy.sh`, em dev:
 | Imagem com o commit errado | Falha e repõe a versão anterior |
 | Utilizadores a assinar com outra chave | O smoke test falha e repõe a versão anterior |
 
+Verificações em `illu`, com o commit `8822096`:
+
+| Verificação | Resultado |
+|---|---|
+| `lms-users/dev` #2, do build ao deploy em dev | Passa em 3 min 8 s |
+| `lms-library/dev` #3, do build ao deploy em dev | Passa em 3 min 27 s, com os dois jobs em simultâneo |
+| Pipeline sem a credencial `lms-dev-secrets` | Falha na etapa DEV, antes de criar contentores |
+| Smoke tests a partir de outra máquina (portas 8180 e 8184) | Passam; os dois serviços indicam o commit certo |
+| Aplicações do Projeto 1 (8081 e 8082) | Continuam a responder |
+
 São verificações pontuais, não campanhas. O protocolo e as medições exigidos por C1 e C2 estão por fazer.
 
 ## 10. Limitações
@@ -765,4 +775,4 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 | Tráfego sem HTTPS | Tokens e passwords passam em claro para lá do Tailscale | Manter o acesso só pelo Tailscale, ou configurar TLS |
 | O rollback de `deploy.sh` só atua durante o deploy | Uma falha posterior não é revertida | Política de saúde em prod, passo 5 |
 | Imagens só na máquina do Jenkins | Sem histórico nem cópia noutro sítio | Registo de imagens, passo 3 |
-| Ainda não correu em `illu` | O comportamento lá não está confirmado | Passo 4 |
+| Em `illu` só corre dev, com uma instância por serviço | Staging e prod, com duas, não estão confirmados lá | Passo 4 |

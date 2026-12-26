@@ -116,7 +116,7 @@ Configurar o Jenkins:
 1. A máquina precisa de JDK 21, Maven, Docker e Compose, com o utilizador `jenkins` no grupo `docker`.
 2. Plugins, os mesmos do Projeto 1: Warnings, Coverage, JUnit, Lockable Resources e Credentials Binding.
 3. Gerar os segredos de dev com `./env.sh dev secrets` e carregar `environments/dev.secrets` como credencial do tipo *Secret file*, com o ID `lms-dev-secrets`.
-4. Criar dois jobs *Multibranch Pipeline* para este repositório, com o *Script Path* `project-2-source/lms-authnusers/Jenkinsfile` e `project-2-source/psoft-project-2024-g1/Jenkinsfile`.
+4. Criar dois jobs *Multibranch Pipeline* para este repositório, com o *Script Path* `project-2-source/lms-authnusers/Jenkinsfile` e `project-2-source/psoft-project-2024-g1/Jenkinsfile`. Não duplicar o job do Projeto 1: a cópia arranca logo o pipeline antigo na `main`.
 5. Correr primeiro o dos utilizadores: os smoke tests da biblioteca fazem login nele.
 
 Os passos do deploy também correm à mão:
