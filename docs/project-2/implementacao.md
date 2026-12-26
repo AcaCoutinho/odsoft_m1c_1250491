@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes e um pipeline por serviço até prod. Os três ambientes correm em `illu`, implantados pelos pipelines. Rollout e release ainda não existem.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em `illu`, implantados pelos pipelines. Rollout e release ainda não existem.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -690,6 +690,36 @@ input {
 - A espera ocorre fora do `lock`, por isso não bloqueia os deploys da biblioteca. Ocupa, no entanto, um executor do Jenkins, e os builds seguintes da `main` dos utilizadores esperam pela decisão.
 - Os smoke tests da biblioteca precisam dos utilizadores no mesmo ambiente. No primeiro lançamento, os utilizadores têm de ser aprovados antes de a biblioteca chegar a prod.
 
+### Contratos
+
+A biblioteca (consumidor) declara o que usa dos utilizadores (fornecedor), com Pact.
+
+| Decisão | Porquê | Custo |
+|---|---|---|
+| Contratos no git, em `contracts/` | A versão do contrato é o commit; não há mais um serviço para manter | Só funciona porque os dois serviços partilham o repositório |
+| Sem Pact Broker | `contracts.sh` responde à mesma pergunta que o `can-i-deploy`: esta versão é compatível com a que está no ambiente? | Volta a compilar o fornecedor em cada verificação, em vez de consultar um resultado guardado |
+| Verificar contra a versão implantada, e não contra a última | Os serviços são implantados em separado, e prod pode ter uma versão antiga do outro | O outro serviço tem de ser implantado primeiro quando a mudança depende dele |
+| Só os campos que a biblioteca lê | Os utilizadores podem acrescentar campos sem quebrar nada | |
+
+O contrato REST cobre 8 interações:
+
+| Pedido | Casos |
+|---|---|
+| `POST /api/public/register` | 200, 409, 400 com `details` |
+| `GET /api/users/me` | 200, 401 |
+| `PATCH /api/users/me` | 200, 409, 400 com `details` |
+
+O formato do token é um segundo contrato, do tipo mensagem: o token chega à biblioteca pelo cliente, e não por uma chamada entre os serviços. Exige `sub` no formato `id,username` e o papel em `roles`.
+
+1. **Consumidor:** `UsersContractIntegrationTest` corre o `AuthServiceClient` real contra um servidor simulado do Pact, que escreve o contrato. `TokenContractIntegrationTest` faz o mesmo com o código que lê o token.
+2. **Fornecedor:** `LibraryContractIntegrationTest` repete os pedidos no serviço de utilizadores, com base de dados e segurança reais. Os estados, como "a reader is logged in", criam os dados e devolvem um token válido.
+3. **Contrato atualizado:** o pipeline da biblioteca falha se os testes gerarem um contrato diferente do que está no commit.
+4. **Gate:** nos dois pipelines, `contracts.sh` corre antes de cada deploy em dev, staging e prod, dentro do mesmo `lock`. Assim o outro serviço não muda entre a verificação e o deploy.
+
+`contracts.sh` lê o commit do outro serviço no contentor em execução. Junta depois o código dos utilizadores de um commit com os contratos da biblioteca do outro, e corre a verificação. Se não conseguir verificar, também bloqueia.
+
+Um contrato não garante o comportamento completo nem que as chaves dos JWT coincidem: isso continua a cargo dos smoke tests.
+
 ### `deploy.sh`
 
 [deploy.sh](../../project-2-source/deploy.sh) guarda a imagem em execução, arranca a nova e verifica-a:
@@ -734,8 +764,8 @@ O `pom.xml` dos utilizadores recebeu os mesmos plugins: Surefire (unitários), F
 
 | Conjunto | Resultado |
 |---|---|
-| Utilizadores, H2 | 44 unitários (1 ignorado) e 21 de integração (1 ignorado), sem falhas |
-| Biblioteca, H2 | 299 unitários (5 ignorados) e 108 de integração e sistema (4 ignorados), sem falhas |
+| Utilizadores, H2 | 44 unitários (1 ignorado) e 30 de integração (1 ignorado), 9 deles de contrato, sem falhas |
+| Biblioteca, H2 | 299 unitários (5 ignorados) e 117 de integração e sistema (4 ignorados), 9 deles de contrato, sem falhas |
 | Biblioteca, PostgreSQL | 391 sem os de sistema (9 ignorados) e 16 de sistema, sem falhas |
 
 Testes acrescentados e o que protegem:
@@ -780,6 +810,19 @@ Verificações do `deploy.sh`, em dev:
 | Imagem com o commit errado | Falha e repõe a versão anterior |
 | Utilizadores a assinar com outra chave | O smoke test falha e repõe a versão anterior |
 
+Verificações do `contracts.sh`, num Mac, com contentores que só indicam o commit "implantado":
+
+| Situação | Resultado |
+|---|---|
+| Os dois serviços na versão atual, nos dois sentidos | Compatível |
+| Utilizadores mudam `fullName` para `name` no JSON | Bloqueia: `missing the following keys: fullName` |
+| Utilizadores tiram o id do `sub` do token | Bloqueia: `Expected 'ana@mail.pt' to match '\d+,.+'` |
+| Biblioteca passa a exigir o campo `role` | Bloqueia: `missing the following keys: role` |
+| Biblioteca implantada anterior aos contratos | Usa os contratos atuais |
+| Utilizadores implantados anteriores aos contratos | Bloqueia e pede para os implantar primeiro |
+| Commit implantado desconhecido | Bloqueia |
+| Outro serviço ainda não implantado | Passa, sem nada para verificar |
+
 Verificações em `illu`, com o commit `8822096`:
 
 | Verificação | Resultado |
@@ -807,7 +850,7 @@ Primeiro lançamento a partir da `main`, em `illu`, com o commit `e000fc3`:
 | Os dois jobs a chegar a prod ao mesmo tempo | A biblioteca esperou pelo `lock` dos utilizadores |
 | Smoke tests em staging e prod a partir de outra máquina | Passam nos dois serviços |
 
-Por testar no Jenkins: a rejeição, a expiração e o rollback em prod.
+Por testar no Jenkins: os contratos, a rejeição, a expiração e o rollback em prod.
 
 São verificações pontuais, não campanhas. O protocolo e as medições exigidos por C1 e C2 estão por fazer.
 

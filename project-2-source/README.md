@@ -106,7 +106,7 @@ Cada serviço tem o seu `Jenkinsfile`, na pasta do serviço, e o seu job no Jenk
 
 | Branch | O que corre |
 |---|---|
-| Todas | Build, análise estática, testes unitários e de integração, cobertura, mutação, arquivo do jar |
+| Todas | Build, análise estática, testes unitários, de integração e de contrato, cobertura, mutação, arquivo do jar |
 | `dev` e `main` | O mesmo, mais a imagem (com o commit como tag) e o deploy em dev |
 | `main` | O mesmo, mais o deploy da mesma imagem em staging e depois em prod: automático na biblioteca, com aprovação nos utilizadores |
 
@@ -132,6 +132,31 @@ Os passos do deploy também correm à mão:
 ```
 
 `deploy.sh` troca só o serviço indicado, confirma a saúde e o commit de cada instância e corre os smoke tests. Se algo falhar, repõe a imagem anterior e termina com erro.
+
+## Contratos
+
+A biblioteca é o consumidor e os utilizadores o fornecedor. Os contratos (Pact) estão em [contracts/](contracts/) e são gerados pelos testes da biblioteca: não se editam à mão.
+
+Quando a biblioteca passa a precisar de outra coisa, mudar o teste, gerar os contratos e incluí-los no commit:
+
+```bash
+mvn -f psoft-project-2024-g1/pom.xml verify -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -Dit.test='*ContractIntegrationTest'
+```
+
+Verificar os utilizadores contra os contratos:
+
+```bash
+mvn -f lms-authnusers/pom.xml verify -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -Dit.test='*ContractIntegrationTest'
+```
+
+Antes de cada deploy, os pipelines correm `contracts.sh`, que compara o commit atual com a versão do outro serviço em execução nesse ambiente:
+
+```bash
+./contracts.sh dev library
+```
+
+- **Primeira vez:** os utilizadores têm de chegar primeiro a cada ambiente. Até lá, o pipeline da biblioteca falha com `deploy the users service first`; depois, repete-se o build.
+- **Mudança incompatível:** fazê-la em passos, com um deploy entre eles. Os utilizadores aceitam o formato antigo e o novo, a biblioteca passa ao novo, os utilizadores retiram o antigo.
 
 ## Testar a biblioteca em PostgreSQL
 

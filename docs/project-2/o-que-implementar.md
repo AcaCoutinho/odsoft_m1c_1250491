@@ -60,9 +60,9 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Tema | Já existe | Falta |
 |---|---|---|
 | Serviços | `lms-authnusers` (contas, login, JWT) e `psoft-project-2024-g1` (biblioteca), ligados por REST | |
-| Pipeline | Um Jenkinsfile por serviço, até prod, a correr em `illu` | Contratos |
+| Pipeline | Um Jenkinsfile por serviço, até prod, a correr em `illu`; gate de contratos | Correr o gate de contratos em `illu` |
 | Análise, cobertura e mutação | Plugins e gates nos dois serviços | |
-| Testes | Unitários e de integração nos dois; de sistema só na biblioteca | Testes de contrato |
+| Testes | Unitários e de integração nos dois; de sistema só na biblioteca; de contrato entre os dois | |
 | Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois | Publicação num registo |
 | Ambientes | dev, staging e prod definidos em `docker-compose.yml` e `environments/`, a correr em `illu` | Demonstrar em `illu` a destruição e recriação |
 | Health check | `/actuator/health` e `HEALTHCHECK` nos dois serviços | Estado não saudável demonstrado em prod |
@@ -105,7 +105,7 @@ Cada ambiente gera as suas passwords e chaves JWT, fora do git. A chave privada 
 
 - [ ] Um Jenkinsfile por serviço, com jobs separados. Uma alteração num serviço não pode obrigar a implantar o outro.
 - [ ] Análise estática, testes unitários (pelo menos 2 classes) e mutação em classes de domínio, nos dois serviços, com gates que bloqueiam o deploy.
-- [ ] **Contratos.** O consumidor é a biblioteca (`AuthServiceClient`) e o fornecedor é o serviço de utilizadores:
+- [x] **Contratos** (feito em 2026-12-26; falta correr em `illu`). O consumidor é a biblioteca (`AuthServiceClient`) e o fornecedor é o serviço de utilizadores:
 
   | Interação | Casos a cobrir |
   |---|---|
@@ -117,7 +117,7 @@ Cada ambiente gera as suas passwords e chaves JWT, fora do git. A chave privada 
   - A verificação bloqueia a progressão nos **dois** pipelines, contra as versões que estão no ambiente de destino.
   - Demonstrar uma incompatibilidade, por exemplo renomear `fullName` na resposta.
   - O formato do JWT (subject `id,username` e papéis) também é uma dependência entre serviços e merece um teste.
-  - Proposta: Pact com Pact Broker, que guarda versões e responde se uma versão pode ser implantada.
+  - Feito com Pact, com os contratos no git e `contracts.sh` em vez do Pact Broker. Decisões em [implementacao.md](implementacao.md#contratos).
 - [ ] Imagem construída no pipeline com tag ligada ao commit, nos dois serviços.
 
 ### 4.2 Ambiente como código e registo (20%)
@@ -228,7 +228,7 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 | 3 | Pipelines dos dois serviços (feitos, a correr em `illu`), imagens no registo | 1.1, 1.2, 1.3, 1.5, 2.2 | 2 |
 | 4 | dev, staging e prod no servidor remoto (feito); smoke tests e health checks | 2.1, 3.3, 3.6, 3.7 | 1, 3 |
 | 5 | Deploy automático de A, aprovação de B, rollback automático | 3.1, 3.2 | 4 |
-| 6 | Contratos e gates nos dois pipelines | 1.4 | 3 |
+| 6 | Contratos e gates nos dois pipelines (feito; falta correr em `illu`) | 1.4 | 3 |
 | 7 | Proxy com pesos, canary, exposição gradual e revogação | 3.8, 4.1, 4.2 | 4 |
 | 8 | Feature flag: dark launch, kill switch e beta | 4.3, 4.4 | 4 |
 | 9 | Protocolo, campanhas e script de escala | 3.4, 3.5 | 4, 7 |
