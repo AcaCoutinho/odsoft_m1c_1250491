@@ -87,7 +87,7 @@ Podem correr todos na mesma máquina: cada um tem a sua rede, bases de dados, vo
 `./env.sh <ambiente> <argumentos>` corre o `docker compose` nesse ambiente. Em staging e prod usa-se a imagem já construída e testada, nunca uma nova:
 
 ```bash
-LIBRARY_IMAGE=psoft-g1:latest USERS_IMAGE=lmsusers:latest ./env.sh staging up -d --no-build
+LIBRARY_IMAGE=lms-library:latest USERS_IMAGE=lms-users:latest ./env.sh staging up -d --no-build
 ```
 
 Para implantar só um serviço, indica-se o nome no fim (`library` ou `users`). O outro não é reiniciado. As instâncias do serviço implantado ainda são substituídas sem coordenação, por isso pode haver uma interrupção.
@@ -99,6 +99,37 @@ Para implantar só um serviço, indica-se o nome no fim (`library` ou `users`). 
 - As bases de dados guardam a password com que foram criadas: perder o ficheiro implica repô-la ou apagar os volumes. Por isso o comando nunca o substitui.
 - No Jenkins, o ficheiro vem de uma credencial: `SECRETS_FILE=<caminho absoluto> ./env.sh prod up -d --no-build`.
 - Os contentores recebem os segredos em `/run/secrets`, não em variáveis de ambiente.
+
+## Pipelines
+
+Cada serviço tem o seu `Jenkinsfile`, na pasta do serviço, e o seu job no Jenkins.
+
+| Branch | O que corre |
+|---|---|
+| Todas | Build, análise estática, testes unitários e de integração, cobertura, mutação, arquivo do jar |
+| `dev` e `main` | O mesmo, mais a imagem (com o commit como tag) e o deploy em dev |
+
+Um gate de qualidade falhado deixa o build UNSTABLE e impede o deploy. Uma alteração num serviço não corre o pipeline do outro; uma alteração ao Compose, aos ambientes ou aos scripts corre os dois.
+
+Configurar o Jenkins:
+
+1. A máquina precisa de JDK 21, Maven, Docker e Compose, com o utilizador `jenkins` no grupo `docker`.
+2. Plugins, os mesmos do Projeto 1: Warnings, Coverage, JUnit, Lockable Resources e Credentials Binding.
+3. Gerar os segredos de dev com `./env.sh dev secrets` e carregar `environments/dev.secrets` como credencial do tipo *Secret file*, com o ID `lms-dev-secrets`.
+4. Criar dois jobs *Multibranch Pipeline* para este repositório, com o *Script Path* `project-2-source/lms-authnusers/Jenkinsfile` e `project-2-source/psoft-project-2024-g1/Jenkinsfile`.
+5. Correr primeiro o dos utilizadores: os smoke tests da biblioteca fazem login nele.
+
+Os passos do deploy também correm à mão:
+
+```bash
+./deploy.sh dev users lms-users:latest $(git rev-parse HEAD)
+```
+
+```bash
+./smoke.sh dev library
+```
+
+`deploy.sh` troca só o serviço indicado, confirma a saúde e o commit de cada instância e corre os smoke tests. Se algo falhar, repõe a imagem anterior e termina com erro.
 
 ## Testar a biblioteca em PostgreSQL
 

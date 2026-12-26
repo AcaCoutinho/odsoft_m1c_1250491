@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço e três ambientes. Pipelines, implantação em `illu`, rollout e release ainda não existem. Tudo foi testado num Mac.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes e um pipeline por serviço até dev. Implantação em `illu`, staging e prod no pipeline, rollout e release ainda não existem. Tudo foi testado num Mac; os Jenkinsfiles ainda não correram num Jenkins.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -15,8 +15,9 @@ Os excertos vêm do código atual. `...` marca linhas omitidas.
 5. [Imagens, saúde e versão](#5-imagens-saúde-e-versão)
 6. [Três ambientes](#6-três-ambientes)
 7. [Segredos](#7-segredos)
-8. [Testes e resultados](#8-testes-e-resultados)
-9. [Limitações](#9-limitações)
+8. [Pipelines](#8-pipelines)
+9. [Testes e resultados](#9-testes-e-resultados)
+10. [Limitações](#10-limitações)
 
 ## 1. Visão geral
 
@@ -445,7 +446,7 @@ USERS_REPLICAS=2
 No Compose, os valores entram de duas formas:
 
 ```yaml
-    image: ${LIBRARY_IMAGE:-psoft-g1:latest}
+    image: ${LIBRARY_IMAGE:-lms-library:latest}
     ...
       replicas: ${LIBRARY_REPLICAS:?}
 ```
@@ -505,7 +506,7 @@ Um script em vez de comandos longos evita, por exemplo, juntar as portas de stag
 ### Implantar
 
 ```bash
-LIBRARY_IMAGE=psoft-g1:latest ./env.sh staging up -d --no-build library
+LIBRARY_IMAGE=lms-library:latest ./env.sh staging up -d --no-build library
 ```
 
 `--no-build` garante que staging e prod usam uma imagem já testada. O nome no fim limita o deploy à biblioteca e ao que ela depende (a base de dados e a inicialização); os utilizadores não são reiniciados.
@@ -585,13 +586,125 @@ Nos ambientes Docker, todas as contas usam `BOOTSTRAP_PASSWORD`. Sem essa propri
 - **Chave da API Ninjas:** está no git e em uso nos três ambientes. É preciso pedir uma nova e entregá-la como segredo.
 - **Chave privada JWT:** a versão do git só é usada ao correr fora do Docker.
 
-## 8. Testes e resultados
+## 8. Pipelines
+
+### Decisões
+
+| Decisão | Porquê | Custo |
+|---|---|---|
+| Um Jenkinsfile e um job por serviço | Cada serviço é testado e implantado sozinho | Os dois ficheiros são quase iguais; vão divergir com a aprovação só no serviço B |
+| Partir do pipeline do Projeto 1 | Já funcionava neste Jenkins | |
+| Deploy e smoke tests em scripts, fora do Jenkinsfile | Podem ser testados sem Jenkins e servem os dois serviços | |
+| Tag da imagem igual ao commit | Liga a imagem ao código | |
+| Gate falhado deixa o build UNSTABLE | O relatório completo fica disponível, mas nada é implantado | |
+
+### Etapas
+
+```mermaid
+flowchart LR
+    W{Serviço<br/>alterado?} -->|não| N[Termina]
+    W -->|sim| A[Build]
+    A --> B[Análise estática]
+    A --> C[Unitários] --> D[Integração e cobertura]
+    B & D --> E[Mutação] --> F[Arquivo] --> G[Imagem]
+    G --> H[Deploy em dev<br/>e smoke tests]
+```
+
+A análise estática corre em paralelo com os testes, porque só lê o código compilado. A imagem e o deploy só existem em `dev` e `main`.
+
+### Correr só quando é preciso
+
+Os dois serviços estão no mesmo repositório, por isso um push aciona os dois jobs. Cada um verifica se a alteração lhe diz respeito:
+
+```groovy
+def serviceChanged() {
+    if (currentBuild.previousBuild?.result != 'SUCCESS' || !env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
+        return true
+    }
+    return 0 != sh(returnStatus: true, script: '''
+        git diff --quiet $GIT_PREVIOUS_SUCCESSFUL_COMMIT $GIT_COMMIT -- $DIR project-2-source/environments \\
+            project-2-source/docker-compose.yml project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh
+    ''')
+}
+```
+
+- Compara com o último build que passou, e não só com o último commit. Assim não perde alterações quando um push traz vários commits.
+- `git diff --quiet` devolve 0 se nada mudou, 1 se mudou e outro valor em caso de erro. Só o 0 evita o build.
+- Se o build anterior falhou ou ficou UNSTABLE, repete sempre. Sem isso, um commit noutro serviço dava um build verde e escondia a falha.
+- Um build pedido à mão corre sempre (`triggeredBy 'UserIdCause'`).
+
+### Gates
+
+```groovy
+qualityGates: [[threshold: 1, type: 'NEW', criticality: 'UNSTABLE']])
+```
+
+Na análise estática, só contam os problemas novos: os que já existiam não bloqueiam, mas não podem aumentar. Na cobertura e na mutação, os limites estão logo abaixo dos valores medidos, para impedir que desçam.
+
+A etapa de deploy só corre com o build limpo:
+
+```groovy
+expression { currentBuild.currentResult == 'SUCCESS' }
+```
+
+### Implantar em dev
+
+```groovy
+lock('lms-dev') {
+    withCredentials([file(credentialsId: 'lms-dev-secrets', variable: 'SECRETS_FILE')]) {
+        sh 'project-2-source/deploy.sh dev $SERVICE $IMAGE $GIT_COMMIT'
+    }
+}
+```
+
+- `lock` impede que os dois jobs alterem dev ao mesmo tempo.
+- `withCredentials` coloca o ficheiro de segredos numa pasta temporária e apaga-o no fim. `env.sh` já lia `SECRETS_FILE`.
+
+### `deploy.sh`
+
+[deploy.sh](../../project-2-source/deploy.sh) guarda a imagem em execução, arranca a nova e verifica-a:
+
+```sh
+if start "$image" && healthy && right_commit && ./smoke.sh "$env" "$service"; then
+    echo "$service in $env now runs $image"
+    exit
+fi
+```
+
+| Passo | Verifica |
+|---|---|
+| `start` | O Compose arranca o serviço e a inicialização termina sem erro |
+| `healthy` | Todas as instâncias ficam saudáveis em 2 minutos |
+| `right_commit` | Cada instância responde com o commit pedido |
+| `smoke.sh` | O serviço funciona através do proxy |
+
+As verificações são feitas em cada instância, porque um pedido pelo proxy só prova que uma delas está bem. Se alguma falhar, o script mostra os logs, volta a arrancar a imagem anterior e termina com erro, o que falha o build.
+
+### `smoke.sh`
+
+[smoke.sh](../../project-2-source/smoke.sh) confirma o essencial em segundos:
+
+1. O serviço está saudável e publica a sua API.
+2. Um pedido sem token é recusado com 401.
+3. O login funciona.
+4. Um pedido com o token é aceite com 200.
+5. Ao implantar os utilizadores, a biblioteca também aceita o token.
+
+O último passo nasceu de um teste: uma versão dos utilizadores a assinar com outra chave passava em todos os seus testes, e só a biblioteca falhava.
+
+A password segue pelo stdin do `curl` e o token por um here-document, para não aparecerem na lista de processos.
+
+### Utilizadores alinhados com a biblioteca
+
+O `pom.xml` dos utilizadores recebeu os mesmos plugins: Surefire (unitários), Failsafe (pasta `integration/`), JaCoCo, PIT, PMD e SpotBugs. A mutação usa só os testes unitários, porque repetir testes que arrancam o Spring para cada mutante demoraria demasiado.
+
+## 9. Testes e resultados
 
 ### Testes automáticos
 
 | Conjunto | Resultado |
 |---|---|
-| Utilizadores, H2 | 65 testes, sem falhas, 2 ignorados |
+| Utilizadores, H2 | 44 unitários (1 ignorado) e 21 de integração (1 ignorado), sem falhas |
 | Biblioteca, H2 | 299 unitários (5 ignorados) e 108 de integração e sistema (4 ignorados), sem falhas |
 | Biblioteca, PostgreSQL | 391 sem os de sistema (9 ignorados) e 16 de sistema, sem falhas |
 
@@ -605,7 +718,12 @@ Testes acrescentados e o que protegem:
 | `LMSUsersIntegrationTest` | Saúde pública, restante Actuator protegido, commit visível |
 | `UserBootstrapperTest` | A password configurada substitui a pública |
 
-Análise estática, SpotBugs e mutação não foram executados sobre estas alterações.
+Valores medidos em 2026-12-26, que servem de base aos gates:
+
+| Serviço | Linhas | Ramos | Mutantes mortos | PMD | SpotBugs |
+|---|---|---|---|---|---|
+| Biblioteca | 76% | 22% | 15% | 59 | 188 |
+| Utilizadores | 64% | 19% | 13% | 23 | 45 |
 
 ### Verificações com os contentores a correr
 
@@ -623,9 +741,18 @@ Análise estática, SpotBugs e mutação não foram executados sobre estas alter
 | Apagar e recriar staging | 23 s; prod e dev sem alterações |
 | Memória dos três em repouso | Cerca de 3,5 GB |
 
+Verificações do `deploy.sh`, em dev:
+
+| Situação | Resultado |
+|---|---|
+| Primeiro deploy e nova versão | Passa; o outro serviço não é reiniciado |
+| Imagem que não arranca | Falha e repõe a versão anterior |
+| Imagem com o commit errado | Falha e repõe a versão anterior |
+| Utilizadores a assinar com outra chave | O smoke test falha e repõe a versão anterior |
+
 São verificações pontuais, não campanhas. O protocolo e as medições exigidos por C1 e C2 estão por fazer.
 
-## 9. Limitações
+## 10. Limitações
 
 | Limitação | Consequência | O que fazer |
 |---|---|---|
@@ -636,4 +763,6 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 | Números de leitor e de empréstimo calculados com "último + 1" | Dois pedidos simultâneos podem colidir | Medir; usar uma sequência se ocorrer |
 | Durante um rollout há duas versões sobre o mesmo esquema | Uma alteração incompatível quebra a versão antiga e o rollback | Só alterações compatíveis com a versão anterior |
 | Tráfego sem HTTPS | Tokens e passwords passam em claro para lá do Tailscale | Manter o acesso só pelo Tailscale, ou configurar TLS |
+| O rollback de `deploy.sh` só atua durante o deploy | Uma falha posterior não é revertida | Política de saúde em prod, passo 5 |
+| Imagens só na máquina do Jenkins | Sem histórico nem cópia noutro sítio | Registo de imagens, passo 3 |
 | Ainda não correu em `illu` | O comportamento lá não está confirmado | Passo 4 |

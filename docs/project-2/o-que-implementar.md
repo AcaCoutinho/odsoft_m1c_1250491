@@ -60,13 +60,13 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Tema | Já existe | Falta |
 |---|---|---|
 | Serviços | `lms-authnusers` (contas, login, JWT) e `psoft-project-2024-g1` (biblioteca), ligados por REST | |
-| Pipeline | `project-1-source/Jenkinsfile`, só para a aplicação do Projeto 1 | Pipelines para os dois serviços do Projeto 2 |
-| Análise, cobertura e mutação | Plugins no `pom.xml` da biblioteca | Os mesmos no `pom.xml` dos utilizadores, incluindo a separação Surefire/Failsafe |
+| Pipeline | Um Jenkinsfile por serviço, até ao deploy em dev; por correr em `illu` | Staging, prod e contratos |
+| Análise, cobertura e mutação | Plugins e gates nos dois serviços | |
 | Testes | Unitários e de integração nos dois; de sistema só na biblioteca | Testes de contrato |
-| Imagens | Dockerfile e commit na imagem, nos dois | Tag ligada ao commit; publicação num registo |
+| Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois | Publicação num registo |
 | Ambientes | dev, staging e prod definidos em `docker-compose.yml` e `environments/`, testados localmente | Implantação em `illu` |
 | Health check | `/actuator/health` e `HEALTHCHECK` nos dois serviços | Estado não saudável demonstrado em prod |
-| Rollback | Script no Jenkinsfile do Projeto 1, durante o deploy | Rollback automático pela política de saúde em produção |
+| Rollback | `deploy.sh` repõe a versão anterior se o deploy falhar | Rollback automático pela política de saúde em produção |
 | Aprovação | Email e `input` no Projeto 1, com link para o Jenkins | Link para o serviço implantado; rejeição e expiração demonstradas |
 | Release, carga e falhas | Nada | Tudo |
 
@@ -225,7 +225,7 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 |---|---|---|---|
 | 1 | Perguntas enviadas; Docker e recursos de `illu` confirmados | 3.3 | |
 | 2 | 2 instâncias de cada serviço, com health check e commit na imagem (feito) | base de tudo | |
-| 3 | Pipelines dos dois serviços, imagens no registo | 1.1, 1.2, 1.3, 1.5, 2.2 | 2 |
+| 3 | Pipelines dos dois serviços (escritos, por correr em `illu`), imagens no registo | 1.1, 1.2, 1.3, 1.5, 2.2 | 2 |
 | 4 | dev, staging e prod no servidor remoto (definição feita); smoke tests e health checks | 2.1, 3.3, 3.6, 3.7 | 1, 3 |
 | 5 | Deploy automático de A, aprovação de B, rollback automático | 3.1, 3.2 | 4 |
 | 6 | Contratos e gates nos dois pipelines | 1.4 | 3 |
