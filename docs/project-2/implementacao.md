@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary foi testado num Mac e ainda não correu em `illu`. O controlo da release por feature flag ainda não existe.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary promoveu a primeira versão em `illu` em 2026-12-26; a revogação só foi provocada num Mac. O controlo da release por feature flag ainda não existe.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -307,6 +307,17 @@ A distribuição faz-se em dois níveis: o Traefik escolhe o serviço e o Swarm 
 | Traefik a escolher a instância | O log mostra qual respondeu, mas a lista só é atualizada de tempos a tempos |
 
 O custo é o log de acesso não indicar a instância. O retry só repete pedidos que não chegaram a nenhuma: repetir um já recebido podia, por exemplo, criar dois empréstimos.
+
+Quando a configuração do proxy muda, o Swarm arranca o novo e só para o antigo quando o novo está saudável:
+
+| Opção em `gateway.yml` | Efeito |
+|---|---|
+| `order: start-first`, com health check em `/ping` | O antigo responde enquanto o novo arranca |
+| `interval: 5s` | A primeira verificação só acontece ao fim de 5 s, o que dá tempo ao novo para descobrir os serviços |
+| `requestacceptgracetimeout=5s` | O antigo continua a aceitar pedidos enquanto o Swarm desvia o tráfego |
+| `failure_action: rollback` | Se o novo não ficar saudável, o antigo fica, e `deploy.sh` falha antes de alterar o serviço |
+
+Com `failure_action: pause` o antigo também ficava, mas o deploy seguinte parava-o e o ambiente deixava de responder. Foi testado e rejeitado.
 
 ### Chamadas entre serviços
 
@@ -771,6 +782,7 @@ ghcr.io/acacoutinho/lms-users:<commit>@sha256:<digest>
 | Passo | Verifica |
 |---|---|
 | `initialized` | O job do esquema termina. Se falhar, as instâncias não chegam a ser alteradas |
+| `settled` no proxy | Se a configuração do proxy mudou, o novo está saudável. Se não ficar, o deploy falha e as instâncias não são alteradas |
 | `canary` | A versão nova responde bem a 10% e a 50% dos pedidos. Se falhar, as instâncias não chegam a ser alteradas |
 | `settled` | O Swarm acabou a troca e todas as instâncias estão saudáveis |
 | Imagem do serviço | É a pedida. Se não for, o Swarm reverteu |
@@ -868,9 +880,33 @@ Num Mac, em 2026-12-26, com staging e prod a correr ao mesmo tempo, 2 instância
 | Deploy interrompido (SIGTERM) a 10% | Canary retirado; 0 falhas em 1 103 pedidos |
 | Deploy morto (SIGKILL) a 10% | O canary fica; o deploy seguinte retira-o. 0 falhas em 841 pedidos |
 
-Na primeira medição, 1 dos 4 223 pedidos do cliente ficou sem ligação, antes de o canary existir. Repetindo só `docker stack deploy`, o erro volta a aparecer a partir do Mac e não a partir de um contentor na rede da máquina Linux (0 em 722). Aponta para o encaminhamento de portas do Docker Desktop; confirmar em `illu`.
+Na primeira medição, 1 dos 4 223 pedidos do cliente ficou sem ligação, antes de o canary existir. Repetindo só `docker stack deploy`, o erro volta a aparecer a partir do Mac e não a partir de um contentor na rede da máquina Linux (0 em 722). Aponta para o encaminhamento de portas do Docker Desktop: em `illu` não apareceu.
 
-Falta correr em `illu`, a partir do Jenkins.
+Primeiro lançamento com canary em `illu`, pelos pipelines da `main`, com o commit `45d1952`. Medido a partir de outra máquina, com cerca de 2 pedidos por segundo a cada porta:
+
+| Serviço | Primeira resposta da versão nova | Última da antiga | Falhas nesse intervalo |
+|---|---|---|---|
+| Utilizadores, staging | 18:51:55 | 18:54:23 | 0 |
+| Biblioteca, staging | 18:56:59 | 18:59:16 | 0 |
+| Biblioteca, prod | 19:01:54 | 19:04:05 | 0 |
+
+- A versão nova respondeu a 12% a 14% dos pedidos no minuto do primeiro passo e a 46% a 50% no do segundo. São minutos inteiros, que não coincidem exatamente com os passos.
+- Os utilizadores também chegaram a prod, sem medição do canary.
+- **Houve uma interrupção de cerca de 5 s em cada ambiente** (18:51:10 em staging, 18:56:28 em prod), antes do canary: o `gateway.yml` mudou e o Swarm parou o proxy antigo antes de arrancar o novo. Perderam-se 8 a 9 pedidos por porta. Corrigido depois; ver a tabela seguinte.
+
+Falta demonstrar a revogação em `illu`.
+
+Substituição do proxy, num Mac, em staging, só com os utilizadores implantados. Os pedidos partiram de contentores na rede da máquina Linux:
+
+| Situação | Resultado |
+|---|---|
+| Antes da correção | 10 falhas em 1 483 pedidos |
+| Da configuração antiga para a corrigida | 0 falhas em 2 520 pedidos, com ligações novas e reutilizadas |
+| Outra mudança, já com a correção | 0 falhas em 2 512 pedidos |
+| Proxy que termina no arranque, duas vezes seguidas, e proxy que nunca fica saudável | O deploy falha e o antigo continua; 0 falhas em 2 141 pedidos, incluindo o deploy seguinte |
+| Proxy e versão nova no mesmo deploy | Canary e atualização completos; 0 falhas em 4 428 pedidos |
+
+Falta confirmar em `illu`.
 
 ### Verificações em Compose
 

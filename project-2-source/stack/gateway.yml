@@ -16,8 +16,13 @@ services:
       - --metrics.prometheus=true
       - --metrics.prometheus.entrypoint=metrics
       - --entrypoints.metrics.address=:8082
+      - --ping=true # for the health check
+      - --ping.entrypoint=metrics
       - --entrypoints.library.address=:8080
       - --entrypoints.users.address=:8084
+      # When it is replaced, it still answers the requests that arrive until Swarm sends them all to the new one
+      - --entrypoints.library.transport.lifecycle.requestacceptgracetimeout=5s
+      - --entrypoints.users.transport.lifecycle.requestacceptgracetimeout=5s
       - --accesslog=true
       # An instance that is gone does not answer at all: give up quickly so the retry reaches another one
       - --serverstransport.forwardingtimeouts.dialtimeout=500ms
@@ -29,6 +34,18 @@ services:
       # In memory: a new gateway always starts with all the requests on the current version
       - type: tmpfs
         target: /routes
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/ping"]
+      interval: 5s # also the time a new gateway has to find the services before it gets requests
+      timeout: 3s
+      retries: 3
+    stop_grace_period: 20s # the 5s above, and up to 10s for the requests in progress
     deploy:
+      # The old one only stops when the new one is healthy. If that never happens the old one stays, and ../deploy.sh fails.
+      update_config:
+        order: start-first
+        failure_action: rollback # with pause, the next deploy would stop the old one
+      rollback_config:
+        order: start-first
       placement:
         constraints: [node.role == manager] # only managers answer the Swarm API
