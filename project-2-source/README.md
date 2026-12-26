@@ -108,7 +108,7 @@ Podem correr todos na mesma máquina: cada um tem a sua rede, bases de dados, vo
 | `users-init.yml`, `library-init.yml` | Base de dados do serviço e o job que cria o esquema e os dados |
 | `users.yml`, `library.yml` | Instâncias do serviço e política de atualização |
 
-`deploy.sh` implanta um serviço sem tocar no outro. O Swarm troca uma instância de cada vez e só para a antiga quando a nova está saudável. Ver o estado:
+`deploy.sh` implanta um serviço sem tocar no outro. Em staging e prod, a versão nova passa primeiro por um [canary](#canary). Depois, o Swarm troca uma instância de cada vez e só para a antiga quando a nova está saudável. Ver o estado:
 
 ```bash
 docker service ps lms-staging_library
@@ -118,6 +118,24 @@ Repor à mão a versão anterior:
 
 ```bash
 docker service rollback lms-staging_library
+```
+
+### Canary
+
+Em staging e prod, `deploy.sh` arranca uma instância da versão nova (`library-canary` ou `users-canary`) ao lado da atual:
+
+1. Testa-a sem lhe dar tráfego, com o header `X-Canary: true`.
+2. Dá-lhe 10% dos pedidos e depois 50%. Em cada passo envia 300 pedidos, repete os smoke tests e mede os erros.
+3. Se passar, atualiza as instâncias normais e retira o canary.
+
+Se o canary deixar de estar saudável, falhar os smoke tests ou responder com 5xx a mais de 1% dos pedidos, todos os pedidos voltam à versão atual, que não chegou a ser alterada, e o deploy falha.
+
+Os passos definem-se em `CANARY_STEPS`, em `environments/<ambiente>.env`; vazio, não há canary (dev). A primeira versão de um ambiente e a repetição da mesma imagem também não o usam.
+
+Pedir uma resposta ao canary, enquanto existir:
+
+```bash
+curl -H 'X-Canary: true' http://localhost:8280/api/public/environment
 ```
 
 ### Segredos
@@ -164,7 +182,7 @@ Os passos do deploy também correm à mão. `publish.sh` precisa do jar e de `do
 ./smoke.sh dev library
 ```
 
-Se uma instância nova não ficar saudável, o Swarm repõe a versão anterior. Se o commit estiver errado ou os smoke tests falharem, é `deploy.sh` que a repõe. Nos dois casos termina com erro.
+Se o canary falhar, as instâncias atuais não são alteradas. Se, depois dele, uma instância nova não ficar saudável, o Swarm repõe a versão anterior. Se o commit estiver errado ou os smoke tests falharem, é `deploy.sh` que a repõe. Nos dois casos termina com erro.
 
 ### Passar uma máquina do Compose para o Swarm
 

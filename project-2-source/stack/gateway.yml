@@ -10,6 +10,12 @@ services:
       - --providers.swarm.constraints=Label(`com.docker.stack.namespace`,`${STACK:?}`)
       - --providers.swarm.network=${STACK:?}_default
       - --providers.swarm.refreshseconds=2
+      # ../deploy.sh writes here how the requests split between two versions. Without a file, all go to the current one
+      - --providers.file.directory=/routes
+      # Requests, errors and duration of each service. The port is not published: ../deploy.sh reads it from inside
+      - --metrics.prometheus=true
+      - --metrics.prometheus.entrypoint=metrics
+      - --entrypoints.metrics.address=:8082
       - --entrypoints.library.address=:8080
       - --entrypoints.users.address=:8084
       - --accesslog=true
@@ -20,6 +26,9 @@ services:
       - "${USERS_PORT:?}:8084"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      # In memory: a new gateway always starts with all the requests on the current version
+      - type: tmpfs
+        target: /routes
     deploy:
       placement:
         constraints: [node.role == manager] # only managers answer the Swarm API
