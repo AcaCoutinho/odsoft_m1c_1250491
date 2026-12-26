@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. Canary e release ainda não existem.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary foi testado num Mac e ainda não correu em `illu`. O controlo da release por feature flag ainda não existe.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -416,6 +416,7 @@ LIBRARY_PORT=8280
 USERS_PORT=8284
 LIBRARY_REPLICAS=2
 USERS_REPLICAS=2
+CANARY_STEPS="10 50"
 ```
 
 `STACK` é o que separa os ambientes: o Swarm usa-o como prefixo dos serviços, da rede e dos volumes. `library-db` existe nos três, mas cada um só vê o seu.
@@ -469,7 +470,47 @@ Os 60% dão cerca de 460 MB de heap; o resto fica para threads, classes e memór
 
 É esta a política que responde ao requisito de rollback automático em produção. Tem um limite: só atua durante a atualização. Uma versão que comece a falhar mais tarde vê as suas instâncias substituídas, mas pela mesma versão.
 
-Esta troca é um rolling update, que a grelha só aceita como estratégia de rollout em grupos de três. O canary continua por fazer.
+Esta troca é um rolling update, que a grelha só aceita como estratégia de rollout em grupos de três. Por isso, em staging e prod só acontece depois de a versão nova passar no canary.
+
+### Canary
+
+`deploy.sh` expõe a versão nova a uma parte dos pedidos antes de alterar as instâncias atuais:
+
+```mermaid
+flowchart LR
+    A[Arranca 1 instância<br/>da versão nova] --> B[Smoke tests<br/>sem tráfego] --> C[10% dos pedidos] --> D[50% dos pedidos] --> E[Rolling update<br/>das instâncias atuais] --> F[Retira o canary]
+    B & C & D -->|falha| R[100% na versão atual<br/>e deploy falhado]
+```
+
+| Decisão | Porquê |
+|---|---|
+| Canary em vez de blue/green | Um problema atinge só uma parte dos pedidos, e basta uma instância extra em vez de duplicar o serviço |
+| Também em staging | O mecanismo é ensaiado antes de chegar a prod |
+| 10% e depois 50% | O primeiro passo limita os danos; o segundo mostra a versão com carga comparável à da atual |
+| Limite de 1% de respostas 5xx | Valor inicial, a rever com o Product Owner |
+| A duração é mostrada, mas não decide | Uma JVM acabada de arrancar é mais lenta e daria falsos alarmes |
+| 300 pedidos gerados em cada passo | Sem tráfego real não haveria nada para medir. Os pedidos reais também contam |
+
+**Pesos.** As labels do Swarm não permitem dividir um pedido entre dois serviços; só um ficheiro de configuração do Traefik o permite. `deploy.sh` escreve-o dentro do proxy, que o aplica sem reiniciar:
+
+```yaml
+      weighted:
+        services:
+          - name: library@swarm
+            weight: 90
+          - name: library-canary@swarm
+            weight: 10
+```
+
+Sem o ficheiro, todos os pedidos vão para a versão atual: revogar é apagá-lo. Fica em memória (`tmpfs`), por isso um proxy reiniciado volta sempre ao estado seguro.
+
+**Mesma configuração.** O serviço do canary é gerado a partir de `library.yml` ou `users.yml` por `env.sh`. Uma cópia à mão acabaria por divergir, e o canary deixava de representar a versão que se vai lançar. Só mudam o nome, uma instância, não ser substituída se falhar e a regra do header.
+
+**Header `X-Canary: true`.** Leva o pedido ao canary seja qual for o peso. É assim que os smoke tests sabem que versão estão a testar. Qualquer cliente o pode usar.
+
+**Medição.** O Traefik conta pedidos, erros e duração por serviço (`--metrics.prometheus`). O script lê os contadores no início e no fim de cada passo e compara. A porta das métricas não é publicada.
+
+**Interrupções.** O canary é retirado mesmo que o script falhe ou o build seja cancelado (`trap`). Se for morto com SIGKILL, o canary fica com a sua parte dos pedidos até ao deploy seguinte, que começa por o retirar.
 
 ### O script `env.sh`
 
@@ -730,12 +771,13 @@ ghcr.io/acacoutinho/lms-users:<commit>@sha256:<digest>
 | Passo | Verifica |
 |---|---|
 | `initialized` | O job do esquema termina. Se falhar, as instâncias não chegam a ser alteradas |
+| `canary` | A versão nova responde bem a 10% e a 50% dos pedidos. Se falhar, as instâncias não chegam a ser alteradas |
 | `settled` | O Swarm acabou a troca e todas as instâncias estão saudáveis |
 | Imagem do serviço | É a pedida. Se não for, o Swarm reverteu |
 | `right_commit` | Cada instância responde com o commit pedido |
 | `smoke.sh` | O serviço funciona através do proxy |
 
-O rollback tem duas origens. O Swarm reverte uma versão que não fica saudável; `deploy.sh` reverte, com `docker service rollback`, uma versão saudável que falha o commit ou os smoke tests. Nos dois casos o script mostra os logs e termina com erro, o que falha o build.
+Se o canary falhar, não há rollback a fazer: basta retirá-lo. Depois dele, o rollback tem duas origens. O Swarm reverte uma versão que não fica saudável; `deploy.sh` reverte, com `docker service rollback`, uma versão saudável que falha o commit ou os smoke tests. Nos dois casos o script mostra os logs e termina com erro, o que falha o build.
 
 ### `smoke.sh`
 
@@ -810,6 +852,25 @@ Passagem de `illu` para Swarm, a partir da `main`, com o commit `19bf3df`:
 | `lms-users/main` #4 | Passa em 4 min 25 s, incluindo a espera pela aprovação, que fica registada |
 | `lms-library/main` #3 | Passa em 5 min 42 s; contratos compatíveis em dev, staging e prod |
 | Smoke tests nos três ambientes | Passam nos dois serviços |
+
+### Verificações do canary
+
+Num Mac, em 2026-12-26, com staging e prod a correr ao mesmo tempo, 2 instâncias por serviço e um cliente a fazer pedidos seguidos. A primeira e a segunda linhas usaram 300 pedidos por passo; as outras, 100.
+
+| Situação | Resultado |
+|---|---|
+| Biblioteca, versão boa | Promovida em 214 s. A 10%: 162 de 1 582 pedidos foram para o canary; a 50%: 738 de 1 472. 0 erros nas duas versões |
+| Biblioteca que passa os smoke tests mas responde 500 a parte dos pedidos | Revogada no passo de 10%: 6 erros em 161 pedidos ao canary. As instâncias atuais não mudaram; 88 s |
+| Utilizadores, versão boa | Promovida em 130 s; 0 falhas em 2 548 pedidos do cliente |
+| Versão que nunca fica saudável | Nunca recebeu pedidos; 0 falhas em 452; 20 s, com um health check encurtado para o teste |
+| Canary morto a 50% | Revogado; 0 falhas em 1 317 pedidos do cliente, porque o proxy repete na versão atual os que não chegaram ao canary. Esses demoraram cerca de 0,5 s |
+| Imagem com o commit errado | Recusada antes de receber pedidos |
+| Deploy interrompido (SIGTERM) a 10% | Canary retirado; 0 falhas em 1 103 pedidos |
+| Deploy morto (SIGKILL) a 10% | O canary fica; o deploy seguinte retira-o. 0 falhas em 841 pedidos |
+
+Na primeira medição, 1 dos 4 223 pedidos do cliente ficou sem ligação, antes de o canary existir. Repetindo só `docker stack deploy`, o erro volta a aparecer a partir do Mac e não a partir de um contentor na rede da máquina Linux (0 em 722). Aponta para o encaminhamento de portas do Docker Desktop; confirmar em `illu`.
+
+Falta correr em `illu`, a partir do Jenkins.
 
 ### Verificações em Compose
 
@@ -907,5 +968,9 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 | Números de leitor e de empréstimo calculados com "último + 1" | Dois pedidos simultâneos podem colidir | Medir; usar uma sequência se ocorrer |
 | Durante um rollout há duas versões sobre o mesmo esquema | Uma alteração incompatível quebra a versão antiga e o rollback | Só alterações compatíveis com a versão anterior |
 | Tráfego sem HTTPS | Tokens e passwords passam em claro para lá do Tailscale | Manter o acesso só pelo Tailscale, ou configurar TLS |
-| O rollback do Swarm só atua durante a atualização | Uma versão que falhe mais tarde não é revertida | Vigiar a release durante a exposição, passo 7 |
+| O canary e o rollback só atuam durante o deploy | Uma versão que falhe mais tarde não é revertida | Repor à mão com `docker service rollback` |
+| O canary só mede respostas 5xx e os smoke tests | Um erro de lógica que responda 200 passa | Cobrir com testes; alargar os smoke tests |
+| Os pedidos gerados no canary são só de leitura, num endpoint | Um erro noutro endpoint só é visto com tráfego real | Variar os pedidos nas campanhas de carga |
+| O job de inicialização altera o esquema antes do canary | Revogar o canary não desfaz o esquema | Só alterações compatíveis com a versão anterior |
+| O ficheiro dos pesos está dentro de um só proxy | Não serve para vários nós ou proxies | Assumir; um só nó |
 | O deploy precisa do registo do GitHub | Com ele em baixo não há versões novas; as que estão a correr continuam | Aceitar |
