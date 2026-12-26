@@ -29,7 +29,7 @@ x-library-secrets: &library-secrets
 services:
   # Creates the schema and the sample accounts once and exits, so the instances never do it at the same time
   users-init:
-    image: ${USERS_IMAGE:-lmsusers:latest}
+    image: ${USERS_IMAGE:-lms-users:latest}
     build:
       context: ./lms-authnusers
       args: &build-args
@@ -55,7 +55,7 @@ services:
         condition: service_healthy
 
   users:
-    image: ${USERS_IMAGE:-lmsusers:latest}
+    image: ${USERS_IMAGE:-lms-users:latest}
     environment:
       <<: *users-env
       SPRING_PROFILES_ACTIVE: instance1
@@ -104,7 +104,7 @@ services:
 
   # Creates the schema and the sample data once and exits, so the instances never do it at the same time
   library-init:
-    image: ${LIBRARY_IMAGE:-psoft-g1:latest}
+    image: ${LIBRARY_IMAGE:-lms-library:latest}
     build:
       context: ./psoft-project-2024-g1
       args: *build-args
@@ -121,7 +121,7 @@ services:
         condition: service_healthy
 
   library:
-    image: ${LIBRARY_IMAGE:-psoft-g1:latest}
+    image: ${LIBRARY_IMAGE:-lms-library:latest}
     environment:
       <<: *library-env
       SPRING_PROFILES_ACTIVE: prod # no sample data: library-init already loaded it
