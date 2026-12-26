@@ -906,7 +906,16 @@ Substituição do proxy, num Mac, em staging, só com os utilizadores implantado
 | Proxy que termina no arranque, duas vezes seguidas, e proxy que nunca fica saudável | O deploy falha e o antigo continua; 0 falhas em 2 141 pedidos, incluindo o deploy seguinte |
 | Proxy e versão nova no mesmo deploy | Canary e atualização completos; 0 falhas em 4 428 pedidos |
 
-Falta confirmar em `illu`.
+Confirmado em `illu` no lançamento do commit `1a06dbe`, que foi o que levou esta correção a staging e prod. Medido a partir de outra máquina, com cerca de 2 pedidos por segundo a cada porta, das 19:33 às 19:53:
+
+| Serviço | Primeira resposta da versão nova | Última da antiga | Falhas na medição toda |
+|---|---|---|---|
+| Utilizadores, staging | 19:40:30 | 19:42:54 | 0 em 2 416 |
+| Biblioteca, staging | 19:45:39 | 19:48:06 | 0 em 2 416 |
+| Utilizadores, prod | 19:46:06 | 19:48:12 | 0 em 2 416 |
+| Biblioteca, prod | 19:50:35 | 19:52:50 | 0 em 2 416 |
+
+A medição inclui a troca do proxy em cada ambiente, o canary e a atualização das instâncias. No lançamento anterior, a mesma troca custou 8 a 9 pedidos por porta.
 
 ### Verificações em Compose
 
