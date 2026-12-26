@@ -1,7 +1,8 @@
 // CI pipeline for the library service of project 2 (its own Multibranch Pipeline job, Script Path project-2-source/psoft-project-2024-g1/Jenkinsfile).
 // Every branch: build, static analysis, unit and integration tests, coverage, mutation testing, archive.
-// dev and main -> Docker image + deploy to DEV with smoke tests. STAGING and PROD are not here yet.
-// Needs JDK 21, Docker and the secret file credential lms-dev-secrets, created with ./env.sh dev secrets.
+// dev and main -> Docker image + deploy to DEV with smoke tests.
+// main only    -> the same image goes to STAGING and then to PROD (automatically).
+// Needs JDK 21, Docker and the secret file credentials lms-<env>-secrets, created with ./env.sh <env> secrets.
 
 pipeline {
     agent any
@@ -120,14 +121,24 @@ pipeline {
                         stage('DEV') {
                             options { timeout(time: 15, unit: 'MINUTES') }
                             steps {
-                                // The other service's job deploys to the same environment
-                                lock('lms-dev') {
-                                    withCredentials([file(credentialsId: 'lms-dev-secrets', variable: 'SECRETS_FILE')]) {
-                                        sh 'project-2-source/deploy.sh dev $SERVICE $IMAGE $GIT_COMMIT'
-                                    }
-                                }
+                                deploy('dev')
                                 // Keeps the 5 newest images of this service; rmi refuses the ones used by a container
                                 sh "docker images lms-$SERVICE --format '{{.Repository}}:{{.Tag}}' | tail -n +6 | xargs -r docker rmi || true"
+                            }
+                        }
+                        stage('STAGING') {
+                            when { branch 'main' }
+                            options { timeout(time: 15, unit: 'MINUTES') }
+                            steps {
+                                deploy('staging')
+                            }
+                        }
+                        // No approval: the library reaches production by itself once staging passes
+                        stage('PROD') {
+                            when { branch 'main' }
+                            options { timeout(time: 15, unit: 'MINUTES') }
+                            steps {
+                                deploy('prod')
                             }
                         }
                     }
@@ -147,4 +158,14 @@ def serviceChanged() {
         git diff --quiet $GIT_PREVIOUS_SUCCESSFUL_COMMIT $GIT_COMMIT -- $DIR project-2-source/environments \\
             project-2-source/docker-compose.yml project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh
     ''')
+}
+
+// Deploys this build's image to an environment and runs its smoke tests; deploy.sh goes back to the previous image if they fail.
+// The lock is shared with the other service's job, which deploys to the same environments.
+def deploy(String target) {
+    lock("lms-${target}") {
+        withCredentials([file(credentialsId: "lms-${target}-secrets", variable: 'SECRETS_FILE')]) {
+            sh "project-2-source/deploy.sh ${target} \$SERVICE \$IMAGE \$GIT_COMMIT"
+        }
+    }
 }

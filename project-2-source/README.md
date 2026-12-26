@@ -108,16 +108,18 @@ Cada serviço tem o seu `Jenkinsfile`, na pasta do serviço, e o seu job no Jenk
 |---|---|
 | Todas | Build, análise estática, testes unitários e de integração, cobertura, mutação, arquivo do jar |
 | `dev` e `main` | O mesmo, mais a imagem (com o commit como tag) e o deploy em dev |
+| `main` | O mesmo, mais o deploy da mesma imagem em staging e depois em prod: automático na biblioteca, com aprovação nos utilizadores |
 
 Um gate de qualidade falhado deixa o build UNSTABLE e impede o deploy. Uma alteração num serviço não corre o pipeline do outro; uma alteração ao Compose, aos ambientes ou aos scripts corre os dois.
 
 Configurar o Jenkins:
 
 1. A máquina precisa de JDK 21, Maven, Docker e Compose, com o utilizador `jenkins` no grupo `docker`.
-2. Plugins, os mesmos do Projeto 1: Warnings, Coverage, JUnit, Lockable Resources e Credentials Binding.
-3. Gerar os segredos de dev com `./env.sh dev secrets` e carregar `environments/dev.secrets` como credencial do tipo *Secret file*, com o ID `lms-dev-secrets`.
+2. Plugins, os mesmos do Projeto 1: Warnings, Coverage, JUnit, Lockable Resources, Credentials Binding e Email Extension.
+3. Para `dev`, `staging` e `prod`, gerar os segredos com `./env.sh <ambiente> secrets` e carregar `environments/<ambiente>.secrets` como credencial do tipo *Secret file*, com o ID `lms-<ambiente>-secrets`.
 4. Criar dois jobs *Multibranch Pipeline* para este repositório, com o *Script Path* `project-2-source/lms-authnusers/Jenkinsfile` e `project-2-source/psoft-project-2024-g1/Jenkinsfile`. Não duplicar o job do Projeto 1: a cópia arranca logo o pipeline antigo na `main`.
-5. Correr primeiro o dos utilizadores: os smoke tests da biblioteca fazem login nele.
+5. Na primeira vez, correr primeiro o dos utilizadores e aprovar a passagem a prod: os smoke tests da biblioteca fazem login nele, em cada ambiente.
+6. O pedido de aprovação segue por email para quem lançou o build e para os autores dos commits. A variável `PROD_APPROVERS` do Jenkins acrescenta destinatários.
 
 Os passos do deploy também correm à mão:
 

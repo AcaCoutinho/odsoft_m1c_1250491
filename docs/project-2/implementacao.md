@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes e um pipeline por serviço até dev. Os dois pipelines já implantam em dev, em `illu`. Staging e prod em `illu`, rollout e release ainda não existem; os três ambientes juntos só foram testados num Mac.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes e um pipeline por serviço até prod. Em `illu`, os pipelines só correram até dev; staging e prod foram testados num Mac. Rollout e release ainda não existem.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -592,10 +592,12 @@ Nos ambientes Docker, todas as contas usam `BOOTSTRAP_PASSWORD`. Sem essa propri
 
 | Decisão | Porquê | Custo |
 |---|---|---|
-| Um Jenkinsfile e um job por serviço | Cada serviço é testado e implantado sozinho | Os dois ficheiros são quase iguais; vão divergir com a aprovação só no serviço B |
+| Um Jenkinsfile e um job por serviço | Cada serviço é testado e implantado sozinho | Os dois ficheiros são quase iguais; divergem na aprovação, só no serviço B |
 | Partir do pipeline do Projeto 1 | Já funcionava neste Jenkins | |
 | Deploy e smoke tests em scripts, fora do Jenkinsfile | Podem ser testados sem Jenkins e servem os dois serviços | |
 | Tag da imagem igual ao commit | Liga a imagem ao código | |
+| Staging e prod só a partir da `main` | O merge é a decisão de lançar; `dev` serve para integrar | |
+| Uma imagem por build, igual nos três ambientes | O que chega a prod é o que foi testado em staging | |
 | Gate falhado deixa o build UNSTABLE | O relatório completo fica disponível, mas nada é implantado | |
 
 ### Etapas
@@ -607,10 +609,12 @@ flowchart LR
     A --> B[Análise estática]
     A --> C[Unitários] --> D[Integração e cobertura]
     B & D --> E[Mutação] --> F[Arquivo] --> G[Imagem]
-    G --> H[Deploy em dev<br/>e smoke tests]
+    G --> H[Dev e<br/>smoke tests] -->|main| I[Staging e<br/>smoke tests] --> J{Serviço}
+    J -->|Biblioteca| L[Prod e<br/>smoke tests]
+    J -->|Utilizadores| K[Email e<br/>aprovação] --> L
 ```
 
-A análise estática corre em paralelo com os testes, porque só lê o código compilado. A imagem e o deploy só existem em `dev` e `main`.
+A análise estática corre em paralelo com os testes, porque só lê o código compilado. A imagem e o deploy em dev só existem em `dev` e `main`; staging e prod, só na `main`.
 
 ### Correr só quando é preciso
 
@@ -647,18 +651,44 @@ A etapa de deploy só corre com o build limpo:
 expression { currentBuild.currentResult == 'SUCCESS' }
 ```
 
-### Implantar em dev
+### Implantar num ambiente
 
 ```groovy
-lock('lms-dev') {
-    withCredentials([file(credentialsId: 'lms-dev-secrets', variable: 'SECRETS_FILE')]) {
-        sh 'project-2-source/deploy.sh dev $SERVICE $IMAGE $GIT_COMMIT'
+def deploy(String target) {
+    lock("lms-${target}") {
+        withCredentials([file(credentialsId: "lms-${target}-secrets", variable: 'SECRETS_FILE')]) {
+            sh "project-2-source/deploy.sh ${target} \$SERVICE \$IMAGE \$GIT_COMMIT"
+        }
     }
 }
 ```
 
-- `lock` impede que os dois jobs alterem dev ao mesmo tempo.
+- `lock` impede que os dois jobs alterem o mesmo ambiente ao mesmo tempo.
+- Cada ambiente tem a sua credencial, por isso um deploy em staging nunca recebe os segredos de prod.
 - `withCredentials` coloca o ficheiro de segredos numa pasta temporária e apaga-o no fim. `env.sh` já lia `SECRETS_FILE`.
+
+### Aprovação dos utilizadores
+
+A biblioteca segue de staging para prod sem intervenção. Nos utilizadores, o build envia um email e espera:
+
+```groovy
+options { timeout(time: 1, unit: 'DAYS') }
+input {
+    message 'Deploy the users service to production?'
+    ok 'Deploy'
+    submitterParameter 'APPROVER'
+}
+```
+
+| Resposta | Efeito |
+|---|---|
+| Aprovar | Implanta em prod; o nome de quem aprovou fica na descrição do build |
+| Rejeitar | O build termina como ABORTED; prod não muda; o log indica quem rejeitou |
+| Nenhuma num dia | O mesmo que rejeitar, por expiração |
+
+- O email leva a ligação para o serviço em staging, para experimentar antes de decidir, e outra para aprovar ou rejeitar.
+- A espera ocorre fora do `lock`, por isso não bloqueia os deploys da biblioteca. Ocupa, no entanto, um executor do Jenkins, e os builds seguintes da `main` dos utilizadores esperam pela decisão.
+- Os smoke tests da biblioteca precisam dos utilizadores no mesmo ambiente. No primeiro lançamento, os utilizadores têm de ser aprovados antes de a biblioteca chegar a prod.
 
 ### `deploy.sh`
 
@@ -759,6 +789,15 @@ Verificações em `illu`, com o commit `8822096`:
 | Pipeline sem a credencial `lms-dev-secrets` | Falha na etapa DEV, antes de criar contentores |
 | Smoke tests a partir de outra máquina (portas 8180 e 8184) | Passam; os dois serviços indicam o commit certo |
 | Aplicações do Projeto 1 (8081 e 8082) | Continuam a responder |
+
+Etapas de staging e prod, num Mac, com `deploy.sh` e 2 instâncias por serviço:
+
+| Verificação | Resultado |
+|---|---|
+| Utilizadores e biblioteca em staging e prod, com os dois ambientes em simultâneo | Os quatro deploys passam |
+| Biblioteca com o commit errado em staging | Falha e repõe a versão anterior nas duas instâncias |
+
+Por testar no Jenkins: as etapas STAGING e PROD, o email, a aprovação, a rejeição e a expiração.
 
 São verificações pontuais, não campanhas. O protocolo e as medições exigidos por C1 e C2 estão por fazer.
 

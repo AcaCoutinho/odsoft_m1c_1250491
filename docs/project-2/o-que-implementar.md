@@ -60,7 +60,7 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Tema | Já existe | Falta |
 |---|---|---|
 | Serviços | `lms-authnusers` (contas, login, JWT) e `psoft-project-2024-g1` (biblioteca), ligados por REST | |
-| Pipeline | Um Jenkinsfile por serviço, até ao deploy em dev, a correr em `illu` | Staging, prod e contratos |
+| Pipeline | Um Jenkinsfile por serviço, até prod; em `illu`, correu até dev | Correr staging e prod em `illu`; contratos |
 | Análise, cobertura e mutação | Plugins e gates nos dois serviços | |
 | Testes | Unitários e de integração nos dois; de sistema só na biblioteca | Testes de contrato |
 | Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois | Publicação num registo |
