@@ -52,6 +52,12 @@
 			<version>42.6.0</version> <!-- Use the latest version available -->
 		</dependency>
 
+		<!-- /actuator/health, used by the container health check and the gateway -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
 		<!-- security, authentication & authorization -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
