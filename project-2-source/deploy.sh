@@ -2,6 +2,8 @@
 # Deploys one service to an environment and checks it; the other service is not touched:
 #   ./deploy.sh dev library|users <image> <commit the image was built from>
 # The image is the reference printed by publish.sh, or a local one.
+# Where the environment has CANARY_STEPS, one instance of the new version first gets a share of the requests (see canary).
+# If it fails, all the requests go back to the current version, which was not touched. Only then:
 # Swarm replaces one instance at a time and goes back to the previous version if one of them is not healthy.
 # This script does the same if the commit is wrong or the smoke tests fail. In both cases it fails.
 set -eu
@@ -18,6 +20,9 @@ esac
 . "./environments/$env.env"
 name="${STACK}_$service"
 job="$name-init"
+canary="$name-canary"
+CANARY_REQUESTS=${CANARY_REQUESTS:-300} # sent in each step, 5 per second; real requests also count
+CANARY_MAX_ERRORS=1 # % of the requests to the canary answered with 5xx
 
 current_image() {
     docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$name" 2>/dev/null || true
@@ -69,9 +74,9 @@ settled() {
     return 1
 }
 
-# Every instance must run the requested commit
+# right_commit <service>: every instance must run the requested commit
 right_commit() {
-    for id in $(docker ps -q --filter "label=com.docker.swarm.service.name=$name"); do
+    for id in $(docker ps -q --filter "label=com.docker.swarm.service.name=$1"); do
         docker exec "$id" wget -q -O - http://127.0.0.1:8080/api/public/environment | grep -qF "\"commit\":\"$commit\"" || {
             echo "instance $id does not run commit $commit" >&2
             return 1
@@ -79,8 +84,100 @@ right_commit() {
     done
 }
 
+# Runs a command inside the gateway
+in_gateway() {
+    docker exec -i "$(docker ps -q --filter "label=com.docker.swarm.service.name=${STACK}_gateway" | head -1)" "$@"
+}
+
+# split <weight>: the canary gets that % of the requests, the current version the others
+split() {
+    # Traefik reads the .yml files as soon as they change: mv never lets it see half a file
+    in_gateway sh -c "cat > /routes/$service.new && mv /routes/$service.new /routes/$service.yml" <<EOF
+http:
+  routers:
+    $service-split:
+      rule: PathPrefix(\`/\`)
+      # Above the router of the current version, whose priority is the length of its rule, and below the X-Canary one
+      priority: 20
+      entryPoints: [$service]
+      middlewares: [$service-retry@swarm]
+      service: $service-split
+  services:
+    $service-split:
+      weighted:
+        services:
+          - name: $service@swarm
+            weight: $((100 - $1))
+          - name: $service-canary@swarm
+            weight: $1
+EOF
+}
+
+# Sends all the requests to the current version and only then removes the canary. Does nothing without a canary.
+withdraw() {
+    docker service inspect "$canary" >/dev/null 2>&1 || return 0
+    in_gateway rm -f "/routes/$service.yml" || true # without the canary the gateway ignores the file
+    sleep 5 # the gateway applies it and the requests in progress finish
+    docker service rm "$canary" >/dev/null
+    echo "canary: removed"
+}
+
+# measured <service>: its requests, 5xx answers and total milliseconds, counted by the gateway
+measured() {
+    in_gateway wget -q -O - http://127.0.0.1:8082/metrics | awk -v service="service=\"$1@swarm\"" '
+        !index($0, service) { next }
+        /^traefik_service_requests_total/ { requests += $NF; if (/code="5/) errors += $NF }
+        /^traefik_service_request_duration_seconds_sum/ { seconds += $NF }
+        END { printf "%d %d %d\n", requests, errors, seconds * 1000 }'
+}
+
+# since <service> <what measured showed before>: the same three numbers, only for what happened after that
+since() {
+    echo "$2 $(measured "$1")" | awk '{ print $4 - $1, $5 - $2, $6 - $3 }'
+}
+
+# The canary is healthy. Swarm does not replace it, so once it fails it stays failed.
+canary_healthy() {
+    tries=90
+    while [ "$tries" -gt 0 ]; do
+        case $(docker service ps --format '{{.CurrentState}}' "$canary") in
+            Running*) return 0 ;;
+            Failed* | Rejected* | Shutdown* | Complete*) break ;;
+        esac
+        tries=$((tries - 1))
+        sleep 2
+    done
+    echo "canary: not healthy" >&2
+    return 1
+}
+
+# Starts the new version next to the current one, tests it before it gets any request, and then gives it a growing share.
+# In each step it must pass the smoke tests, stay healthy and answer without errors.
+canary() {
+    ./env.sh "$env" canary "$service" || return 1
+    canary_healthy && right_commit "$canary" || return 1
+    sleep 5 # until the gateway knows it, the header X-Canary has no effect
+    CANARY=true ./smoke.sh "$env" "$service" || return 1
+    [ "$(measured "$service-canary")" != "0 0 0" ] || { echo "canary: the gateway did not send it the tests" >&2; return 1; }
+    for weight in $CANARY_STEPS; do
+        echo "canary: $weight% of the requests"
+        split "$weight" || return 1
+        sleep 3
+        old=$(measured "$service")
+        new=$(measured "$service-canary")
+        CANARY=true ./smoke.sh "$env" "$service" "$CANARY_REQUESTS" || return 1
+        # shellcheck disable=SC2046 # three numbers each
+        set -- $(since "$service" "$old") $(since "$service-canary" "$new")
+        echo "canary at $weight%: $4 requests, $5 errors, $6 ms in total; current version: $1 requests, $2 errors, $3 ms"
+        canary_healthy || return 1
+        # The smoke tests alone are fewer than 10: with no more than that, the split is not working
+        [ "$4" -ge 10 ] || { echo "canary: too few requests to decide" >&2; return 1; }
+        [ $(($5 * 100)) -le $(($4 * CANARY_MAX_ERRORS)) ] || { echo "canary: too many errors" >&2; return 1; }
+    done
+}
+
 failed() {
-    docker service ps --no-trunc --format '{{.Name}} {{.Image}} {{.CurrentState}} {{.Error}}' "$job" "$name" >&2 2>/dev/null || true
+    docker service ps --no-trunc --format '{{.Name}} {{.Image}} {{.CurrentState}} {{.Error}}' "$job" "$name" "$canary" >&2 2>/dev/null || true
     docker service logs --raw --tail 50 "$1" >&2 || true
     echo "Deploy failed: $2" >&2
     exit 1
@@ -92,18 +189,30 @@ case $image in
     *@sha256:*) docker pull -q "$image" ;;
 esac
 
+# Whatever happens, this script leaves no canary behind. One may be left by a run that was killed.
+withdraw
+trap withdraw EXIT
+trap 'exit 1' HUP INT TERM
+
 previous=$(current_image)
 export "$variable=$image"
 
 ./env.sh "$env" up gateway "$service-init"
 initialized || failed "$job" "$service in $env was not changed, it runs ${previous:-nothing}"
 
+# The first version, or the same one again, has nothing to be compared with
+if [ -n "$CANARY_STEPS" ] && [ -n "$previous" ] && [ "$previous" != "$image" ]; then
+    canary || failed "$canary" "the canary was not accepted, $service in $env stays on $previous"
+fi
+
+# The canary keeps its share during the replacement
 ./env.sh "$env" up "$service"
 settled || failed "$name" "$service in $env needs attention"
 if [ "$(current_image)" != "$image" ]; then
     failed "$name" "the new version was not healthy, Swarm put $service in $env back on $(current_image)"
 fi
-if right_commit && ./smoke.sh "$env" "$service"; then
+withdraw
+if right_commit "$name" && ./smoke.sh "$env" "$service"; then
     echo "$service in $env now runs $image"
     exit
 fi

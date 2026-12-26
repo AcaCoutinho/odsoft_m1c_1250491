@@ -2,13 +2,14 @@
 # Manages one environment, which is a Docker Swarm stack:
 #   ./env.sh dev secrets              creates its passwords and keys
 #   ./env.sh dev up gateway users     applies stack/gateway.yml and stack/users.yml (../deploy.sh does this and checks the result)
+#   ./env.sh prod canary users        starts one instance of USERS_IMAGE next to the current version (only for ../deploy.sh)
 #   ./env.sh dev down                 stops it and keeps the data
 # SECRETS_FILE=<absolute path> uses another secrets file, such as a Jenkins credential.
 set -eu
 cd "$(dirname "$0")"
 
 usage() {
-    echo "usage: $0 dev|staging|prod secrets | up <file of stack/, without .yml>... | down" >&2
+    echo "usage: $0 dev|staging|prod secrets | up <file of stack/, without .yml>... | canary library|users | down" >&2
     exit 2
 }
 
@@ -45,11 +46,22 @@ secret() {
     docker secret inspect "$name" >/dev/null 2>&1 || printf '%s' "$2" | docker secret create "$name" - >/dev/null
 }
 
+# canary_stack <service>: stack/<service>.yml as a second service, <service>-canary, so both versions always have the same
+# configuration. It has one instance that is not replaced if it fails, and only gets the requests with the header X-Canary.
+canary_stack() {
+    sed -E -e "s/^  $1:\$/  $1-canary:/" \
+        -e "s/(routers|services|middlewares)\.$1([.-])/\1.$1-canary\2/" \
+        -e "s/(middlewares: )$1-retry/\1$1-canary-retry/" \
+        -e 's/(\.rule: ).*/\1Header(`X-Canary`, `true`)/' \
+        -e 's/^( *)replicas: .*/\1replicas: 1\
+\1restart_policy: { condition: none }/' "stack/$1.yml"
+}
+
 case $command in
     secrets)
         create_secrets
         ;;
-    up)
+    up | canary)
         [ $# -gt 0 ] || usage
         if [ ! -f "$secrets" ]; then
             echo "$secrets not found: create it with $0 $env secrets" >&2
@@ -64,6 +76,10 @@ case $command in
         secret bootstrap_password "$BOOTSTRAP_PASSWORD"
         secret jwt_private_key "$JWT_PRIVATE_KEY"
         secret jwt_public_key "$JWT_PUBLIC_KEY"
+        if [ "$command" = canary ]; then
+            canary_stack "$1" | docker stack deploy --detach=true --resolve-image never -c - "$STACK"
+            exit
+        fi
         for file; do
             set -- "$@" -c "stack/$file.yml"
             shift

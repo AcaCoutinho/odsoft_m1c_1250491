@@ -2,6 +2,7 @@
 // Every branch: build, static analysis, unit and integration tests, coverage, mutation testing, archive.
 // dev and main -> Docker image published to the registry + deploy to DEV with smoke tests. Every deploy first checks the contracts (contracts.sh).
 // main only    -> the same image goes to STAGING and then to PROD (after a manual approval).
+// In STAGING and PROD the new version first gets part of the requests (canary, in deploy.sh).
 // Needs JDK 21, Docker in Swarm mode and the secret file credentials lms-<env>-secrets, created with ./env.sh <env> secrets.
 // Also needs the username and password credential lms-registry, whose password is a GitHub token with write:packages.
 
