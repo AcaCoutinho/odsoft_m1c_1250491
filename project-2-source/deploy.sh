@@ -1,6 +1,7 @@
 #!/bin/sh
 # Deploys one service to an environment and checks it; the other service is not touched:
 #   ./deploy.sh dev library|users <image> <commit the image was built from>
+# The image is the reference printed by publish.sh, or a local one.
 # Swarm replaces one instance at a time and goes back to the previous version if one of them is not healthy.
 # This script does the same if the commit is wrong or the smoke tests fail. In both cases it fails.
 set -eu
@@ -84,6 +85,12 @@ failed() {
     echo "Deploy failed: $2" >&2
     exit 1
 }
+
+# A published image comes from the registry by its digest: nothing changes in the environment if it is not there.
+# Swarm then uses this local copy, so it does not need the registry credentials (with more machines: --with-registry-auth).
+case $image in
+    *@sha256:*) docker pull -q "$image" ;;
+esac
 
 previous=$(current_image)
 export "$variable=$image"

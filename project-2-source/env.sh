@@ -68,7 +68,7 @@ case $command in
             set -- "$@" -c "stack/$file.yml"
             shift
         done
-        # The images are built on this machine, so there is no registry to ask for their digest
+        # The pipelines already give the digest, and an image built by hand is in no registry to ask for it
         docker stack deploy --detach=true --resolve-image never "$@" "$STACK"
         ;;
     down)
