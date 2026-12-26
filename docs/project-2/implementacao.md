@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes e um pipeline por serviço até prod. Em `illu`, os pipelines só correram até dev; staging e prod foram testados num Mac. Rollout e release ainda não existem.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes e um pipeline por serviço até prod. Os três ambientes correm em `illu`, implantados pelos pipelines. Rollout e release ainda não existem.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -797,7 +797,17 @@ Etapas de staging e prod, num Mac, com `deploy.sh` e 2 instâncias por serviço:
 | Utilizadores e biblioteca em staging e prod, com os dois ambientes em simultâneo | Os quatro deploys passam |
 | Biblioteca com o commit errado em staging | Falha e repõe a versão anterior nas duas instâncias |
 
-Por testar no Jenkins: as etapas STAGING e PROD, o email, a aprovação, a rejeição e a expiração.
+Primeiro lançamento a partir da `main`, em `illu`, com o commit `e000fc3`:
+
+| Verificação | Resultado |
+|---|---|
+| `lms-users/main` #2 | Passa em 5 min 6 s, incluindo a espera pela aprovação |
+| `lms-library/main` #1 | Passa em 5 min 50 s; chega a prod sem aprovação |
+| Pedido de aprovação | Email enviado; aprovação registada na descrição do build |
+| Os dois jobs a chegar a prod ao mesmo tempo | A biblioteca esperou pelo `lock` dos utilizadores |
+| Smoke tests em staging e prod a partir de outra máquina | Passam nos dois serviços |
+
+Por testar no Jenkins: a rejeição, a expiração e o rollback em prod.
 
 São verificações pontuais, não campanhas. O protocolo e as medições exigidos por C1 e C2 estão por fazer.
 
@@ -814,4 +824,3 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 | Tráfego sem HTTPS | Tokens e passwords passam em claro para lá do Tailscale | Manter o acesso só pelo Tailscale, ou configurar TLS |
 | O rollback de `deploy.sh` só atua durante o deploy | Uma falha posterior não é revertida | Política de saúde em prod, passo 5 |
 | Imagens só na máquina do Jenkins | Sem histórico nem cópia noutro sítio | Registo de imagens, passo 3 |
-| Em `illu` só corre dev, com uma instância por serviço | Staging e prod, com duas, não estão confirmados lá | Passo 4 |
