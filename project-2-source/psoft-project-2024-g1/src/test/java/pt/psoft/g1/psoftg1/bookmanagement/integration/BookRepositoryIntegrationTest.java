@@ -85,6 +85,15 @@ class BookRepositoryIntegrationTest {
     }
 
     @Test
+    void searchesIgnoreCase() {
+        assertThat(titles(bookRepository.findByTitle("bronze"))).containsExactly("O Rapaz de Bronze");
+        assertThat(titles(bookRepository.findByGenre("FANTASIA"))).containsExactly("O Inspetor Max");
+        assertThat(titles(bookRepository.findByAuthorName("manuel%"))).hasSize(2);
+        assertThat(titles(bookRepository.searchBooks(new Page(1, 10), new SearchBooksQuery("o r", "ROM", "sophia"))))
+                .containsExactly("O Rapaz de Bronze");
+    }
+
+    @Test
     void searchBooksIsPagedAndOrderedByTitle() {
         final var query = new SearchBooksQuery("", "", "Sophia");
 

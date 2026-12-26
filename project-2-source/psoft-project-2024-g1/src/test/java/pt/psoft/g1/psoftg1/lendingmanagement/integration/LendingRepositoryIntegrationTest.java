@@ -189,6 +189,31 @@ public class LendingRepositoryIntegrationTest {
     }
 
     @Test
+    public void testGetAvgLendingDurationByIsbn() {
+        assertEquals(10.0, lendingRepository.getAvgLendingDurationByIsbn(book.getIsbn()), 0.001);
+        assertThat(lendingRepository.getAvgLendingDurationByIsbn("9780306406157")).isNull();
+    }
+
+    @Test
+    public void testGenreStatisticsByMonth() {
+        // a second lending of 5 days in the same month: average of 10 and 5
+        lendingRepository.save(Lending.newBootstrappingLending(book, readerDetails, 2024, 998,
+                lending.getStartDate(), lending.getStartDate().plusDays(5), 15, 300));
+        final int year = lending.getStartDate().getYear();
+
+        final var averages = genreRepository.getLendingsAverageDurationPerMonth(
+                LocalDate.of(year, 1, 1), LocalDate.of(year, 1, 31));
+        assertThat(averages).hasSize(1);
+        assertThat(averages.get(0).getYear()).isEqualTo(year);
+        assertThat(averages.get(0).getMonth()).isEqualTo(1);
+        assertEquals(7.5, averages.get(0).getValues().get(0).getValue().doubleValue(), 0.001);
+
+        final var counts = genreRepository.getLendingsPerMonthLastYearByGenre();
+        assertThat(counts).hasSize(1);
+        assertEquals(2, counts.get(0).getValues().get(0).getValue().intValue());
+    }
+
+    @Test
     public void testGetOverdue() {
         var returnedLateLending = lendingRepository.save(Lending.newBootstrappingLending(book,
                 readerDetails,

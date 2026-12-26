@@ -71,7 +71,7 @@ public interface SpringDataReaderRepositoryImpl extends ReaderRepository, Reader
             "JOIN Lending l ON l.readerDetails.pk = rd.pk " +
             "JOIN Book b ON b.pk = l.book.pk " +
             "JOIN Genre g ON g.pk = b.genre.pk " +
-            "WHERE g.genre = :genre " +
+            "WHERE LOWER(g.genre) = LOWER(:genre) " +
             "AND l.startDate >= :startDate " +
             "AND l.startDate <= :endDate " +
             "GROUP BY rd.pk " +
@@ -101,11 +101,11 @@ class ReaderDetailsRepoCustomImpl implements ReaderDetailsRepoCustom {
 
         final List<Predicate> where = new ArrayList<>();
         if (StringUtils.hasText(query.getName())) { //'contains' type search
-            where.add(cb.like(userJoin.get("name").get("name"), "%" + query.getName() + "%"));
+            where.add(cb.like(cb.lower(userJoin.get("name").get("name")), cb.lower(cb.literal("%" + query.getName() + "%"))));
             cq.orderBy(cb.asc(userJoin.get("name")));
         }
         if (StringUtils.hasText(query.getEmail())) { //'exatct' type search
-            where.add(cb.equal(userJoin.get("username"), query.getEmail()));
+            where.add(cb.equal(cb.lower(userJoin.get("username")), cb.lower(cb.literal(query.getEmail()))));
             cq.orderBy(cb.asc(userJoin.get("username")));
 
         }

@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface SpringDataForbiddenNameRepository extends ForbiddenNameRepository, CrudRepository<ForbiddenName, Long> {
     @Query("SELECT fn FROM ForbiddenName fn" +
-            " WHERE :pat LIKE CONCAT('%', fn.forbiddenName, '%') ")
+            " WHERE LOWER(:pat) LIKE CONCAT('%', LOWER(fn.forbiddenName), '%') ")
     List<ForbiddenName> findByForbiddenNameIsContained(String pat);
 
     @Override

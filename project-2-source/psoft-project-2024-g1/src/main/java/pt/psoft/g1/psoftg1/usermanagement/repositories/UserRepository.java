@@ -12,7 +12,7 @@ public interface UserRepository {
 
 	Optional<User> findByUsername(String username);
 
-	List<User> findByNameNameContains(String name);
+	List<User> findByNameNameContainsIgnoreCase(String name);
 
 	void delete(User user);
 }

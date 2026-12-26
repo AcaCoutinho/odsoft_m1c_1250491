@@ -43,11 +43,11 @@ public interface SpringDataBookRepository  extends BookRepository, BookRepoCusto
     @Override
     @Query("SELECT b " +
             "FROM Book b " +
-            "WHERE b.genre.genre LIKE %:genre%")
+            "WHERE LOWER(b.genre.genre) LIKE LOWER(CONCAT('%', :genre, '%'))")
     List<Book> findByGenre(@Param("genre") String genre);
 
     @Override
-    @Query("SELECT b FROM Book b WHERE b.title.title LIKE %:title%")
+    @Query("SELECT b FROM Book b WHERE LOWER(b.title.title) LIKE LOWER(CONCAT('%', :title, '%'))")
     List<Book> findByTitle(@Param("title") String title);
 
     @Override
@@ -56,7 +56,7 @@ public interface SpringDataBookRepository  extends BookRepository, BookRepoCusto
                     "FROM Book b " +
                     "JOIN BOOK_AUTHORS on b.pk = BOOK_AUTHORS.BOOK_PK " +
                     "JOIN AUTHOR a on BOOK_AUTHORS.AUTHORS_AUTHOR_NUMBER = a.AUTHOR_NUMBER " +
-                    "WHERE a.NAME LIKE :authorName"
+                    "WHERE LOWER(a.NAME) LIKE LOWER(:authorName)"
             , nativeQuery = true)
     List<Book> findByAuthorName(@Param("authorName") String authorName);
 
@@ -101,13 +101,13 @@ class BookRepoCustomImpl implements BookRepoCustom {
         final List<Predicate> where = new ArrayList<>();
 
         if (StringUtils.hasText(title))
-            where.add(cb.like(root.get("title").get("title"), title + "%"));
+            where.add(cb.like(cb.lower(root.get("title").get("title")), cb.lower(cb.literal(title + "%"))));
 
         if (StringUtils.hasText(genre))
-            where.add(cb.like(genreJoin.get("genre"), genre + "%"));
+            where.add(cb.like(cb.lower(genreJoin.get("genre")), cb.lower(cb.literal(genre + "%"))));
 
         if (StringUtils.hasText(authorName))
-            where.add(cb.like(authorJoin.get("name").get("name"), authorName + "%"));
+            where.add(cb.like(cb.lower(authorJoin.get("name").get("name")), cb.lower(cb.literal(authorName + "%"))));
 
         cq.where(where.toArray(new Predicate[0]));
         cq.orderBy(cb.asc(root.get("title"))); // Order by title, alphabetically

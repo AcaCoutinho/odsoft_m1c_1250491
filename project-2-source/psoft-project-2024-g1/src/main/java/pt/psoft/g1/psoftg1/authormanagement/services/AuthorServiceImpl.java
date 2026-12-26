@@ -36,7 +36,7 @@ public class AuthorServiceImpl implements AuthorService {
 
     @Override
     public List<Author> findByName(String name) {
-        return authorRepository.searchByNameNameStartsWith(name);
+        return authorRepository.searchByNameNameStartsWithIgnoreCase(name);
     }
 
     @Override

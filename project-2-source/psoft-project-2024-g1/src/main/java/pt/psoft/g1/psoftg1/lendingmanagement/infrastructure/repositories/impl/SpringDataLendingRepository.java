@@ -31,8 +31,6 @@ public interface SpringDataLendingRepository extends LendingRepository, LendingR
             "WHERE l.lendingNumber.lendingNumber = :lendingNumber")
     Optional<Lending> findByLendingNumber(String lendingNumber);
 
-    //http://www.h2database.com/html/commands.html
-
     @Override
     @Query("SELECT l " +
             "FROM Lending l " +
@@ -57,19 +55,14 @@ public interface SpringDataLendingRepository extends LendingRepository, LendingR
     List<Lending> listOutstandingByReaderNumber(@Param("readerNumber") String readerNumber);
 
     @Override
-    @Query(value =
-            "SELECT AVG(DATEDIFF(day, l.start_date, l.returned_date)) " +
-            "FROM Lending l"
-            , nativeQuery = true)
+    @Query("SELECT AVG(CAST((l.returnedDate - l.startDate) BY DAY AS Double)) " +
+            "FROM Lending l")
     Double getAverageDuration();
 
     @Override
-    @Query(value =
-            "SELECT AVG(DATEDIFF(day, l.start_date, l.returned_date)) " +
-                    "FROM Lending l " +
-                    "JOIN BOOK b ON l.BOOK_PK = b.PK " +
-                    "WHERE b.ISBN = :isbn"
-            , nativeQuery = true)
+    @Query("SELECT AVG(CAST((l.returnedDate - l.startDate) BY DAY AS Double)) " +
+            "FROM Lending l " +
+            "WHERE l.book.isbn.isbn = :isbn")
     Double getAvgLendingDurationByIsbn(@Param("isbn") String isbn);
 
 

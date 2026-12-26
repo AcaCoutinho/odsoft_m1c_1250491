@@ -50,7 +50,7 @@ public class AuthorRepositoryIntegrationTest {
         entityManager.persist(new Author("Manuel Pina", "Jornalista", null));
         entityManager.flush();
 
-        assertThat(authorRepository.searchByNameNameStartsWith("Alexand"))
+        assertThat(authorRepository.searchByNameNameStartsWithIgnoreCase("alexAND"))
                 .extracting(Author::getName)
                 .containsExactlyInAnyOrder("Alexandre Pereira", "Alexandra Lucas");
     }

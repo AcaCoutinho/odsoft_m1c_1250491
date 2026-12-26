@@ -22,7 +22,7 @@ public class UserService {
 	private final AuthServiceClient authService;
 
 	public List<User> findByNameLike(String name) {
-		return this.userRepo.findByNameNameContains(name);
+		return this.userRepo.findByNameNameContainsIgnoreCase(name);
 	}
 
 	/**

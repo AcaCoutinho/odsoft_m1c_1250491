@@ -6,6 +6,8 @@ import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
+import org.hibernate.query.sqm.TemporalUnit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -28,7 +30,7 @@ public interface SpringDataGenreRepository extends GenreRepository, GenreRepoCus
     List<Genre> findAllGenres();
 
     @Override
-    @Query("SELECT g FROM Genre g WHERE g.genre = :genreName" )
+    @Query("SELECT g FROM Genre g WHERE LOWER(g.genre) = LOWER(:genreName)" )
     Optional<Genre> findByString(@Param("genreName")@NotNull String genre);
 
     @Override
@@ -55,14 +57,14 @@ class GenreRepoCustomImpl implements GenreRepoCustom {
 
     @Override
     public List<GenreLendingsPerMonthDTO> getLendingsPerMonthLastYearByGenre(){
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        HibernateCriteriaBuilder cb = (HibernateCriteriaBuilder) entityManager.getCriteriaBuilder();
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
         Root<Lending> lendingRoot = cq.from(Lending.class);
         Join<Lending, Book> bookJoin = lendingRoot.join("book");
         Join<Book, Genre> genreJoin = bookJoin.join("genre");
 
-        Expression<Integer> year = cb.function("YEAR", Integer.class, lendingRoot.get("startDate"));
-        Expression<Integer> month = cb.function("MONTH", Integer.class, lendingRoot.get("startDate"));
+        Expression<Integer> year = cb.year(lendingRoot.<LocalDate>get("startDate"));
+        Expression<Integer> month = cb.month(lendingRoot.<LocalDate>get("startDate"));
 
         Expression<Long> lendingCount = cb.count(lendingRoot);
 
@@ -137,18 +139,17 @@ class GenreRepoCustomImpl implements GenreRepoCustom {
 
     @Override
     public List<GenreLendingsPerMonthDTO> getLendingsAverageDurationPerMonth(LocalDate startDate, LocalDate endDate){
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        HibernateCriteriaBuilder cb = (HibernateCriteriaBuilder) entityManager.getCriteriaBuilder();
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
 
         Root<Lending> lendingRoot = cq.from(Lending.class);
         Join<Lending, Book> bookJoin = lendingRoot.join("book");
         Join<Book, Genre> genreJoin = bookJoin.join("genre");
 
-        Expression<Integer> yearExpr = cb.function("YEAR", Integer.class, lendingRoot.get("startDate"));
-        Expression<Integer> monthExpr = cb.function("MONTH", Integer.class, lendingRoot.get("startDate"));
-        Expression<Long> lendingDurationInDays = cb.diff(lendingRoot.get("returnedDate"), lendingRoot.get("startDate"));
-        double nanoSecondsInADay = 86400.0*1E9;
-        Expression<Number> durationInDays = cb.quot(cb.toDouble(lendingDurationInDays),nanoSecondsInADay);
+        Expression<Integer> yearExpr = cb.year(lendingRoot.<LocalDate>get("startDate"));
+        Expression<Integer> monthExpr = cb.month(lendingRoot.<LocalDate>get("startDate"));
+        Expression<Long> durationInDays = cb.durationByUnit(TemporalUnit.DAY,
+                cb.durationBetween(lendingRoot.<LocalDate>get("returnedDate"), lendingRoot.<LocalDate>get("startDate")));
         Expression<Double> averageDuration = cb.avg(cb.toDouble(durationInDays));
 
         cq.multiselect(genreJoin.get("genre"), yearExpr, monthExpr, averageDuration);
