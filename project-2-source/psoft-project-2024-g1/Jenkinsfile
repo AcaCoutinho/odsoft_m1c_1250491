@@ -1,0 +1,150 @@
+// CI pipeline for the library service of project 2 (its own Multibranch Pipeline job, Script Path project-2-source/psoft-project-2024-g1/Jenkinsfile).
+// Every branch: build, static analysis, unit and integration tests, coverage, mutation testing, archive.
+// dev and main -> Docker image + deploy to DEV with smoke tests. STAGING and PROD are not here yet.
+// Needs JDK 21, Docker and the secret file credential lms-dev-secrets, created with ./env.sh dev secrets.
+
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20', artifactNumToKeepStr: '5'))
+    }
+
+    environment {
+        SERVICE = 'library'
+        DIR = 'project-2-source/psoft-project-2024-g1'
+        MVN = "mvn -B -ntp -f ${DIR}"
+    }
+
+    stages {
+        stage('Service') {
+            // Both services live in this repository: a change in the other one must not build or deploy this one.
+            when {
+                anyOf {
+                    triggeredBy 'UserIdCause'
+                    expression { serviceChanged() }
+                }
+            }
+            stages {
+                stage('Build') {
+                    options { timeout(time: 10, unit: 'MINUTES') }
+                    steps {
+                        sh '$MVN clean compile'
+                    }
+                }
+
+                // PMD/SpotBugs only read src/main and target/classes, and write their own files, so they run alongside the tests.
+                stage('Analysis & Tests') {
+                    options { timeout(time: 30, unit: 'MINUTES') }
+                    parallel {
+                        stage('Static Analysis') {
+                            steps {
+                                sh '$MVN pmd:pmd spotbugs:spotbugs'
+                                recordIssues(
+                                    tools: [pmdParser(pattern: "${DIR}/target/pmd.xml"), spotBugs(pattern: "${DIR}/target/spotbugsXml.xml")],
+                                    qualityGates: [[threshold: 1, type: 'NEW', criticality: 'UNSTABLE']])
+                            }
+                        }
+
+                        stage('Tests') {
+                            stages {
+                                stage('Unit Tests') {
+                                    steps {
+                                        sh '$MVN test'
+                                    }
+                                    post {
+                                        always { junit "${DIR}/target/surefire-reports/TEST-*.xml" }
+                                    }
+                                }
+
+                                stage('Integration Tests') {
+                                    steps {
+                                        // Unit tests already ran (-Dtest=None skips Surefire only); PMD/SpotBugs run in the parallel branch.
+                                        // jacoco.exec is appended, so the report covers all test levels.
+                                        sh '$MVN verify -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -Dpmd.skip -Dspotbugs.skip'
+                                        // Thresholds sit just below the 2026-12-26 baseline (line 76%, branch 22%): raise them as tests improve.
+                                        recordCoverage(
+                                            id: 'jacoco', name: 'Code Coverage',
+                                            tools: [[parser: 'JACOCO', pattern: "${DIR}/target/site/jacoco/jacoco.xml"]],
+                                            qualityGates: [
+                                                [metric: 'LINE', threshold: 75.0, criticality: 'UNSTABLE'],
+                                                [metric: 'BRANCH', threshold: 22.0, criticality: 'UNSTABLE']])
+                                    }
+                                    post {
+                                        always { junit "${DIR}/target/failsafe-reports/TEST-*.xml" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                stage('Mutation Tests') {
+                    options { timeout(time: 30, unit: 'MINUTES') }
+                    steps {
+                        sh '$MVN pitest:mutationCoverage'
+                        // Baseline 2026-12-26: 15% of mutations killed.
+                        recordCoverage(
+                            id: 'pit', name: 'Mutation Coverage',
+                            tools: [[parser: 'PIT', pattern: "${DIR}/target/pit-reports/mutations.xml"]],
+                            qualityGates: [[metric: 'MUTATION', threshold: 14.0, criticality: 'UNSTABLE']])
+                    }
+                }
+
+                stage('Archive') {
+                    steps {
+                        archiveArtifacts artifacts: "${DIR}/target/*.jar", fingerprint: true
+                    }
+                }
+
+                stage('Deploy') {
+                    // A failed quality gate leaves the build UNSTABLE: nothing gets deployed.
+                    when {
+                        allOf {
+                            expression { currentBuild.currentResult == 'SUCCESS' }
+                            anyOf { branch 'dev'; branch 'main' }
+                        }
+                    }
+                    environment {
+                        // The tag is the commit, so an image can always be traced to its code
+                        IMAGE = "lms-library:${env.GIT_COMMIT.substring(0, 12)}"
+                    }
+                    stages {
+                        stage('Image') {
+                            options { timeout(time: 10, unit: 'MINUTES') }
+                            steps {
+                                sh 'docker build --build-arg GIT_COMMIT=$GIT_COMMIT -t $IMAGE $DIR'
+                            }
+                        }
+                        stage('DEV') {
+                            options { timeout(time: 15, unit: 'MINUTES') }
+                            steps {
+                                // The other service's job deploys to the same environment
+                                lock('lms-dev') {
+                                    withCredentials([file(credentialsId: 'lms-dev-secrets', variable: 'SECRETS_FILE')]) {
+                                        sh 'project-2-source/deploy.sh dev $SERVICE $IMAGE $GIT_COMMIT'
+                                    }
+                                }
+                                // Keeps the 5 newest images of this service; rmi refuses the ones used by a container
+                                sh "docker images lms-$SERVICE --format '{{.Repository}}:{{.Tag}}' | tail -n +6 | xargs -r docker rmi || true"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// True when this service, or the files that define the environments, changed since the last build that passed.
+// A failed or unstable build is always repeated, so an unrelated commit never hides it.
+def serviceChanged() {
+    if (currentBuild.previousBuild?.result != 'SUCCESS' || !env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
+        return true
+    }
+    return 0 != sh(returnStatus: true, script: '''
+        git diff --quiet $GIT_PREVIOUS_SUCCESSFUL_COMMIT $GIT_COMMIT -- $DIR project-2-source/environments \\
+            project-2-source/docker-compose.yml project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh
+    ''')
+}
