@@ -1,6 +1,7 @@
 package pt.psoft.g1.psoftg1.bootstrapping;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
@@ -30,6 +31,10 @@ public class UserBootstrapper implements CommandLineRunner {
     private final JdbcTemplate jdbcTemplate;
     private List<String> queriesToExecute = new ArrayList<>();
 
+    /** Password of every sample account; when empty, each one keeps the public password written below. */
+    @Value("${bootstrap.password:}")
+    private String bootstrapPassword = "";
+
     @Override
     @Transactional
     public void run(final String... args) {
@@ -52,16 +57,20 @@ public class UserBootstrapper implements CommandLineRunner {
 
     private void createReader(final String username, final String password, final String name) {
         if (userRepository.findByUsername(username).isEmpty()) {
-            userRepository.save(Reader.newReader(username, password, name));
+            userRepository.save(Reader.newReader(username, passwordOr(password), name));
         }
     }
 
     private void createLibrarian() {
         // Maria
         if (userRepository.findByUsername("maria@gmail.com").isEmpty()) {
-            final User maria = Librarian.newLibrarian("maria@gmail.com", "Mariaroberta!123", "Maria Roberta");
+            final User maria = Librarian.newLibrarian("maria@gmail.com", passwordOr("Mariaroberta!123"), "Maria Roberta");
             userRepository.save(maria);
         }
+    }
+
+    private String passwordOr(final String publicPassword) {
+        return bootstrapPassword.isEmpty() ? publicPassword : bootstrapPassword;
     }
 
     private void executeQueries() {
