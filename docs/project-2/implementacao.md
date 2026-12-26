@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em `illu`, implantados pelos pipelines. Rollout e release ainda não existem.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, contratos entre os serviços e um pipeline por serviço até prod. Em `illu` os ambientes ainda correm em Docker Compose; a passagem para Swarm foi testada num Mac. Canary e release ainda não existem.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -247,91 +247,66 @@ Duas instâncias são duas cópias do mesmo processo no mesmo ambiente. Servem p
 
 | Problema | Decisão |
 |---|---|
-| Duas instâncias a criar tabelas ao mesmo tempo entram em conflito | Um contentor cria o esquema uma vez e termina |
+| Duas instâncias a criar tabelas ao mesmo tempo entram em conflito | Um job cria o esquema uma vez e termina |
 | Não podem usar a mesma porta da máquina | Só o proxy publica portas |
 | As fotografias são ficheiros em disco | Volume partilhado pelas instâncias da biblioteca |
-| Uma instância pode falhar a qualquer momento | O proxy verifica a saúde e tenta outra instância |
+| Uma instância pode falhar a qualquer momento | O Swarm só lhe envia pedidos se estiver saudável, e substitui-a |
 
 ### Inicialização única
 
-Em [docker-compose.yml](../../project-2-source/docker-compose.yml):
+Em [library-init.yml](../../project-2-source/stack/library-init.yml):
 
 ```yaml
   library-init:
-    ...
+    image: ${LIBRARY_IMAGE:?}
     command: ["--spring.main.web-application-type=none"]
     environment:
-      <<: *library-env
+      ...
       SPRING_PROFILES_ACTIVE: bootstrap
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ...
+    deploy:
+      mode: replicated-job
+      ...
+      restart_policy:
+        condition: on-failure # the database may still be starting
 ```
 
 - É a mesma imagem da biblioteca. `web-application-type=none` arranca-a sem servidor web: cria as tabelas, carrega os dados e termina.
+- `replicated-job` diz ao Swarm que é uma tarefa que acaba, e não um serviço a manter de pé.
 - `bootstrap` ativa as classes que inserem os dados de exemplo. Só inserem o que falta, por isso correr de novo não duplica nada.
 - `update` cria ou acrescenta tabelas e colunas, sem apagar dados.
 
-As instâncias só confirmam que o esquema corresponde às entidades e esperam pela inicialização:
+O Swarm não sabe esperar por outro serviço: ignora a ordem de arranque. Por isso o job e as instâncias estão em ficheiros separados, e é `deploy.sh` que espera pelo fim do job antes de atualizar as instâncias. Estas usam `validate`, que só confirma o esquema; um erro aparece no arranque e não a meio de um pedido.
 
-```yaml
-  library:
-    ...
-      SPRING_PROFILES_ACTIVE: prod # no sample data: library-init already loaded it
-      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
-    ...
-    depends_on:
-      library-init:
-        condition: service_completed_successfully
-```
-
-Se a inicialização falhar, as instâncias não arrancam. Com `validate`, um esquema errado aparece no arranque e não a meio de um pedido.
-
-`users-init` faz o mesmo, com uma diferença importante. O perfil `bootstrap` dos utilizadores tem `ddl-auto=create`, que apaga as tabelas. O Compose impõe `update`, porque a biblioteca guarda os ids destas contas e recriá-las quebrava a ligação.
+`users-init` faz o mesmo, com uma diferença importante. O perfil `bootstrap` dos utilizadores tem `ddl-auto=create`, que apaga as tabelas. A stack impõe `update`, porque a biblioteca guarda os ids destas contas e recriá-las quebrava a ligação.
 
 O `ddl-auto=update` não regista versões do esquema nem o reverte. Ferramentas como o Flyway fazem-no e podem justificar-se quando houver alterações entre versões.
 
 ### Proxy
 
-Escolhi o Traefik porque descobre as instâncias pelas labels do Docker, sem reescrever a configuração ao escalar, e porque suporta pesos por versão, úteis para o canary. O nginx também serviria, mas exigiria atualizar a lista de instâncias.
+Escolhi o Traefik porque descobre os serviços pelas labels do Swarm e porque suporta pesos por versão, úteis para o canary (definidos num ficheiro de configuração). O nginx também serviria, mas exigiria mais configuração à mão.
+
+As labels de cada serviço definem o encaminhamento, em `deploy.labels`:
 
 ```yaml
-    command:
-      - --providers.docker=true
-      - --providers.docker.exposedbydefault=false
-      ...
-      - --entrypoints.library.address=:8080
-      - --entrypoints.users.address=:8084
-      - --accesslog=true
-      ...
-      - --serverstransport.forwardingtimeouts.dialtimeout=500ms
+        # The Swarm load balancer picks the instance: it only knows the healthy ones and drops one before stopping it
+        traefik.swarm.lbswarm: "true"
+        traefik.http.routers.library.rule: PathPrefix(`/`)
+        traefik.http.routers.library.entrypoints: library
+        traefik.http.routers.library.middlewares: library-retry
+        # Only retries requests that never reached an instance
+        traefik.http.middlewares.library-retry.retry.attempts: "3"
 ```
 
-| Opção | Efeito |
+A distribuição faz-se em dois níveis: o Traefik escolhe o serviço e o Swarm escolhe a instância.
+
+| Alternativa | Avaliação |
 |---|---|
-| `providers.docker` | Encontra as instâncias pela API do Docker |
-| `exposedbydefault=false` | Ignora contentores sem `traefik.enable: "true"`, como as bases de dados |
-| `entrypoints` | Uma porta de entrada por serviço |
-| `accesslog` | Regista cada pedido e a instância que respondeu |
-| `dialtimeout=500ms` | Desiste depressa de uma instância que já não existe |
+| `lbswarm` (escolhida) | O Swarm conhece a saúde de cada instância e retira-a antes de a parar. Sem consultas periódicas |
+| Traefik a escolher a instância | O log mostra qual respondeu, mas a lista só é atualizada de tempos a tempos |
 
-O valor por defeito do último esperou 10 segundos por um contentor removido, durante os testes.
-
-As labels de cada serviço definem o encaminhamento:
-
-```yaml
-      traefik.http.routers.library.rule: PathPrefix(`/`)
-      traefik.http.routers.library.entrypoints: library
-      traefik.http.routers.library.middlewares: library-retry
-      # Only retries requests that never reached an instance
-      traefik.http.middlewares.library-retry.retry.attempts: "3"
-      traefik.http.services.library.loadbalancer.server.port: "8080"
-      traefik.http.services.library.loadbalancer.healthcheck.path: /actuator/health
-      traefik.http.services.library.loadbalancer.healthcheck.interval: 2s
-      traefik.http.services.library.loadbalancer.healthcheck.timeout: 1s
-```
-
-Tudo o que chega à porta `library` vai para uma instância saudável. A verificação de 2 em 2 segundos retira uma instância com falha do conjunto, e o retry cobre parte do intervalo até isso acontecer.
-
-O retry só repete pedidos que não chegaram a nenhuma instância. Repetir um pedido já recebido podia, por exemplo, criar dois empréstimos.
+O custo é o log de acesso não indicar a instância. O retry só repete pedidos que não chegaram a nenhuma: repetir um já recebido podia, por exemplo, criar dois empréstimos.
 
 ### Chamadas entre serviços
 
@@ -343,7 +318,7 @@ A biblioteca fala com o proxy e não com uma instância concreta. `gateway` é o
 
 ### Paragem ordenada
 
-Nos dois serviços, `server.shutdown=graceful` faz a instância recusar pedidos novos e terminar os que estão em curso antes de sair. Reduz as perdas, mas não as elimina: o proxy pode ainda enviar pedidos até à verificação seguinte. A solução é retirar a instância do proxy antes de a parar, no passo do rollout.
+Nos dois serviços, `server.shutdown=graceful` faz a instância terminar os pedidos em curso antes de sair. O Swarm retira-a primeiro da distribuição e dá-lhe até 40 segundos (`stop_grace_period`), mais do que os 30 do Spring. Na atualização medida não se perdeu nenhum pedido.
 
 ### Estado partilhado
 
@@ -386,10 +361,10 @@ O da biblioteca cria também `uploads-psoft-g1` com dono `app`. Sem isso, o volu
 
 | Quem verifica | Para quê |
 |---|---|
-| Docker (`HEALTHCHECK`) | Mostrar o estado do contentor; servirá de critério ao pipeline |
-| Traefik (label) | Decidir a que instâncias envia pedidos |
+| Swarm (`HEALTHCHECK` da imagem) | Decidir a que instâncias envia pedidos, substituir as que falham e reverter uma atualização |
+| `smoke.sh` | Confirmar que o serviço responde através do proxy |
 
-O Docker não reinicia um contentor só por estar não saudável: `restart: unless-stopped` atua quando o processo termina.
+Com os valores da imagem, uma instância que deixa de responder é detetada em cerca de 30 segundos (3 falhas seguidas, de 10 em 10 segundos) e substituída. O Docker Compose só a mostrava como não saudável. Um intervalo menor detetava mais cedo, mas aumentava os falsos alarmes em picos de carga.
 
 `/actuator/health` inclui a ligação à base de dados. Se esta falhar, todas as instâncias ficam não saudáveis, porque nenhuma consegue responder corretamente.
 
@@ -416,7 +391,9 @@ O commit entra no build da imagem, passa para `APP_COMMIT` e é lido aqui. Assim
 
 | Decisão | Porquê |
 |---|---|
-| Um só `docker-compose.yml` | Três cópias divergiam, e staging deixava de representar prod |
+| Os mesmos ficheiros em `stack/` para os três | Três cópias divergiam, e staging deixava de representar prod |
+| Docker Swarm em vez de Compose | Atualiza sem interrupção, reverte versões não saudáveis e substitui instâncias que falham |
+| Um ficheiro por parte (proxy, dados, instâncias) | Implantar um serviço não toca no outro |
 | Só portas, nomes e réplicas mudam | O que passa em staging é o que corre em prod |
 | 1 instância em dev, 2 em staging e prod | O enunciado pede 2 nesses dois; em dev poupa memória |
 | Todos na mesma máquina | Aceite pelo docente; é uma limitação a assumir |
@@ -434,82 +411,88 @@ Em `illu`, a 8080 é do Jenkins e as 8081 e 8082 são da aplicação do Projeto 
 `environments/staging.env`:
 
 ```bash
-COMPOSE_PROJECT_NAME=lms-staging
+STACK=lms-staging
 LIBRARY_PORT=8280
 USERS_PORT=8284
 LIBRARY_REPLICAS=2
 USERS_REPLICAS=2
 ```
 
-`COMPOSE_PROJECT_NAME` é o que separa os ambientes: o Compose usa-o como prefixo dos contentores, da rede e dos volumes. `library-db` existe nos três, mas cada um só vê o seu.
+`STACK` é o que separa os ambientes: o Swarm usa-o como prefixo dos serviços, da rede e dos volumes. `library-db` existe nos três, mas cada um só vê o seu.
 
-No Compose, os valores entram de duas formas:
-
-```yaml
-    image: ${LIBRARY_IMAGE:-lms-library:latest}
-    ...
-      replicas: ${LIBRARY_REPLICAS:?}
-```
-
-- `:-` usa um valor por defeito. `LIBRARY_IMAGE` e `USERS_IMAGE` são separadas, para implantar uma versão de um serviço sem tocar no outro.
-- `:?` dá erro se o valor faltar. É melhor falhar do que arrancar mal configurado.
+Nos ficheiros da stack, `${LIBRARY_REPLICAS:?}` dá erro se o valor faltar. É melhor falhar do que arrancar mal configurado. `LIBRARY_IMAGE` e `USERS_IMAGE` são separadas, para implantar uma versão de um serviço sem tocar no outro.
 
 ### Isolar o proxy
 
-O Traefik lê a API do Docker, que mostra os contentores de toda a máquina. Sem filtro, o proxy de staging descobria também as instâncias de prod:
+O Traefik lê a API do Swarm, que mostra os serviços de toda a máquina. Sem filtro, o proxy de staging descobria também os de prod:
 
 ```yaml
-      # Traefik sees every container of the machine: only use those of this environment
-      - --providers.docker.constraints=Label(`com.docker.compose.project`,`${COMPOSE_PROJECT_NAME:?}`)
+      # Traefik sees every service of the machine: only use those of this environment
+      - --providers.swarm.constraints=Label(`com.docker.stack.namespace`,`${STACK:?}`)
 ```
 
-O Compose põe a label `com.docker.compose.project` em todos os contentores que cria, por isso não foi preciso acrescentar nenhuma.
+O Swarm põe esta label em todos os serviços da stack, por isso não foi preciso acrescentar nenhuma.
 
 ### Limitar a memória
 
 ```yaml
-x-app-env: &app-env
-  ...
-  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 # of the memory limit below
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 # of the memory limit below
 ...
-x-app-resources: &app-resources
-  limits:
-    memory: 768M
+    deploy:
+      resources:
+        limits:
+          memory: 768M
 ```
 
 Por defeito, a JVM pode usar para o heap 25% da memória que vê. Em `illu` seriam cerca de 4 GB por instância, e há 10 nos três ambientes. O limite impede que uma instância prejudique as outras.
 
 Os 60% dão cerca de 460 MB de heap; o resto fica para threads, classes e memória nativa. São valores iniciais, a rever com os testes de carga. Em repouso, cada instância usou cerca de 300 MB.
 
-### Reutilização no Compose
+### Atualizar e reverter
 
-`&nome` guarda um bloco, `*nome` repete-o e `<<:` junta-o a outro. As chaves `x-...` são ignoradas pelo Compose e servem só para guardar blocos. Assim, a inicialização e as instâncias usam sempre a mesma base de dados.
+```yaml
+      update_config: &update
+        parallelism: 1
+        order: start-first
+        monitor: 45s
+        failure_action: rollback
+        max_failure_ratio: 0
+```
+
+| Opção | Efeito |
+|---|---|
+| `parallelism: 1` | Troca uma instância de cada vez |
+| `order: start-first` | Arranca a nova e só para a antiga quando a nova está saudável. Custa a memória de uma instância extra durante a troca |
+| `monitor: 45s` | Continua a vigiar cada instância nova. Cobre as 3 verificações de saúde falhadas, que demoram cerca de 30 segundos |
+| `failure_action: rollback` | Repõe a versão anterior sem intervenção |
+| `max_failure_ratio: 0` | Basta uma falha |
+
+É esta a política que responde ao requisito de rollback automático em produção. Tem um limite: só atua durante a atualização. Uma versão que comece a falhar mais tarde vê as suas instâncias substituídas, mas pela mesma versão.
+
+Esta troca é um rolling update, que a grelha só aceita como estratégia de rollout em grupos de três. O canary continua por fazer.
 
 ### O script `env.sh`
 
-[env.sh](../../project-2-source/env.sh) escolhe os ficheiros e chama o Compose:
+[env.sh](../../project-2-source/env.sh) gere um ambiente:
 
-```sh
-exec docker compose --env-file "environments/$env.env" --env-file "$secrets" "$@"
-```
-
-| Excerto | Função |
+| Comando | Função |
 |---|---|
-| `set -eu` | Para no primeiro erro ou variável por definir |
-| `cd "$(dirname "$0")"` | Funciona a partir de qualquer pasta |
-| `[ ! -f "environments/$env.env" ]` | Recusa um ambiente que não existe |
-| `${SECRETS_FILE:-environments/$env.secrets}` | O Jenkins pode indicar o ficheiro de uma credencial |
-| `exec ... "$@"` | Passa os restantes argumentos e devolve o código de saída do Compose |
+| `./env.sh dev secrets` | Gera as passwords e chaves |
+| `./env.sh dev up gateway users` | Cria os segredos no Swarm e aplica `gateway.yml` e `users.yml` |
+| `./env.sh dev down` | Para o ambiente, mantém os dados e espera que a rede desapareça |
 
-Um script em vez de comandos longos evita, por exemplo, juntar as portas de staging aos segredos de prod.
+- Recusa um ambiente que não existe e para no primeiro erro (`set -eu`).
+- `SECRETS_FILE` permite ao Jenkins indicar o ficheiro de uma credencial.
+- `docker stack deploy` não lê ficheiros `.env`, ao contrário do Compose: o script exporta as variáveis antes.
+- Um script em vez de comandos longos evita, por exemplo, juntar as portas de staging aos segredos de prod.
 
 ### Implantar
 
 ```bash
-LIBRARY_IMAGE=lms-library:latest ./env.sh staging up -d --no-build library
+./deploy.sh staging library lms-library:<commit> <commit>
 ```
 
-`--no-build` garante que staging e prod usam uma imagem já testada. O nome no fim limita o deploy à biblioteca e ao que ela depende (a base de dados e a inicialização); os utilizadores não são reiniciados.
+Staging e prod usam uma imagem já construída e testada. Os ficheiros da stack não têm `build`, por isso não há forma de a reconstruir por engano.
 
 ## 7. Segredos
 
@@ -544,27 +527,25 @@ EOF
 ### Entregar
 
 ```yaml
-x-library-secrets: &library-secrets
-  - source: library_db_password
-    target: spring.datasource.password
-  - source: jwt_public_key
-    target: jwt.public.key
+    secrets:
+      - source: library_db_password
+        target: spring.datasource.password
 ...
 secrets:
-  ...
   library_db_password:
-    environment: LIBRARY_DB_PASSWORD
+    external: true
+    name: ${STACK:?}_library_db_password_${SECRETS_VERSION:?}
 ```
 
 O caminho de um segredo:
 
-1. `env.sh` passa `environments/<ambiente>.secrets` ao Compose.
-2. O Compose lê `LIBRARY_DB_PASSWORD` e cria `/run/secrets/spring.datasource.password` no contentor.
+1. `env.sh` lê `environments/<ambiente>.secrets` e cria cada valor como segredo do Swarm, que o guarda cifrado.
+2. O Swarm entrega-o ao contentor em `/run/secrets/spring.datasource.password`, em memória.
 3. `SPRING_CONFIG_IMPORT: configtree:/run/secrets/` diz ao Spring para ler cada ficheiro como uma propriedade com o mesmo nome.
 
 O código Java não mudou: continua a pedir `spring.datasource.password` e `jwt.public.key`. No PostgreSQL usa-se `POSTGRES_PASSWORD_FILE`, que a imagem oficial suporta.
 
-A origem `environment` é a variável lida pelo Compose na máquina. Dentro do contentor existe só o ficheiro.
+Um segredo do Swarm não se altera. Por isso o nome inclui `SECRETS_VERSION`, um resumo (SHA-256) dos valores: valores novos dão nomes novos, e o deploy seguinte passa a usá-los.
 
 ### Contas de exemplo
 
@@ -627,7 +608,8 @@ def serviceChanged() {
     }
     return 0 != sh(returnStatus: true, script: '''
         git diff --quiet $GIT_PREVIOUS_SUCCESSFUL_COMMIT $GIT_COMMIT -- $DIR project-2-source/environments \\
-            project-2-source/docker-compose.yml project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh
+            project-2-source/stack/gateway.yml project-2-source/stack/$SERVICE.yml project-2-source/stack/$SERVICE-init.yml \\
+            project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh ...
     ''')
 }
 ```
@@ -716,29 +698,23 @@ O formato do token é um segundo contrato, do tipo mensagem: o token chega à bi
 3. **Contrato atualizado:** o pipeline da biblioteca falha se os testes gerarem um contrato diferente do que está no commit.
 4. **Gate:** nos dois pipelines, `contracts.sh` corre antes de cada deploy em dev, staging e prod, dentro do mesmo `lock`. Assim o outro serviço não muda entre a verificação e o deploy.
 
-`contracts.sh` lê o commit do outro serviço no contentor em execução. Junta depois o código dos utilizadores de um commit com os contratos da biblioteca do outro, e corre a verificação. Se não conseguir verificar, também bloqueia.
+`contracts.sh` lê o commit do outro serviço na imagem que o Swarm tem implantada. Junta depois o código dos utilizadores de um commit com os contratos da biblioteca do outro, e corre a verificação. Se não conseguir verificar, também bloqueia.
 
 Um contrato não garante o comportamento completo nem que as chaves dos JWT coincidem: isso continua a cargo dos smoke tests.
 
 ### `deploy.sh`
 
-[deploy.sh](../../project-2-source/deploy.sh) guarda a imagem em execução, arranca a nova e verifica-a:
-
-```sh
-if start "$image" && healthy && right_commit && ./smoke.sh "$env" "$service"; then
-    echo "$service in $env now runs $image"
-    exit
-fi
-```
+[deploy.sh](../../project-2-source/deploy.sh) aplica a stack, espera pelo resultado e verifica-o:
 
 | Passo | Verifica |
 |---|---|
-| `start` | O Compose arranca o serviço e a inicialização termina sem erro |
-| `healthy` | Todas as instâncias ficam saudáveis em 2 minutos |
+| `initialized` | O job do esquema termina. Se falhar, as instâncias não chegam a ser alteradas |
+| `settled` | O Swarm acabou a troca e todas as instâncias estão saudáveis |
+| Imagem do serviço | É a pedida. Se não for, o Swarm reverteu |
 | `right_commit` | Cada instância responde com o commit pedido |
 | `smoke.sh` | O serviço funciona através do proxy |
 
-As verificações são feitas em cada instância, porque um pedido pelo proxy só prova que uma delas está bem. Se alguma falhar, o script mostra os logs, volta a arrancar a imagem anterior e termina com erro, o que falha o build.
+O rollback tem duas origens. O Swarm reverte uma versão que não fica saudável; `deploy.sh` reverte, com `docker service rollback`, uma versão saudável que falha o commit ou os smoke tests. Nos dois casos o script mostra os logs e termina com erro, o que falha o build.
 
 ### `smoke.sh`
 
@@ -785,7 +761,30 @@ Valores medidos em 2026-12-26, que servem de base aos gates:
 | Biblioteca | 76% | 22% | 15% | 59 | 188 |
 | Utilizadores | 64% | 19% | 13% | 23 | 45 |
 
-### Verificações com os contentores a correr
+### Verificações em Swarm
+
+Num Mac, num Swarm isolado de um nó, em 2026-12-26. A carga foram 8 clientes a ler livros através do proxy.
+
+| Situação | Resultado |
+|---|---|
+| Atualizar a biblioteca em staging com carga | 0 falhas em 19 183 pedidos; p95 de 9 ms, máximo de 213 ms; 63 s |
+| Versão que nunca fica saudável, com carga | O Swarm reverte; 0 falhas em 19 355 pedidos; 62 s |
+| Versão cujas instâncias terminam no arranque | O Swarm reverte; 55 s |
+| Versão cujo job de inicialização falha | As instâncias não são alteradas; 33 s |
+| Versão saudável que falha os smoke tests | `deploy.sh` reverte; 110 s |
+| Matar uma instância com carga | 0 falhas em 5 451 pedidos; 2 instâncias saudáveis de novo em 12 s |
+| Implantar só a biblioteca | Utilizadores não reiniciados |
+| Parar e recriar dev | 43 s; os dados mantêm-se |
+| Passar prod do Compose para o Swarm | Uma conta criada antes continua a funcionar |
+| Token de dev usado em prod | 401 |
+| Segredos em `docker inspect` e logs | Nenhum encontrado |
+
+Cada medição foi feita uma vez, com a carga gerada na mesma máquina. Não substitui as campanhas.
+
+### Verificações em Compose
+
+Feitas antes da passagem para Swarm.
+
 
 | Verificação | Resultado |
 |---|---|
@@ -860,10 +859,10 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 |---|---|---|
 | Uma só máquina | Se `illu` falhar, falha tudo, incluindo o Jenkins | Assumir no relatório |
 | Uma instância de cada base de dados e do proxy | São pontos únicos de falha | Assumir no relatório |
-| Compose não faz rollout nem rollback automático | Implantar pode interromper o serviço | Escolher entre script e Swarm no passo 5 |
+| Um só nó no Swarm | Protege contra a falha de uma instância, não da máquina | Assumir no relatório |
 | Traefik acede a `docker.sock` | Na prática, controla o Docker da máquina, mesmo com `:ro` | Aceitar, ou usar um proxy da API do Docker |
 | Números de leitor e de empréstimo calculados com "último + 1" | Dois pedidos simultâneos podem colidir | Medir; usar uma sequência se ocorrer |
 | Durante um rollout há duas versões sobre o mesmo esquema | Uma alteração incompatível quebra a versão antiga e o rollback | Só alterações compatíveis com a versão anterior |
 | Tráfego sem HTTPS | Tokens e passwords passam em claro para lá do Tailscale | Manter o acesso só pelo Tailscale, ou configurar TLS |
-| O rollback de `deploy.sh` só atua durante o deploy | Uma falha posterior não é revertida | Política de saúde em prod, passo 5 |
+| O rollback do Swarm só atua durante a atualização | Uma versão que falhe mais tarde não é revertida | Vigiar a release durante a exposição, passo 7 |
 | Imagens só na máquina do Jenkins | Sem histórico nem cópia noutro sítio | Registo de imagens, passo 3 |

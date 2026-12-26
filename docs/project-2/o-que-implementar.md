@@ -64,15 +64,15 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Análise, cobertura e mutação | Plugins e gates nos dois serviços | |
 | Testes | Unitários e de integração nos dois; de sistema só na biblioteca; de contrato entre os dois | |
 | Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois | Publicação num registo |
-| Ambientes | dev, staging e prod definidos em `docker-compose.yml` e `environments/`, a correr em `illu` | Demonstrar em `illu` a destruição e recriação |
+| Ambientes | dev, staging e prod definidos em `stack/` e `environments/`, em Docker Swarm | Passar `illu` de Compose para Swarm; demonstrar em `illu` a destruição e recriação |
 | Health check | `/actuator/health` e `HEALTHCHECK` nos dois serviços | Estado não saudável demonstrado em prod |
-| Rollback | `deploy.sh` repõe a versão anterior se o deploy falhar | Rollback automático pela política de saúde em produção |
+| Rollback | O Swarm repõe a versão anterior se a nova não ficar saudável; `deploy.sh`, se falhar os smoke tests | Demonstrar em prod, em `illu` |
 | Aprovação | Email e `input` no Projeto 1, com link para o Jenkins | Link para o serviço implantado; rejeição e expiração demonstradas |
 | Release, carga e falhas | Nada | Tudo |
 
 ### 2 instâncias por serviço
 
-Feito nos dois serviços em 2026-12-26, no `docker-compose.yml` local (e em `illu`, em staging e prod):
+Feito nos dois serviços em 2026-12-26, em staging e prod:
 
 - PostgreSQL em vez de H2 na biblioteca, com as queries a funcionar nos dois e as pesquisas a ignorar maiúsculas em ambos.
 - Fotografias num volume partilhado; esquema e dados de exemplo criados uma só vez por `library-init` e `users-init`.
@@ -84,7 +84,6 @@ Falta:
 |---|---|---|
 | Os números de empréstimo e de leitor são calculados com "último + 1", o que permite colisões entre pedidos simultâneos | `LendingServiceImpl`, `ReaderServiceImpl` | Medir na campanha de carga; corrigir com uma sequência na base de dados se ocorrer |
 | No rollout coexistem duas versões sobre o mesmo esquema | Alterações futuras | Só alterações de esquema compatíveis com a versão anterior; caso contrário o rollback falha |
-| Ao parar uma instância perdem-se 1 a 3 pedidos em cerca de 200 a 950 (medição local) | `gateway` | Retirar a instância do proxy antes de a parar, no passo do rollout |
 
 ### Ambientes
 
@@ -128,7 +127,7 @@ Cada ambiente gera as suas passwords e chaves JWT, fora do git. A chave privada 
 - [ ] Publicar cada imagem num registo, sem expor credenciais. Usar tags que não se reescrevem e implantar por digest.
 - [ ] Construir uma só vez: a mesma imagem passa por dev, staging e prod.
 
-Os ambientes usam Docker Compose. Proposta: decidir no passo 5 entre manter Compose, com o rollout e o rollback em script, e passar a Docker Swarm, que já inclui atualização gradual e rollback automático e que a rubrica refere como exemplo. O Swarm não suporta a espera por `users-init` e `library-init`, por isso obriga a adaptar o arranque. Um único nó cumpre os requisitos, mas não tolera a falha da máquina: registar isso como limitação.
+Os ambientes usam Docker Swarm desde 2026-12-26, com atualização gradual e rollback automático. Um único nó cumpre os requisitos, mas não tolera a falha da máquina: registar isso como limitação.
 
 ### 4.3 Deploy (45%)
 
