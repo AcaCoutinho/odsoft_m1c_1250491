@@ -6,8 +6,8 @@ Backend REST de gestão de biblioteca (Books, Genres, Authors, Readers, Lendings
 
 | Pasta | Conteúdo |
 |---|---|
-| `psoft-project-2024-g1/` | Código da aplicação (Maven) |
-| `docs/` | Enunciado, diagramas (`diagrams/`) e relatórios (`reports/`) |
+| `project-1-source/psoft-project-2024-g1/` | Código da aplicação (Maven) |
+| `docs/project-1/` | Enunciado, diagramas (`diagrams/`) e relatórios (`reports/`) |
 
 ## Requisitos
 
@@ -18,10 +18,10 @@ O `mvnw` do projeto não funciona (falta a pasta `.mvn/wrapper/`). Usar o `mvn` 
 
 ## Correr a aplicação
 
-Todos os comandos correm dentro de `psoft-project-2024-g1/`.
+Todos os comandos correm dentro de `project-1-source/psoft-project-2024-g1/`.
 
 ```bash
-cd psoft-project-2024-g1
+cd project-1-source/psoft-project-2024-g1
 mvn spring-boot:run
 ```
 
@@ -47,7 +47,7 @@ A base de dados é H2 em memória. O perfil `bootstrap` (ativo por defeito) cria
 | Librarian | `maria@gmail.com` | `Mariaroberta!123` |
 | Reader | `manuel@gmail.com` | `Manuelino123!` |
 
-Há uma coleção Postman em `psoft-project-2024-g1/Docs/`.
+Há uma coleção Postman em `project-1-source/psoft-project-2024-g1/Docs/`.
 
 ## Testes e qualidade
 
@@ -83,7 +83,7 @@ O Failsafe corre o que está em `integration/` e `system/`; o Surefire corre o r
 
 ## Deploy (CI/CD)
 
-Job Jenkins do tipo Multibranch Pipeline (`Jenkinsfile`). DEV e PROD correm na máquina do Jenkins, cada um num projeto Docker Compose próprio (rede e container separados), a partir do mesmo `psoft-project-2024-g1/docker-compose.yml`:
+Job Jenkins do tipo Multibranch Pipeline (`project-1-source/Jenkinsfile`). DEV e PROD correm na máquina do Jenkins, cada um num projeto Docker Compose próprio (rede e container separados), a partir do mesmo `project-1-source/psoft-project-2024-g1/docker-compose.yml`:
 
 | Ambiente | Projeto Compose | Perfil Spring | Porta |
 |---|---|---|---|

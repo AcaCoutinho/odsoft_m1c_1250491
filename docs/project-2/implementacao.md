@@ -1,0 +1,817 @@
+# Projeto 2: implementação explicada
+
+Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
+
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes e um pipeline por serviço até prod. Em `illu`, os pipelines só correram até dev; staging e prod foram testados num Mac. Rollout e release ainda não existem.
+
+Os excertos vêm do código atual. `...` marca linhas omitidas.
+
+## Índice
+
+1. [Visão geral](#1-visão-geral)
+2. [Ligação entre os serviços](#2-ligação-entre-os-serviços)
+3. [Biblioteca em PostgreSQL](#3-biblioteca-em-postgresql)
+4. [Duas instâncias por serviço](#4-duas-instâncias-por-serviço)
+5. [Imagens, saúde e versão](#5-imagens-saúde-e-versão)
+6. [Três ambientes](#6-três-ambientes)
+7. [Segredos](#7-segredos)
+8. [Pipelines](#8-pipelines)
+9. [Testes e resultados](#9-testes-e-resultados)
+10. [Limitações](#10-limitações)
+
+## 1. Visão geral
+
+Cada ambiente tem esta estrutura completa e separada:
+
+```mermaid
+flowchart LR
+    C[Cliente] --> G[gateway<br/>Traefik]
+    G --> L1[library 1]
+    G --> L2[library 2]
+    G --> U1[users 1]
+    G --> U2[users 2]
+    L1 -. registo e contas .-> G
+    L2 -. registo e contas .-> G
+    L1 & L2 --> LD[(library-db)]
+    L1 & L2 --> F[(fotografias)]
+    U1 & U2 --> UD[(users-db)]
+```
+
+| Peça | Responsabilidade |
+|---|---|
+| `psoft-project-2024-g1` (biblioteca, serviço A) | Livros, autores, géneros, leitores e empréstimos |
+| `lms-authnusers` (utilizadores, serviço B) | Contas, passwords, papéis, login e emissão dos JWT |
+| `gateway` | Único ponto de entrada; distribui os pedidos pelas instâncias saudáveis |
+| `library-db`, `users-db` | Uma base de dados PostgreSQL por serviço |
+
+Cada serviço tem a sua base de dados para poder ser alterado e implantado sozinho. A biblioteca nunca lê as tabelas dos utilizadores: pede os dados por REST.
+
+## 2. Ligação entre os serviços
+
+### Decisões
+
+| Decisão | Porquê | Custo |
+|---|---|---|
+| Só os utilizadores guardam passwords e emitem tokens | Uma única fonte de verdade | A biblioteca depende deles nos registos e alterações de conta |
+| A biblioteca valida o token sozinha, com a chave pública | Não precisa de uma chamada remota por pedido | Um token já emitido continua válido até expirar, mesmo que a conta seja desativada |
+| A biblioteca guarda uma cópia do id, username e nome | Continua a servir os utilizadores conhecidos com o outro serviço em baixo | A cópia pode ficar desatualizada |
+| REST síncrono, sem mensagens | O cliente precisa de saber logo se o registo foi aceite | O registo falha se os utilizadores estiverem em baixo |
+
+### Emitir o token
+
+`AuthApi.login`, nos utilizadores, assina com a chave privada:
+
+```java
+final JwtClaimsSet claims = JwtClaimsSet.builder().issuer("example.io").issuedAt(now)
+        .expiresAt(now.plusSeconds(expiry)).subject(format("%s,%s", user.getId(), user.getUsername()))
+        .claim("roles", scope).build();
+```
+
+- `subject` é `id,username`. A biblioteca usa o id, porque o username pode mudar depois do login.
+- `roles` leva os papéis (`READER`, `LIBRARIAN`). A biblioteca usa-os para autorizar cada endpoint.
+- `expiry` é 36000 segundos, ou seja, 10 horas. É longo para produção.
+
+Este formato é um contrato entre os serviços: mudá-lo num lado parte o outro.
+
+### Validar o token
+
+`SecurityConfig`, na biblioteca:
+
+```java
+@Bean
+public JwtDecoder jwtDecoder() {
+    return NimbusJwtDecoder.withPublicKey(this.rsaPublicKey).build();
+}
+```
+
+A chave pública só verifica assinaturas. Quem tiver acesso à biblioteca não consegue fabricar tokens.
+
+### Chamar o outro serviço
+
+`AuthServiceClient` concentra as três chamadas remotas:
+
+| Método | Pedido | Quando |
+|---|---|---|
+| `registerReader` | `POST /api/public/register` | Registo de um leitor |
+| `getOwnAccount` | `GET /api/users/me` | Primeiro pedido de um utilizador desconhecido |
+| `updateOwnAccount` | `PATCH /api/users/me` | O leitor muda username, password ou nome |
+
+O construtor limita o tempo de espera:
+
+```java
+        .connectTimeout(Duration.ofSeconds(2))
+        .build());
+requestFactory.setReadTimeout(Duration.ofSeconds(5));
+```
+
+Sem limites, um serviço de utilizadores bloqueado prenderia também as threads da biblioteca, e a falha de um passava para o outro.
+
+Todas as chamadas passam por `call`, que traduz os erros remotos:
+
+```java
+} catch (final HttpClientErrorException.Conflict e) {
+    throw new ConflictException("Username already exists!");
+} catch (final HttpClientErrorException.BadRequest e) {
+    throw new IllegalArgumentException(details(e));
+...
+} catch (final RestClientException e) {
+    throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+            "The authentication service is unavailable, try again later", e);
+}
+```
+
+| Resposta dos utilizadores | O cliente da biblioteca recebe |
+|---|---|
+| 409 | 409, username repetido |
+| 400 | 400, com os detalhes da validação |
+| 401, 403, 404 | 403 |
+| Sem resposta, 5xx ou outro erro | 503, tentar mais tarde |
+
+A ordem dos `catch` importa: `RestClientException` é a classe mais geral, por isso vem no fim.
+
+### Reconhecer o utilizador
+
+`UserService`, na biblioteca:
+
+```java
+final Long authId = Long.valueOf(jwt.getSubject().split(",")[0]);
+return userRepo.findByAuthId(authId).orElseGet(() -> linkAccount(jwt));
+```
+
+Se a conta já for conhecida, não há chamada remota. Só o primeiro pedido chama `linkAccount`, que obtém a conta e cria a cópia local. É isto que mantém a biblioteca a funcionar com os utilizadores em baixo.
+
+`linkAccount` tem uma proteção:
+
+```java
+if (user.getAuthId() != null) {
+    // never hand an existing user over to a different account
+    throw new AccessDeniedException("Username is linked to another account");
+}
+```
+
+Sem ela, uma conta nova com um username antigo ficaria com o histórico de empréstimos de outra pessoa.
+
+### Registar um leitor
+
+Em `ReaderServiceImpl.create`, a chamada remota é o último passo antes de gravar:
+
+```java
+reader.setAuthId(authService.registerReader(request.getUsername(), request.getPassword(), request.getFullName()).id());
+
+userRepo.save(reader);
+return readerRepo.save(rd);
+```
+
+As validações locais (username, palavras proibidas, géneros) correm antes. Assim, um pedido inválido não deixa uma conta órfã no outro serviço. Se a gravação local falhar depois da chamada, a conta fica criada sem perfil de leitor; está anotado no código e exigiria uma compensação.
+
+### Impedir a criação de bibliotecários
+
+O registo é público, por isso `AuthApi.register` só aceita leitores:
+
+```java
+if (request.getRole() != null && !Role.READER.equals(request.getRole())) {
+    throw new IllegalArgumentException("Only readers can sign up");
+}
+request.setRole(Role.READER);
+```
+
+## 3. Biblioteca em PostgreSQL
+
+### O problema
+
+A biblioteca usava H2 em memória, que vive dentro do processo Java. Com 2 instâncias havia 2 bases de dados: um livro criado numa não existia na outra, e reiniciar apagava tudo.
+
+### Decisões
+
+| Decisão | Porquê | Alternativa rejeitada |
+|---|---|---|
+| PostgreSQL partilhado pelas instâncias | Os utilizadores já o usavam | H2 em modo servidor: não é pensado para produção |
+| Testes automáticos continuam em H2 | São rápidos e não precisam de Docker | Só PostgreSQL: mais fiel, mais lento |
+| Queries que funcionam nas duas bases | Consequência da anterior | Uma versão das queries por base: código duplicado |
+
+Para cobrir a diferença, os testes de integração também podem correr em PostgreSQL. O comando está no README.
+
+### Driver
+
+O `pom.xml` ganhou o driver do PostgreSQL. Em `application.properties` saiu a linha que fixava o do H2, e o Spring escolhe-o pelo URL. Sem variáveis de ambiente usa H2; com `SPRING_DATASOURCE_URL` usa PostgreSQL.
+
+### Durações
+
+`DATEDIFF(day, ...)` não existe em PostgreSQL. As duas médias de `SpringDataLendingRepository` passaram de SQL nativo para JPQL:
+
+```java
+@Query("SELECT AVG(CAST((l.returnedDate - l.startDate) BY DAY AS Double)) " +
+        "FROM Lending l " +
+        "WHERE l.book.isbn.isbn = :isbn")
+Double getAvgLendingDurationByIsbn(@Param("isbn") String isbn);
+```
+
+- `(a - b) BY DAY` é sintaxe do Hibernate para a diferença em dias. O Hibernate gera o SQL próprio de cada base de dados.
+- `CAST(... AS Double)` garante uma média com casas decimais.
+- `l.book.isbn.isbn` percorre as entidades, e o `JOIN` manual deixou de ser preciso.
+- Um empréstimo ainda não devolvido tem `returnedDate` nulo, e `AVG` ignora-o.
+
+### Ano e mês
+
+Em `SpringDataGenreRepository`, as funções `YEAR` e `MONTH` eram chamadas pelo nome e não existem em PostgreSQL:
+
+```java
+HibernateCriteriaBuilder cb = (HibernateCriteriaBuilder) entityManager.getCriteriaBuilder();
+...
+Expression<Integer> yearExpr = cb.year(lendingRoot.<LocalDate>get("startDate"));
+Expression<Integer> monthExpr = cb.month(lendingRoot.<LocalDate>get("startDate"));
+Expression<Long> durationInDays = cb.durationByUnit(TemporalUnit.DAY,
+        cb.durationBetween(lendingRoot.<LocalDate>get("returnedDate"), lendingRoot.<LocalDate>get("startDate")));
+```
+
+O `cast` dá acesso às funções de data do Hibernate, que o JPA normal não tem. O custo é ficar dependente do Hibernate, que o projeto já usava. A versão anterior dividia nanossegundos por dia à mão; agora é o Hibernate a converter.
+
+### Maiúsculas e minúsculas
+
+O URL do H2 tem `IGNORECASE=TRUE`, mas o PostgreSQL distingue maiúsculas. Sem alterações, pesquisar "casa" deixava de encontrar "Casa", sem qualquer erro. As pesquisas passaram a comparar tudo em minúsculas:
+
+```java
+@Query("SELECT b FROM Book b WHERE LOWER(b.title.title) LIKE LOWER(CONCAT('%', :title, '%'))")
+List<Book> findByTitle(@Param("title") String title);
+```
+
+Nos métodos cujo SQL o Spring gera a partir do nome, bastou acrescentar o sufixo, por exemplo `searchByNameNameStartsWithIgnoreCase`.
+
+A alteração abrange livros, autores, géneros, leitores, utilizadores e palavras proibidas. Um índice normal não acelera `LOWER(coluna)`; se as medições mostrarem lentidão, cria-se um índice sobre `LOWER(...)`. As pesquisas que começam por `%` precisariam de um índice de outro tipo.
+
+## 4. Duas instâncias por serviço
+
+Duas instâncias são duas cópias do mesmo processo no mesmo ambiente. Servem para continuar a responder se uma falhar e para trocar de versão sem parar. Não são o mesmo que dev e prod.
+
+### Decisões
+
+| Problema | Decisão |
+|---|---|
+| Duas instâncias a criar tabelas ao mesmo tempo entram em conflito | Um contentor cria o esquema uma vez e termina |
+| Não podem usar a mesma porta da máquina | Só o proxy publica portas |
+| As fotografias são ficheiros em disco | Volume partilhado pelas instâncias da biblioteca |
+| Uma instância pode falhar a qualquer momento | O proxy verifica a saúde e tenta outra instância |
+
+### Inicialização única
+
+Em [docker-compose.yml](../../project-2-source/docker-compose.yml):
+
+```yaml
+  library-init:
+    ...
+    command: ["--spring.main.web-application-type=none"]
+    environment:
+      <<: *library-env
+      SPRING_PROFILES_ACTIVE: bootstrap
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+```
+
+- É a mesma imagem da biblioteca. `web-application-type=none` arranca-a sem servidor web: cria as tabelas, carrega os dados e termina.
+- `bootstrap` ativa as classes que inserem os dados de exemplo. Só inserem o que falta, por isso correr de novo não duplica nada.
+- `update` cria ou acrescenta tabelas e colunas, sem apagar dados.
+
+As instâncias só confirmam que o esquema corresponde às entidades e esperam pela inicialização:
+
+```yaml
+  library:
+    ...
+      SPRING_PROFILES_ACTIVE: prod # no sample data: library-init already loaded it
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    ...
+    depends_on:
+      library-init:
+        condition: service_completed_successfully
+```
+
+Se a inicialização falhar, as instâncias não arrancam. Com `validate`, um esquema errado aparece no arranque e não a meio de um pedido.
+
+`users-init` faz o mesmo, com uma diferença importante. O perfil `bootstrap` dos utilizadores tem `ddl-auto=create`, que apaga as tabelas. O Compose impõe `update`, porque a biblioteca guarda os ids destas contas e recriá-las quebrava a ligação.
+
+O `ddl-auto=update` não regista versões do esquema nem o reverte. Ferramentas como o Flyway fazem-no e podem justificar-se quando houver alterações entre versões.
+
+### Proxy
+
+Escolhi o Traefik porque descobre as instâncias pelas labels do Docker, sem reescrever a configuração ao escalar, e porque suporta pesos por versão, úteis para o canary. O nginx também serviria, mas exigiria atualizar a lista de instâncias.
+
+```yaml
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      ...
+      - --entrypoints.library.address=:8080
+      - --entrypoints.users.address=:8084
+      - --accesslog=true
+      ...
+      - --serverstransport.forwardingtimeouts.dialtimeout=500ms
+```
+
+| Opção | Efeito |
+|---|---|
+| `providers.docker` | Encontra as instâncias pela API do Docker |
+| `exposedbydefault=false` | Ignora contentores sem `traefik.enable: "true"`, como as bases de dados |
+| `entrypoints` | Uma porta de entrada por serviço |
+| `accesslog` | Regista cada pedido e a instância que respondeu |
+| `dialtimeout=500ms` | Desiste depressa de uma instância que já não existe |
+
+O valor por defeito do último esperou 10 segundos por um contentor removido, durante os testes.
+
+As labels de cada serviço definem o encaminhamento:
+
+```yaml
+      traefik.http.routers.library.rule: PathPrefix(`/`)
+      traefik.http.routers.library.entrypoints: library
+      traefik.http.routers.library.middlewares: library-retry
+      # Only retries requests that never reached an instance
+      traefik.http.middlewares.library-retry.retry.attempts: "3"
+      traefik.http.services.library.loadbalancer.server.port: "8080"
+      traefik.http.services.library.loadbalancer.healthcheck.path: /actuator/health
+      traefik.http.services.library.loadbalancer.healthcheck.interval: 2s
+      traefik.http.services.library.loadbalancer.healthcheck.timeout: 1s
+```
+
+Tudo o que chega à porta `library` vai para uma instância saudável. A verificação de 2 em 2 segundos retira uma instância com falha do conjunto, e o retry cobre parte do intervalo até isso acontecer.
+
+O retry só repete pedidos que não chegaram a nenhuma instância. Repetir um pedido já recebido podia, por exemplo, criar dois empréstimos.
+
+### Chamadas entre serviços
+
+```yaml
+      AUTH_SERVICE_URL: http://gateway:8084 # through the gateway, so a stopped users instance is skipped
+```
+
+A biblioteca fala com o proxy e não com uma instância concreta. `gateway` é o nome do serviço na rede interna do Docker.
+
+### Paragem ordenada
+
+Nos dois serviços, `server.shutdown=graceful` faz a instância recusar pedidos novos e terminar os que estão em curso antes de sair. Reduz as perdas, mas não as elimina: o proxy pode ainda enviar pedidos até à verificação seguinte. A solução é retirar a instância do proxy antes de a parar, no passo do rollout.
+
+### Estado partilhado
+
+Os serviços não guardam sessão: cada pedido leva o seu token (`SessionCreationPolicy.STATELESS`). Por isso qualquer instância pode responder a qualquer pedido.
+
+## 5. Imagens, saúde e versão
+
+### Dockerfile
+
+O dos utilizadores; o da biblioteca segue o mesmo modelo:
+
+```dockerfile
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN addgroup -S app && adduser -S app -G app
+USER app
+COPY target/LMSUsers-0.0.1-SNAPSHOT.jar app.jar
+...
+ARG GIT_COMMIT=local
+ENV APP_COMMIT=$GIT_COMMIT
+EXPOSE 8080
+HEALTHCHECK --interval=10s --timeout=5s --start-period=90s --start-interval=2s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:8080/actuator/health
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+
+| Linha | Decisão |
+|---|---|
+| `21-jre-alpine` | Só o necessário para correr Java, sem compilador nem Maven |
+| `USER app` | A aplicação não corre como root, o que limita os danos de uma falha |
+| `COPY target/...jar` | O jar é o mesmo que passou nos testes; não é recompilado na imagem |
+| `ARG` depois do `COPY` | Mudar só o commit não invalida as camadas anteriores |
+| `start-period=90s` | Falhas durante o arranque não contam |
+| `start-interval=2s` | No arranque verifica mais vezes, para ficar pronto mais cedo |
+| `retries=3` | Só fica não saudável após 3 falhas seguidas |
+
+O da biblioteca cria também `uploads-psoft-g1` com dono `app`. Sem isso, o volume montado nessa pasta pertenceria a root e a aplicação não podia gravar fotografias.
+
+### Duas verificações de saúde
+
+| Quem verifica | Para quê |
+|---|---|
+| Docker (`HEALTHCHECK`) | Mostrar o estado do contentor; servirá de critério ao pipeline |
+| Traefik (label) | Decidir a que instâncias envia pedidos |
+
+O Docker não reinicia um contentor só por estar não saudável: `restart: unless-stopped` atua quando o processo termina.
+
+`/actuator/health` inclui a ligação à base de dados. Se esta falhar, todas as instâncias ficam não saudáveis, porque nenhuma consegue responder corretamente.
+
+O endpoint tem de ser público, porque quem verifica não tem token. Só esse caminho foi aberto:
+
+```java
+.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll() // deploy health check
+```
+
+### Versão em execução
+
+`EnvironmentApi` responde em `GET /api/public/environment`:
+
+```java
+return Map.of("activeProfiles", List.of(environment.getActiveProfiles()),
+        "commit", environment.getProperty("APP_COMMIT", "local"));
+```
+
+O commit entra no build da imagem, passa para `APP_COMMIT` e é lido aqui. Assim, após um deploy, confirma-se que a versão em execução é a pretendida.
+
+## 6. Três ambientes
+
+### Decisões
+
+| Decisão | Porquê |
+|---|---|
+| Um só `docker-compose.yml` | Três cópias divergiam, e staging deixava de representar prod |
+| Só portas, nomes e réplicas mudam | O que passa em staging é o que corre em prod |
+| 1 instância em dev, 2 em staging e prod | O enunciado pede 2 nesses dois; em dev poupa memória |
+| Todos na mesma máquina | Aceite pelo docente; é uma limitação a assumir |
+
+| Ambiente | Biblioteca | Utilizadores | Instâncias por serviço |
+|---|---|---|---|
+| dev | 8180 | 8184 | 1 |
+| staging | 8280 | 8284 | 2 |
+| prod | 8380 | 8384 | 2 |
+
+Em `illu`, a 8080 é do Jenkins e as 8081 e 8082 são da aplicação do Projeto 1.
+
+### Ficheiro de cada ambiente
+
+`environments/staging.env`:
+
+```bash
+COMPOSE_PROJECT_NAME=lms-staging
+LIBRARY_PORT=8280
+USERS_PORT=8284
+LIBRARY_REPLICAS=2
+USERS_REPLICAS=2
+```
+
+`COMPOSE_PROJECT_NAME` é o que separa os ambientes: o Compose usa-o como prefixo dos contentores, da rede e dos volumes. `library-db` existe nos três, mas cada um só vê o seu.
+
+No Compose, os valores entram de duas formas:
+
+```yaml
+    image: ${LIBRARY_IMAGE:-lms-library:latest}
+    ...
+      replicas: ${LIBRARY_REPLICAS:?}
+```
+
+- `:-` usa um valor por defeito. `LIBRARY_IMAGE` e `USERS_IMAGE` são separadas, para implantar uma versão de um serviço sem tocar no outro.
+- `:?` dá erro se o valor faltar. É melhor falhar do que arrancar mal configurado.
+
+### Isolar o proxy
+
+O Traefik lê a API do Docker, que mostra os contentores de toda a máquina. Sem filtro, o proxy de staging descobria também as instâncias de prod:
+
+```yaml
+      # Traefik sees every container of the machine: only use those of this environment
+      - --providers.docker.constraints=Label(`com.docker.compose.project`,`${COMPOSE_PROJECT_NAME:?}`)
+```
+
+O Compose põe a label `com.docker.compose.project` em todos os contentores que cria, por isso não foi preciso acrescentar nenhuma.
+
+### Limitar a memória
+
+```yaml
+x-app-env: &app-env
+  ...
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 # of the memory limit below
+...
+x-app-resources: &app-resources
+  limits:
+    memory: 768M
+```
+
+Por defeito, a JVM pode usar para o heap 25% da memória que vê. Em `illu` seriam cerca de 4 GB por instância, e há 10 nos três ambientes. O limite impede que uma instância prejudique as outras.
+
+Os 60% dão cerca de 460 MB de heap; o resto fica para threads, classes e memória nativa. São valores iniciais, a rever com os testes de carga. Em repouso, cada instância usou cerca de 300 MB.
+
+### Reutilização no Compose
+
+`&nome` guarda um bloco, `*nome` repete-o e `<<:` junta-o a outro. As chaves `x-...` são ignoradas pelo Compose e servem só para guardar blocos. Assim, a inicialização e as instâncias usam sempre a mesma base de dados.
+
+### O script `env.sh`
+
+[env.sh](../../project-2-source/env.sh) escolhe os ficheiros e chama o Compose:
+
+```sh
+exec docker compose --env-file "environments/$env.env" --env-file "$secrets" "$@"
+```
+
+| Excerto | Função |
+|---|---|
+| `set -eu` | Para no primeiro erro ou variável por definir |
+| `cd "$(dirname "$0")"` | Funciona a partir de qualquer pasta |
+| `[ ! -f "environments/$env.env" ]` | Recusa um ambiente que não existe |
+| `${SECRETS_FILE:-environments/$env.secrets}` | O Jenkins pode indicar o ficheiro de uma credencial |
+| `exec ... "$@"` | Passa os restantes argumentos e devolve o código de saída do Compose |
+
+Um script em vez de comandos longos evita, por exemplo, juntar as portas de staging aos segredos de prod.
+
+### Implantar
+
+```bash
+LIBRARY_IMAGE=lms-library:latest ./env.sh staging up -d --no-build library
+```
+
+`--no-build` garante que staging e prod usam uma imagem já testada. O nome no fim limita o deploy à biblioteca e ao que ela depende (a base de dados e a inicialização); os utilizadores não são reiniciados.
+
+## 7. Segredos
+
+### Decisões
+
+| Decisão | Porquê |
+|---|---|
+| Valores diferentes por ambiente | Uma fuga em dev não dá acesso a prod |
+| Gerados por script, fora do git | O histórico do git guarda para sempre o que lá entra |
+| Entregues em ficheiros, não em variáveis de ambiente | As variáveis aparecem no `docker inspect` |
+| Cada serviço recebe só os que usa | A biblioteca não tem a chave privada dos JWT |
+
+### Gerar
+
+```sh
+umask 077
+key=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null)
+cat > "$secrets" <<EOF
+USERS_DB_PASSWORD=$(openssl rand -hex 24)
+LIBRARY_DB_PASSWORD=$(openssl rand -hex 24)
+BOOTSTRAP_PASSWORD=Aa1!$(openssl rand -hex 12)
+JWT_PRIVATE_KEY="$key"
+JWT_PUBLIC_KEY="$(echo "$key" | openssl pkey -pubout)"
+EOF
+```
+
+- `umask 077` cria o ficheiro legível só pelo dono.
+- `Aa1!` garante as regras de password da aplicação: maiúscula, minúscula, e número ou símbolo.
+- A chave pública é calculada a partir da privada, por isso formam sempre um par.
+- O script recusa substituir um ficheiro existente. O PostgreSQL guarda a password com que foi criado; com outra, a aplicação deixava de entrar.
+
+### Entregar
+
+```yaml
+x-library-secrets: &library-secrets
+  - source: library_db_password
+    target: spring.datasource.password
+  - source: jwt_public_key
+    target: jwt.public.key
+...
+secrets:
+  ...
+  library_db_password:
+    environment: LIBRARY_DB_PASSWORD
+```
+
+O caminho de um segredo:
+
+1. `env.sh` passa `environments/<ambiente>.secrets` ao Compose.
+2. O Compose lê `LIBRARY_DB_PASSWORD` e cria `/run/secrets/spring.datasource.password` no contentor.
+3. `SPRING_CONFIG_IMPORT: configtree:/run/secrets/` diz ao Spring para ler cada ficheiro como uma propriedade com o mesmo nome.
+
+O código Java não mudou: continua a pedir `spring.datasource.password` e `jwt.public.key`. No PostgreSQL usa-se `POSTGRES_PASSWORD_FILE`, que a imagem oficial suporta.
+
+A origem `environment` é a variável lida pelo Compose na máquina. Dentro do contentor existe só o ficheiro.
+
+### Contas de exemplo
+
+As passwords das contas de exemplo estão no código, logo são públicas. Em `UserBootstrapper`, nos utilizadores:
+
+```java
+@Value("${bootstrap.password:}")
+private String bootstrapPassword = "";
+...
+private String passwordOr(final String publicPassword) {
+    return bootstrapPassword.isEmpty() ? publicPassword : bootstrapPassword;
+}
+```
+
+Nos ambientes Docker, todas as contas usam `BOOTSTRAP_PASSWORD`. Sem essa propriedade, como nos testes, mantêm as antigas. O valor só atua quando a conta é criada: mudá-lo depois não altera contas existentes.
+
+### Ainda no repositório
+
+- **Chave da API Ninjas:** está no git e em uso nos três ambientes. É preciso pedir uma nova e entregá-la como segredo.
+- **Chave privada JWT:** a versão do git só é usada ao correr fora do Docker.
+
+## 8. Pipelines
+
+### Decisões
+
+| Decisão | Porquê | Custo |
+|---|---|---|
+| Um Jenkinsfile e um job por serviço | Cada serviço é testado e implantado sozinho | Os dois ficheiros são quase iguais; divergem na aprovação, só no serviço B |
+| Partir do pipeline do Projeto 1 | Já funcionava neste Jenkins | |
+| Deploy e smoke tests em scripts, fora do Jenkinsfile | Podem ser testados sem Jenkins e servem os dois serviços | |
+| Tag da imagem igual ao commit | Liga a imagem ao código | |
+| Staging e prod só a partir da `main` | O merge é a decisão de lançar; `dev` serve para integrar | |
+| Uma imagem por build, igual nos três ambientes | O que chega a prod é o que foi testado em staging | |
+| Gate falhado deixa o build UNSTABLE | O relatório completo fica disponível, mas nada é implantado | |
+
+### Etapas
+
+```mermaid
+flowchart LR
+    W{Serviço<br/>alterado?} -->|não| N[Termina]
+    W -->|sim| A[Build]
+    A --> B[Análise estática]
+    A --> C[Unitários] --> D[Integração e cobertura]
+    B & D --> E[Mutação] --> F[Arquivo] --> G[Imagem]
+    G --> H[Dev e<br/>smoke tests] -->|main| I[Staging e<br/>smoke tests] --> J{Serviço}
+    J -->|Biblioteca| L[Prod e<br/>smoke tests]
+    J -->|Utilizadores| K[Email e<br/>aprovação] --> L
+```
+
+A análise estática corre em paralelo com os testes, porque só lê o código compilado. A imagem e o deploy em dev só existem em `dev` e `main`; staging e prod, só na `main`.
+
+### Correr só quando é preciso
+
+Os dois serviços estão no mesmo repositório, por isso um push aciona os dois jobs. Cada um verifica se a alteração lhe diz respeito:
+
+```groovy
+def serviceChanged() {
+    if (currentBuild.previousBuild?.result != 'SUCCESS' || !env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
+        return true
+    }
+    return 0 != sh(returnStatus: true, script: '''
+        git diff --quiet $GIT_PREVIOUS_SUCCESSFUL_COMMIT $GIT_COMMIT -- $DIR project-2-source/environments \\
+            project-2-source/docker-compose.yml project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh
+    ''')
+}
+```
+
+- Compara com o último build que passou, e não só com o último commit. Assim não perde alterações quando um push traz vários commits.
+- `git diff --quiet` devolve 0 se nada mudou, 1 se mudou e outro valor em caso de erro. Só o 0 evita o build.
+- Se o build anterior falhou ou ficou UNSTABLE, repete sempre. Sem isso, um commit noutro serviço dava um build verde e escondia a falha.
+- Um build pedido à mão corre sempre (`triggeredBy 'UserIdCause'`).
+
+### Gates
+
+```groovy
+qualityGates: [[threshold: 1, type: 'NEW', criticality: 'UNSTABLE']])
+```
+
+Na análise estática, só contam os problemas novos: os que já existiam não bloqueiam, mas não podem aumentar. Na cobertura e na mutação, os limites estão logo abaixo dos valores medidos, para impedir que desçam.
+
+A etapa de deploy só corre com o build limpo:
+
+```groovy
+expression { currentBuild.currentResult == 'SUCCESS' }
+```
+
+### Implantar num ambiente
+
+```groovy
+def deploy(String target) {
+    lock("lms-${target}") {
+        withCredentials([file(credentialsId: "lms-${target}-secrets", variable: 'SECRETS_FILE')]) {
+            sh "project-2-source/deploy.sh ${target} \$SERVICE \$IMAGE \$GIT_COMMIT"
+        }
+    }
+}
+```
+
+- `lock` impede que os dois jobs alterem o mesmo ambiente ao mesmo tempo.
+- Cada ambiente tem a sua credencial, por isso um deploy em staging nunca recebe os segredos de prod.
+- `withCredentials` coloca o ficheiro de segredos numa pasta temporária e apaga-o no fim. `env.sh` já lia `SECRETS_FILE`.
+
+### Aprovação dos utilizadores
+
+A biblioteca segue de staging para prod sem intervenção. Nos utilizadores, o build envia um email e espera:
+
+```groovy
+options { timeout(time: 1, unit: 'DAYS') }
+input {
+    message 'Deploy the users service to production?'
+    ok 'Deploy'
+    submitterParameter 'APPROVER'
+}
+```
+
+| Resposta | Efeito |
+|---|---|
+| Aprovar | Implanta em prod; o nome de quem aprovou fica na descrição do build |
+| Rejeitar | O build termina como ABORTED; prod não muda; o log indica quem rejeitou |
+| Nenhuma num dia | O mesmo que rejeitar, por expiração |
+
+- O email leva a ligação para o serviço em staging, para experimentar antes de decidir, e outra para aprovar ou rejeitar.
+- A espera ocorre fora do `lock`, por isso não bloqueia os deploys da biblioteca. Ocupa, no entanto, um executor do Jenkins, e os builds seguintes da `main` dos utilizadores esperam pela decisão.
+- Os smoke tests da biblioteca precisam dos utilizadores no mesmo ambiente. No primeiro lançamento, os utilizadores têm de ser aprovados antes de a biblioteca chegar a prod.
+
+### `deploy.sh`
+
+[deploy.sh](../../project-2-source/deploy.sh) guarda a imagem em execução, arranca a nova e verifica-a:
+
+```sh
+if start "$image" && healthy && right_commit && ./smoke.sh "$env" "$service"; then
+    echo "$service in $env now runs $image"
+    exit
+fi
+```
+
+| Passo | Verifica |
+|---|---|
+| `start` | O Compose arranca o serviço e a inicialização termina sem erro |
+| `healthy` | Todas as instâncias ficam saudáveis em 2 minutos |
+| `right_commit` | Cada instância responde com o commit pedido |
+| `smoke.sh` | O serviço funciona através do proxy |
+
+As verificações são feitas em cada instância, porque um pedido pelo proxy só prova que uma delas está bem. Se alguma falhar, o script mostra os logs, volta a arrancar a imagem anterior e termina com erro, o que falha o build.
+
+### `smoke.sh`
+
+[smoke.sh](../../project-2-source/smoke.sh) confirma o essencial em segundos:
+
+1. O serviço está saudável e publica a sua API.
+2. Um pedido sem token é recusado com 401.
+3. O login funciona.
+4. Um pedido com o token é aceite com 200.
+5. Ao implantar os utilizadores, a biblioteca também aceita o token.
+
+O último passo nasceu de um teste: uma versão dos utilizadores a assinar com outra chave passava em todos os seus testes, e só a biblioteca falhava.
+
+A password segue pelo stdin do `curl` e o token por um here-document, para não aparecerem na lista de processos.
+
+### Utilizadores alinhados com a biblioteca
+
+O `pom.xml` dos utilizadores recebeu os mesmos plugins: Surefire (unitários), Failsafe (pasta `integration/`), JaCoCo, PIT, PMD e SpotBugs. A mutação usa só os testes unitários, porque repetir testes que arrancam o Spring para cada mutante demoraria demasiado.
+
+## 9. Testes e resultados
+
+### Testes automáticos
+
+| Conjunto | Resultado |
+|---|---|
+| Utilizadores, H2 | 44 unitários (1 ignorado) e 21 de integração (1 ignorado), sem falhas |
+| Biblioteca, H2 | 299 unitários (5 ignorados) e 108 de integração e sistema (4 ignorados), sem falhas |
+| Biblioteca, PostgreSQL | 391 sem os de sistema (9 ignorados) e 16 de sistema, sem falhas |
+
+Testes acrescentados e o que protegem:
+
+| Teste | Protege |
+|---|---|
+| `BookRepositoryIntegrationTest.searchesIgnoreCase` | Pesquisas iguais nas duas bases de dados |
+| `LendingRepositoryIntegrationTest.testGetAvgLendingDurationByIsbn` | Média de duração e o caso sem empréstimos |
+| `LendingRepositoryIntegrationTest.testGenreStatisticsByMonth` | Estatísticas por mês |
+| `LMSUsersIntegrationTest` | Saúde pública, restante Actuator protegido, commit visível |
+| `UserBootstrapperTest` | A password configurada substitui a pública |
+
+Valores medidos em 2026-12-26, que servem de base aos gates:
+
+| Serviço | Linhas | Ramos | Mutantes mortos | PMD | SpotBugs |
+|---|---|---|---|---|---|
+| Biblioteca | 76% | 22% | 15% | 59 | 188 |
+| Utilizadores | 64% | 19% | 13% | 23 | 45 |
+
+### Verificações com os contentores a correr
+
+| Verificação | Resultado |
+|---|---|
+| Criar um autor com fotografia | Visível nas duas instâncias |
+| Mudar a password | A nova funciona nas duas instâncias; a antiga em nenhuma |
+| Parar uma instância com tráfego | 1 a 3 pedidos perdidos em cerca de 200 a 950 |
+| Parar as duas de utilizadores | Leitor conhecido lê (200); registo recusado (503) |
+| Token de um ambiente usado noutro | 401 |
+| Leitor criado em staging | Não existe em dev nem em prod |
+| Proxy de cada ambiente | Só usou instâncias suas |
+| Segredos em `docker inspect` e logs | Nenhum encontrado |
+| Implantar só a biblioteca | Utilizadores não reiniciados; dados mantidos |
+| Apagar e recriar staging | 23 s; prod e dev sem alterações |
+| Memória dos três em repouso | Cerca de 3,5 GB |
+
+Verificações do `deploy.sh`, em dev:
+
+| Situação | Resultado |
+|---|---|
+| Primeiro deploy e nova versão | Passa; o outro serviço não é reiniciado |
+| Imagem que não arranca | Falha e repõe a versão anterior |
+| Imagem com o commit errado | Falha e repõe a versão anterior |
+| Utilizadores a assinar com outra chave | O smoke test falha e repõe a versão anterior |
+
+Verificações em `illu`, com o commit `8822096`:
+
+| Verificação | Resultado |
+|---|---|
+| `lms-users/dev` #2, do build ao deploy em dev | Passa em 3 min 8 s |
+| `lms-library/dev` #3, do build ao deploy em dev | Passa em 3 min 27 s, com os dois jobs em simultâneo |
+| Pipeline sem a credencial `lms-dev-secrets` | Falha na etapa DEV, antes de criar contentores |
+| Smoke tests a partir de outra máquina (portas 8180 e 8184) | Passam; os dois serviços indicam o commit certo |
+| Aplicações do Projeto 1 (8081 e 8082) | Continuam a responder |
+
+Etapas de staging e prod, num Mac, com `deploy.sh` e 2 instâncias por serviço:
+
+| Verificação | Resultado |
+|---|---|
+| Utilizadores e biblioteca em staging e prod, com os dois ambientes em simultâneo | Os quatro deploys passam |
+| Biblioteca com o commit errado em staging | Falha e repõe a versão anterior nas duas instâncias |
+
+Por testar no Jenkins: as etapas STAGING e PROD, o email, a aprovação, a rejeição e a expiração.
+
+São verificações pontuais, não campanhas. O protocolo e as medições exigidos por C1 e C2 estão por fazer.
+
+## 10. Limitações
+
+| Limitação | Consequência | O que fazer |
+|---|---|---|
+| Uma só máquina | Se `illu` falhar, falha tudo, incluindo o Jenkins | Assumir no relatório |
+| Uma instância de cada base de dados e do proxy | São pontos únicos de falha | Assumir no relatório |
+| Compose não faz rollout nem rollback automático | Implantar pode interromper o serviço | Escolher entre script e Swarm no passo 5 |
+| Traefik acede a `docker.sock` | Na prática, controla o Docker da máquina, mesmo com `:ro` | Aceitar, ou usar um proxy da API do Docker |
+| Números de leitor e de empréstimo calculados com "último + 1" | Dois pedidos simultâneos podem colidir | Medir; usar uma sequência se ocorrer |
+| Durante um rollout há duas versões sobre o mesmo esquema | Uma alteração incompatível quebra a versão antiga e o rollback | Só alterações compatíveis com a versão anterior |
+| Tráfego sem HTTPS | Tokens e passwords passam em claro para lá do Tailscale | Manter o acesso só pelo Tailscale, ou configurar TLS |
+| O rollback de `deploy.sh` só atua durante o deploy | Uma falha posterior não é revertida | Política de saúde em prod, passo 5 |
+| Imagens só na máquina do Jenkins | Sem histórico nem cópia noutro sítio | Registo de imagens, passo 3 |
+| Em `illu` só corre dev, com uma instância por serviço | Staging e prod, com duas, não estão confirmados lá | Passo 4 |

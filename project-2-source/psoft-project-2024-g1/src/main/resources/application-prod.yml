@@ -1,0 +1,13 @@
+# PROD profile: in-memory H2 from application.properties unless SPRING_DATASOURCE_URL is set, the same as DEV (H2 console included).
+# In-memory H2 starts empty on every start, so the schema must be created (update): validate would always fail.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
