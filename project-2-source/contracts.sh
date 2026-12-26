@@ -9,11 +9,13 @@ env=$1
 service=$2
 . "./environments/$env.env"
 
-# The commit is in the container, so this also works while the other service is unhealthy
+# The commit is in the image of the service, so this also works while the other service is unhealthy
 deployed() {
-    id=$(docker ps -aq --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" \
-        --filter "label=com.docker.compose.service=$1" | head -1)
-    [ -z "$id" ] || docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$id" | sed -n 's/^APP_COMMIT=//p'
+    services=$(docker service ls --format '{{.Name}}')
+    echo "$services" | grep -qx "${STACK}_$1" || return 0
+    image=$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "${STACK}_$1")
+    variables=$(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$image")
+    echo "$variables" | sed -n 's/^APP_COMMIT=//p' | grep . # fails if the image has no commit
 }
 
 head=$(git rev-parse HEAD)

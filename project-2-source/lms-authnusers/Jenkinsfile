@@ -2,7 +2,7 @@
 // Every branch: build, static analysis, unit and integration tests, coverage, mutation testing, archive.
 // dev and main -> Docker image + deploy to DEV with smoke tests. Every deploy first checks the contracts (contracts.sh).
 // main only    -> the same image goes to STAGING and then to PROD (after a manual approval).
-// Needs JDK 21, Docker and the secret file credentials lms-<env>-secrets, created with ./env.sh <env> secrets.
+// Needs JDK 21, Docker in Swarm mode and the secret file credentials lms-<env>-secrets, created with ./env.sh <env> secrets.
 
 pipeline {
     agent any
@@ -183,12 +183,13 @@ def serviceChanged() {
     }
     return 0 != sh(returnStatus: true, script: '''
         git diff --quiet $GIT_PREVIOUS_SUCCESSFUL_COMMIT $GIT_COMMIT -- $DIR project-2-source/environments \\
-            project-2-source/docker-compose.yml project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh \\
+            project-2-source/stack/gateway.yml project-2-source/stack/$SERVICE.yml project-2-source/stack/$SERVICE-init.yml \\
+            project-2-source/env.sh project-2-source/deploy.sh project-2-source/smoke.sh \\
             project-2-source/contracts project-2-source/contracts.sh
     ''')
 }
 
-// Checks the contracts against the other service's version in that environment, deploys this build's image and runs its smoke tests; deploy.sh goes back to the previous image if they fail.
+// Checks the contracts against the other service's version in that environment, deploys this build's image and runs its smoke tests; a version that is not healthy or fails them is rolled back.
 // The lock is shared with the other service's job, which deploys to the same environments.
 def deploy(String target) {
     lock("lms-${target}") {

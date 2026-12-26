@@ -1,0 +1,67 @@
+# Database of the users service, and the job that creates its schema and sample data.
+# ../deploy.sh waits for the job before it touches the instances, so they never do it at the same time.
+services:
+  users-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: users_1
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/users_db_password
+    secrets:
+      - users_db_password
+    volumes:
+      - users_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "users_1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  users-init:
+    image: ${USERS_IMAGE:?}
+    command: ["--spring.main.web-application-type=none"]
+    environment:
+      # Each file in /run/secrets is a Spring property named after the file
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://users-db:5432/users_1
+      SPRING_DATASOURCE_USERNAME: postgres
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 # of the memory limit below
+      SPRING_PROFILES_ACTIVE: instance1,bootstrap
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update # the library refers to these accounts, so never recreate them
+    secrets:
+      - source: users_db_password
+        target: spring.datasource.password
+      - source: jwt_public_key
+        target: jwt.public.key
+      - source: jwt_private_key
+        target: jwt.private.key
+      - source: bootstrap_password # of the sample accounts
+        target: bootstrap.password
+    healthcheck:
+      disable: true # no web server
+    deploy:
+      mode: replicated-job
+      resources:
+        limits:
+          memory: 768M
+      restart_policy:
+        condition: on-failure # the database may still be starting
+        delay: 5s
+        max_attempts: 5
+
+volumes:
+  users_data:
+
+secrets:
+  users_db_password:
+    external: true
+    name: ${STACK:?}_users_db_password_${SECRETS_VERSION:?}
+  jwt_public_key:
+    external: true
+    name: ${STACK:?}_jwt_public_key_${SECRETS_VERSION:?}
+  jwt_private_key:
+    external: true
+    name: ${STACK:?}_jwt_private_key_${SECRETS_VERSION:?}
+  bootstrap_password:
+    external: true
+    name: ${STACK:?}_bootstrap_password_${SECRETS_VERSION:?}
