@@ -63,7 +63,7 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Pipeline | Um Jenkinsfile por serviço, até prod, a correr em `illu`; gate de contratos | Mostrar em `illu` um contrato incompatível |
 | Análise, cobertura e mutação | Plugins e gates nos dois serviços | |
 | Testes | Unitários e de integração nos dois; de sistema só na biblioteca; de contrato entre os dois | |
-| Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois | Publicação num registo |
+| Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois; publicação no registo e deploy por digest, nos pipelines | Primeira publicação a partir do Jenkins |
 | Ambientes | dev, staging e prod definidos em `stack/` e `environments/`, em Docker Swarm, a correr em `illu` | Demonstrar em `illu` a destruição e recriação |
 | Health check | `/actuator/health` e `HEALTHCHECK` nos dois serviços | Estado não saudável demonstrado em prod |
 | Rollback | O Swarm repõe a versão anterior se a nova não ficar saudável; `deploy.sh`, se falhar os smoke tests | Demonstrar em prod, em `illu` |
@@ -124,7 +124,7 @@ Cada ambiente gera as suas passwords e chaves JWT, fora do git. A chave privada 
 - [ ] Dev, staging e prod criados a partir de ficheiros versionados: serviços, redes, volumes, parâmetros e segredos.
 - [ ] Pelo menos 2 instâncias de cada serviço em prod e outras 2, separadas, em staging.
 - [ ] Demonstrar que o ambiente se destrói e recria só com os ficheiros e um comando.
-- [ ] Publicar cada imagem num registo, sem expor credenciais. Usar tags que não se reescrevem e implantar por digest.
+- [ ] Publicar cada imagem num registo, sem expor credenciais. Usar tags que não se reescrevem e implantar por digest. Código pronto em 2026-12-26 e testado com um registo local; falta correr em `illu`.
 - [ ] Construir uma só vez: a mesma imagem passa por dev, staging e prod.
 
 Os ambientes usam Docker Swarm desde 2026-12-26, com atualização gradual e rollback automático. Um único nó cumpre os requisitos, mas não tolera a falha da máquina: registar isso como limitação.

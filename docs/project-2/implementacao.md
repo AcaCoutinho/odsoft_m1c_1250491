@@ -489,7 +489,7 @@ Esta troca é um rolling update, que a grelha só aceita como estratégia de rol
 ### Implantar
 
 ```bash
-./deploy.sh staging library lms-library:<commit> <commit>
+./deploy.sh staging library ghcr.io/acacoutinho/lms-library:<commit>@sha256:<digest> <commit>
 ```
 
 Staging e prod usam uma imagem já construída e testada. Os ficheiros da stack não têm `build`, por isso não há forma de a reconstruir por engano.
@@ -577,6 +577,8 @@ Nos ambientes Docker, todas as contas usam `BOOTSTRAP_PASSWORD`. Sem essa propri
 | Partir do pipeline do Projeto 1 | Já funcionava neste Jenkins | |
 | Deploy e smoke tests em scripts, fora do Jenkinsfile | Podem ser testados sem Jenkins e servem os dois serviços | |
 | Tag da imagem igual ao commit | Liga a imagem ao código | |
+| Imagens no GitHub Container Registry | Ficam fora de `illu`, com controlo de acesso, sem mais um serviço para manter | Depende do GitHub e de um token |
+| Deploy por digest | Uma tag pode mudar de conteúdo; um digest não | Referências longas |
 | Staging e prod só a partir da `main` | O merge é a decisão de lançar; `dev` serve para integrar | |
 | Uma imagem por build, igual nos três ambientes | O que chega a prod é o que foi testado em staging | |
 | Gate falhado deixa o build UNSTABLE | O relatório completo fica disponível, mas nada é implantado | |
@@ -701,6 +703,25 @@ O formato do token é um segundo contrato, do tipo mensagem: o token chega à bi
 `contracts.sh` lê o commit do outro serviço na imagem que o Swarm tem implantada. Junta depois o código dos utilizadores de um commit com os contratos da biblioteca do outro, e corre a verificação. Se não conseguir verificar, também bloqueia.
 
 Um contrato não garante o comportamento completo nem que as chaves dos JWT coincidem: isso continua a cargo dos smoke tests.
+
+### Registo de imagens
+
+[publish.sh](../../project-2-source/publish.sh) constrói a imagem, publica-a e devolve a referência completa, que segue por dev, staging e prod:
+
+```
+ghcr.io/acacoutinho/lms-users:<commit>@sha256:<digest>
+```
+
+- **Tags que não se reescrevem:** se o registo já tem a tag do commit, `publish.sh` usa essa imagem e não constrói outra. É uma regra do script: o registo não impede que alguém a substitua à mão, mas o deploy por digest não seria afetado.
+- **Pull no destino:** `deploy.sh` obtém a imagem do registo antes de mexer no ambiente. Se o digest não existir ou o registo não responder, falha sem alterar nada.
+- **Credenciais:** o token está no Jenkins (`lms-registry`). Entra no `docker login` pelo stdin, numa pasta do build que é apagada a seguir.
+- **Swarm sem token:** usa a cópia local que `deploy.sh` obteve. Com mais do que uma máquina, seria preciso `--with-registry-auth`.
+- **Rastreio:** o commit está na tag, na label `org.opencontainers.image.revision` e em `APP_COMMIT`.
+
+| Alternativa | Porque não |
+|---|---|
+| Registo próprio em `illu` | Perdia-se com a máquina e exigia manter TLS, contas e espaço |
+| Docker Hub | Mais uma conta; o código já está no GitHub |
 
 ### `deploy.sh`
 
@@ -831,6 +852,19 @@ Verificações do `contracts.sh`, num Mac, com contentores que só indicam o com
 | Commit implantado desconhecido | Bloqueia |
 | Outro serviço ainda não implantado | Passa, sem nada para verificar |
 
+Verificações do registo, num Mac, com um registo local com password e uma stack de teste:
+
+| Situação | Resultado |
+|---|---|
+| Publicar sem login | Falha |
+| Publicar duas vezes o mesmo commit | A segunda não constrói e devolve o mesmo digest |
+| Apagar as cópias locais e implantar os dois serviços | A imagem vem do registo; todas as instâncias usam o digest pedido |
+| Digest que não existe | Falha antes de alterar o serviço |
+| Versão com o commit errado | Volta ao digest anterior |
+| Matar uma instância, sem credenciais no Swarm | 2 instâncias saudáveis em 10 s |
+
+Falta correr no Jenkins, com o registo do GitHub.
+
 Verificações em `illu`, com o commit `8822096`:
 
 | Verificação | Resultado |
@@ -874,4 +908,4 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 | Durante um rollout há duas versões sobre o mesmo esquema | Uma alteração incompatível quebra a versão antiga e o rollback | Só alterações compatíveis com a versão anterior |
 | Tráfego sem HTTPS | Tokens e passwords passam em claro para lá do Tailscale | Manter o acesso só pelo Tailscale, ou configurar TLS |
 | O rollback do Swarm só atua durante a atualização | Uma versão que falhe mais tarde não é revertida | Vigiar a release durante a exposição, passo 7 |
-| Imagens só na máquina do Jenkins | Sem histórico nem cópia noutro sítio | Registo de imagens, passo 3 |
+| O deploy precisa do registo do GitHub | Com ele em baixo não há versões novas; as que estão a correr continuam | Aceitar |
