@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, contratos entre os serviços e um pipeline por serviço até prod. Em `illu` os ambientes ainda correm em Docker Compose; a passagem para Swarm foi testada num Mac. Canary e release ainda não existem.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. Canary e release ainda não existem.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -781,6 +781,15 @@ Num Mac, num Swarm isolado de um nó, em 2026-12-26. A carga foram 8 clientes a 
 
 Cada medição foi feita uma vez, com a carga gerada na mesma máquina. Não substitui as campanhas.
 
+Passagem de `illu` para Swarm, a partir da `main`, com o commit `19bf3df`:
+
+| Build | Resultado |
+|---|---|
+| `lms-users/main` #3 e `lms-library/main` #2 | Falham em staging: os contentores do Compose ainda corriam e a rede `lms-staging_default` já existia. Nenhum serviço criado; prod não tentado |
+| `lms-users/main` #4 | Passa em 4 min 25 s, incluindo a espera pela aprovação, que fica registada |
+| `lms-library/main` #3 | Passa em 5 min 42 s; contratos compatíveis em dev, staging e prod |
+| Smoke tests nos três ambientes | Passam nos dois serviços |
+
 ### Verificações em Compose
 
 Feitas antes da passagem para Swarm.
@@ -849,7 +858,7 @@ Primeiro lançamento a partir da `main`, em `illu`, com o commit `e000fc3`:
 | Os dois jobs a chegar a prod ao mesmo tempo | A biblioteca esperou pelo `lock` dos utilizadores |
 | Smoke tests em staging e prod a partir de outra máquina | Passam nos dois serviços |
 
-Por testar no Jenkins: os contratos, a rejeição, a expiração e o rollback em prod.
+Por testar no Jenkins: um contrato incompatível, a rejeição, a expiração e o rollback em prod.
 
 São verificações pontuais, não campanhas. O protocolo e as medições exigidos por C1 e C2 estão por fazer.
 

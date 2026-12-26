@@ -171,7 +171,7 @@ Os volumes têm os mesmos nomes, por isso os dados mantêm-se. O ambiente fica p
 docker swarm init --advertise-addr <IP>
 ```
 
-2. Parar cada ambiente antigo, sem `-v`:
+2. Parar cada ambiente antigo, sem `-v`. Fazê-lo antes de implantar: as duas versões usariam os mesmos volumes, e duas bases de dados no mesmo volume corrompem os dados:
 
 ```bash
 docker compose -p lms-dev down
