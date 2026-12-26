@@ -28,17 +28,17 @@ Em staging e prod, cada serviço corre em 2 instâncias, atrás de um proxy (`ga
 
 | Serviço | Função |
 |---|---|
-| `users-init`, `library-init` | Criam o esquema e os dados de exemplo uma vez e terminam. As instâncias só arrancam depois |
+| `users-init`, `library-init` | Criam o esquema e os dados de exemplo uma vez e terminam. `deploy.sh` só atualiza as instâncias depois |
 | `users`, `library` (as instâncias) | Só validam o esquema. As instâncias de um serviço partilham a base de dados; as da biblioteca partilham também o volume das fotografias |
-| `gateway` | Distribui os pedidos pelas instâncias saudáveis e repete noutra os que não chegaram a nenhuma. A biblioteca também chama os utilizadores através dele |
+| `gateway` | Distribui os pedidos pelas instâncias saudáveis e repete os que não chegaram a nenhuma. A biblioteca também chama os utilizadores através dele |
 
-Se uma instância parar, a outra continua a responder. Podem perder-se os poucos pedidos que estavam em curso nesse momento.
+Se uma instância parar, a outra continua a responder. O Swarm cria outra para a substituir.
 
 Nos dois serviços, `/actuator/health` indica a saúde e `/api/public/environment` o commit da imagem em execução.
 
 ## Correr
 
-Requer Docker, Maven e JDK 21 (o Lombok do projeto não compila com JDK 25).
+Requer Docker em modo Swarm, Maven e JDK 21 (o Lombok do projeto não compila com JDK 25).
 
 ```bash
 mvn -f lms-authnusers/pom.xml clean verify
@@ -48,19 +48,33 @@ mvn -f lms-authnusers/pom.xml clean verify
 mvn -f psoft-project-2024-g1/pom.xml clean verify
 ```
 
-Na primeira vez, criar os segredos do ambiente:
+Na primeira vez, ativar o Swarm nesta máquina e criar os segredos do ambiente:
+
+```bash
+docker swarm init
+```
 
 ```bash
 ./env.sh dev secrets
 ```
 
-Construir as imagens e arrancar:
+Construir as imagens e implantar, primeiro os utilizadores:
 
 ```bash
-GIT_COMMIT=$(git rev-parse HEAD) ./env.sh dev up -d --build
+docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t lms-users:$(git rev-parse --short=12 HEAD) lms-authnusers
 ```
 
-Sem `GIT_COMMIT`, a imagem fica com o commit `local`.
+```bash
+docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t lms-library:$(git rev-parse --short=12 HEAD) psoft-project-2024-g1
+```
+
+```bash
+./deploy.sh dev users lms-users:$(git rev-parse --short=12 HEAD) $(git rev-parse HEAD)
+```
+
+```bash
+./deploy.sh dev library lms-library:$(git rev-parse --short=12 HEAD) $(git rev-parse HEAD)
+```
 
 | Recurso (dev) | URL |
 |---|---|
@@ -70,11 +84,15 @@ Sem `GIT_COMMIT`, a imagem fica com o commit `local`.
 
 O token vem no header `Authorization` da resposta ao login. Contas de exemplo: `maria@gmail.com` (bibliotecária) e `manuel@gmail.com` (leitor). A password de todas é o `BOOTSTRAP_PASSWORD` em `environments/dev.secrets`.
 
-`./env.sh dev down` para os serviços e mantém os dados; `./env.sh dev down -v` apaga também os dados.
+`./env.sh dev down` para os serviços e mantém os dados. Para os apagar também, **sem recuperação possível**, remover depois os volumes:
+
+```bash
+docker volume rm lms-dev_users_data lms-dev_library_db_data lms-dev_library_uploads
+```
 
 ## Ambientes
 
-O mesmo `docker-compose.yml` serve os três ambientes. `environments/<ambiente>.env` tem só o que muda.
+Cada ambiente é uma stack do Docker Swarm (`lms-dev`, `lms-staging`, `lms-prod`). Os mesmos ficheiros, em [stack/](stack/), servem os três; `environments/<ambiente>.env` tem só o que muda.
 
 | Ambiente | Biblioteca | Utilizadores | Instâncias por serviço |
 |---|---|---|---|
@@ -84,21 +102,31 @@ O mesmo `docker-compose.yml` serve os três ambientes. `environments/<ambiente>.
 
 Podem correr todos na mesma máquina: cada um tem a sua rede, bases de dados, volumes, proxy e segredos. Um token emitido num ambiente é recusado nos outros. Cada instância Java está limitada a 768 MB.
 
-`./env.sh <ambiente> <argumentos>` corre o `docker compose` nesse ambiente. Em staging e prod usa-se a imagem já construída e testada, nunca uma nova:
+| Ficheiro de `stack/` | Conteúdo |
+|---|---|
+| `gateway.yml` | Proxy de entrada |
+| `users-init.yml`, `library-init.yml` | Base de dados do serviço e o job que cria o esquema e os dados |
+| `users.yml`, `library.yml` | Instâncias do serviço e política de atualização |
+
+`deploy.sh` implanta um serviço sem tocar no outro. O Swarm troca uma instância de cada vez e só para a antiga quando a nova está saudável. Ver o estado:
 
 ```bash
-LIBRARY_IMAGE=lms-library:latest USERS_IMAGE=lms-users:latest ./env.sh staging up -d --no-build
+docker service ps lms-staging_library
 ```
 
-Para implantar só um serviço, indica-se o nome no fim (`library` ou `users`). O outro não é reiniciado. As instâncias do serviço implantado ainda são substituídas sem coordenação, por isso pode haver uma interrupção.
+Repor à mão a versão anterior:
+
+```bash
+docker service rollback lms-staging_library
+```
 
 ### Segredos
 
 `./env.sh <ambiente> secrets` gera as passwords das bases de dados, o par de chaves dos JWT e a password das contas de exemplo, em `environments/<ambiente>.secrets`. O ficheiro fica fora do git.
 
 - As bases de dados guardam a password com que foram criadas: perder o ficheiro implica repô-la ou apagar os volumes. Por isso o comando nunca o substitui.
-- No Jenkins, o ficheiro vem de uma credencial: `SECRETS_FILE=<caminho absoluto> ./env.sh prod up -d --no-build`.
-- Os contentores recebem os segredos em `/run/secrets`, não em variáveis de ambiente.
+- No Jenkins, o ficheiro vem de uma credencial: `SECRETS_FILE=<caminho absoluto> ./deploy.sh ...`.
+- `env.sh` cria-os como segredos do Swarm. Os contentores recebem-nos em `/run/secrets`, não em variáveis de ambiente.
 
 ## Pipelines
 
@@ -106,15 +134,15 @@ Cada serviço tem o seu `Jenkinsfile`, na pasta do serviço, e o seu job no Jenk
 
 | Branch | O que corre |
 |---|---|
-| Todas | Build, análise estática, testes unitários e de integração, cobertura, mutação, arquivo do jar |
+| Todas | Build, análise estática, testes unitários, de integração e de contrato, cobertura, mutação, arquivo do jar |
 | `dev` e `main` | O mesmo, mais a imagem (com o commit como tag) e o deploy em dev |
 | `main` | O mesmo, mais o deploy da mesma imagem em staging e depois em prod: automático na biblioteca, com aprovação nos utilizadores |
 
-Um gate de qualidade falhado deixa o build UNSTABLE e impede o deploy. Uma alteração num serviço não corre o pipeline do outro; uma alteração ao Compose, aos ambientes ou aos scripts corre os dois.
+Um gate de qualidade falhado deixa o build UNSTABLE e impede o deploy. Uma alteração num serviço não corre o pipeline do outro; uma alteração ao `gateway.yml`, aos ambientes ou aos scripts corre os dois.
 
 Configurar o Jenkins:
 
-1. A máquina precisa de JDK 21, Maven, Docker e Compose, com o utilizador `jenkins` no grupo `docker`.
+1. A máquina precisa de JDK 21, Maven e Docker em modo Swarm, com o utilizador `jenkins` no grupo `docker`.
 2. Plugins, os mesmos do Projeto 1: Warnings, Coverage, JUnit, Lockable Resources, Credentials Binding e Email Extension.
 3. Para `dev`, `staging` e `prod`, gerar os segredos com `./env.sh <ambiente> secrets` e carregar `environments/<ambiente>.secrets` como credencial do tipo *Secret file*, com o ID `lms-<ambiente>-secrets`.
 4. Criar dois jobs *Multibranch Pipeline* para este repositório, com o *Script Path* `project-2-source/lms-authnusers/Jenkinsfile` e `project-2-source/psoft-project-2024-g1/Jenkinsfile`. Não duplicar o job do Projeto 1: a cópia arranca logo o pipeline antigo na `main`.
@@ -131,7 +159,50 @@ Os passos do deploy também correm à mão:
 ./smoke.sh dev library
 ```
 
-`deploy.sh` troca só o serviço indicado, confirma a saúde e o commit de cada instância e corre os smoke tests. Se algo falhar, repõe a imagem anterior e termina com erro.
+Se uma instância nova não ficar saudável, o Swarm repõe a versão anterior. Se o commit estiver errado ou os smoke tests falharem, é `deploy.sh` que a repõe. Nos dois casos termina com erro.
+
+### Passar uma máquina do Compose para o Swarm
+
+Os volumes têm os mesmos nomes, por isso os dados mantêm-se. O ambiente fica parado entre o segundo passo e o deploy seguinte.
+
+1. Ativar o Swarm, com o IP da máquina na rede local:
+
+```bash
+docker swarm init --advertise-addr <IP>
+```
+
+2. Parar cada ambiente antigo, sem `-v`:
+
+```bash
+docker compose -p lms-dev down
+```
+
+3. Correr o pipeline dos utilizadores e depois o da biblioteca.
+
+## Contratos
+
+A biblioteca é o consumidor e os utilizadores o fornecedor. Os contratos (Pact) estão em [contracts/](contracts/) e são gerados pelos testes da biblioteca: não se editam à mão.
+
+Quando a biblioteca passa a precisar de outra coisa, mudar o teste, gerar os contratos e incluí-los no commit:
+
+```bash
+mvn -f psoft-project-2024-g1/pom.xml verify -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -Dit.test='*ContractIntegrationTest'
+```
+
+Verificar os utilizadores contra os contratos:
+
+```bash
+mvn -f lms-authnusers/pom.xml verify -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -Dit.test='*ContractIntegrationTest'
+```
+
+Antes de cada deploy, os pipelines correm `contracts.sh`, que compara o commit atual com a versão do outro serviço em execução nesse ambiente:
+
+```bash
+./contracts.sh dev library
+```
+
+- **Primeira vez:** os utilizadores têm de chegar primeiro a cada ambiente. Até lá, o pipeline da biblioteca falha com `deploy the users service first`; depois, repete-se o build.
+- **Mudança incompatível:** fazê-la em passos, com um deploy entre eles. Os utilizadores aceitam o formato antigo e o novo, a biblioteca passa ao novo, os utilizadores retiram o antigo.
 
 ## Testar a biblioteca em PostgreSQL
 

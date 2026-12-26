@@ -1,0 +1,61 @@
+# Instances of the library service. Deploy them with ../deploy.sh, which also runs library-init.yml and the checks.
+services:
+  library:
+    image: ${LIBRARY_IMAGE:?}
+    environment:
+      # Each file in /run/secrets is a Spring property named after the file
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://library-db:5432/library
+      SPRING_DATASOURCE_USERNAME: postgres
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 # of the memory limit below
+      SPRING_PROFILES_ACTIVE: prod # no sample data: library-init already loaded it
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_H2_CONSOLE_ENABLED: "false"
+      AUTH_SERVICE_URL: http://gateway:8084
+    secrets:
+      - source: library_db_password
+        target: spring.datasource.password
+      - source: jwt_public_key
+        target: jwt.public.key
+    volumes:
+      - library_uploads:/app/uploads-psoft-g1
+    stop_grace_period: 40s # the requests in progress get up to 30s to finish
+    # No fixed port: the instances are reached through the gateway
+    deploy:
+      replicas: ${LIBRARY_REPLICAS:?}
+      # All the environments share one machine: no instance may take the memory of the others
+      resources:
+        limits:
+          memory: 768M
+      # One instance at a time, and the old one only stops when the new one is healthy
+      update_config: &update
+        parallelism: 1
+        order: start-first
+        # An instance that fails or becomes unhealthy (3 checks, 10s apart) within this time brings back the previous version
+        monitor: 45s
+        failure_action: rollback
+        max_failure_ratio: 0
+      rollback_config:
+        <<: *update
+        failure_action: pause
+      labels:
+        traefik.enable: "true"
+        # The Swarm load balancer picks the instance: it only knows the healthy ones and drops one before stopping it
+        traefik.swarm.lbswarm: "true"
+        traefik.http.routers.library.rule: PathPrefix(`/`)
+        traefik.http.routers.library.entrypoints: library
+        traefik.http.routers.library.middlewares: library-retry
+        # Only retries requests that never reached an instance
+        traefik.http.middlewares.library-retry.retry.attempts: "3"
+        traefik.http.services.library.loadbalancer.server.port: "8080"
+
+volumes:
+  library_uploads:
+
+secrets:
+  library_db_password:
+    external: true
+    name: ${STACK:?}_library_db_password_${SECRETS_VERSION:?}
+  jwt_public_key:
+    external: true
+    name: ${STACK:?}_jwt_public_key_${SECRETS_VERSION:?}

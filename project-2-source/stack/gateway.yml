@@ -1,0 +1,25 @@
+# Entry point of an environment: spreads the requests over the services, which it finds through their labels.
+# Deploy it through ../env.sh, like the other files of this folder.
+services:
+  gateway:
+    image: traefik:v3.6
+    command:
+      - --providers.swarm=true
+      - --providers.swarm.exposedbydefault=false
+      # Traefik sees every service of the machine: only use those of this environment
+      - --providers.swarm.constraints=Label(`com.docker.stack.namespace`,`${STACK:?}`)
+      - --providers.swarm.network=${STACK:?}_default
+      - --providers.swarm.refreshseconds=2
+      - --entrypoints.library.address=:8080
+      - --entrypoints.users.address=:8084
+      - --accesslog=true
+      # An instance that is gone does not answer at all: give up quickly so the retry reaches another one
+      - --serverstransport.forwardingtimeouts.dialtimeout=500ms
+    ports:
+      - "${LIBRARY_PORT:?}:8080"
+      - "${USERS_PORT:?}:8084"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    deploy:
+      placement:
+        constraints: [node.role == manager] # only managers answer the Swarm API

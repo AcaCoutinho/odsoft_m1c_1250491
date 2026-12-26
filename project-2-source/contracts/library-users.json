@@ -1,0 +1,394 @@
+{
+  "consumer": {
+    "name": "library"
+  },
+  "interactions": [
+    {
+      "description": "a change to a username that exists",
+      "providerStates": [
+        {
+          "name": "a reader is logged in"
+        },
+        {
+          "name": "the username taken@mail.pt exists"
+        }
+      ],
+      "request": {
+        "body": {
+          "username": "taken@mail.pt"
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "dataType": "STRING",
+              "expression": "Bearer ${token}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer token",
+          "Content-Type": "application/json"
+        },
+        "method": "PATCH",
+        "path": "/api/users/me"
+      },
+      "response": {
+        "status": 409
+      }
+    },
+    {
+      "description": "a change of username, password and name",
+      "providerStates": [
+        {
+          "name": "a reader is logged in"
+        }
+      ],
+      "request": {
+        "body": {
+          "fullName": "Ana Costa",
+          "password": "Anaanaana!1",
+          "username": "new@mail.pt"
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "dataType": "STRING",
+              "expression": "Bearer ${token}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer token",
+          "Content-Type": "application/json"
+        },
+        "method": "PATCH",
+        "path": "/api/users/me"
+      },
+      "response": {
+        "body": {
+          "fullName": "Ana Costa",
+          "id": "1",
+          "username": "new@mail.pt"
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "\\d+"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    {
+      "description": "a change to a weak password",
+      "providerStates": [
+        {
+          "name": "a reader is logged in"
+        }
+      ],
+      "request": {
+        "body": {
+          "password": "fraca"
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "dataType": "STRING",
+              "expression": "Bearer ${token}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer token",
+          "Content-Type": "application/json"
+        },
+        "method": "PATCH",
+        "path": "/api/users/me"
+      },
+      "response": {
+        "body": {
+          "details": [
+            "the reason"
+          ]
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.details": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.details[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      }
+    },
+    {
+      "description": "a request for the token owner's account",
+      "providerStates": [
+        {
+          "name": "a reader is logged in"
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "dataType": "STRING",
+              "expression": "Bearer ${token}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer token"
+        },
+        "method": "GET",
+        "path": "/api/users/me"
+      },
+      "response": {
+        "body": {
+          "fullName": "Ana Silva",
+          "id": "1",
+          "username": "ana@mail.pt"
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "\\d+"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    {
+      "description": "a registration with a weak password",
+      "request": {
+        "body": {
+          "name": "Ana Silva",
+          "password": "fraca",
+          "role": "READER",
+          "username": "new@mail.pt"
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "method": "POST",
+        "path": "/api/public/register"
+      },
+      "response": {
+        "body": {
+          "details": [
+            "the reason"
+          ]
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.details": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.details[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      }
+    },
+    {
+      "description": "a request for an account with an invalid token",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer not-a-token"
+        },
+        "method": "GET",
+        "path": "/api/users/me"
+      },
+      "response": {
+        "status": 401
+      }
+    },
+    {
+      "description": "the registration of a reader",
+      "request": {
+        "body": {
+          "name": "Ana Silva",
+          "password": "Anaanaana!1",
+          "role": "READER",
+          "username": "new@mail.pt"
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "method": "POST",
+        "path": "/api/public/register"
+      },
+      "response": {
+        "body": {
+          "fullName": "Ana Silva",
+          "id": "1",
+          "username": "new@mail.pt"
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "\\d+"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    {
+      "description": "a registration with a username that exists",
+      "providerStates": [
+        {
+          "name": "the username taken@mail.pt exists"
+        }
+      ],
+      "request": {
+        "body": {
+          "name": "Ana Silva",
+          "password": "Anaanaana!1",
+          "role": "READER",
+          "username": "taken@mail.pt"
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "method": "POST",
+        "path": "/api/public/register"
+      },
+      "response": {
+        "status": 409
+      }
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.6.17"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "users"
+  }
+}

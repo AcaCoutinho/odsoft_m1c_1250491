@@ -8,8 +8,9 @@ env=$1
 service=$2
 . "./environments/$env.env"
 password=$(sed -n 's/^BOOTSTRAP_PASSWORD=//p' "${SECRETS_FILE:-environments/$env.secrets}")
-users="http://localhost:$USERS_PORT"
-library="http://localhost:$LIBRARY_PORT"
+# Not localhost: it may mean IPv6, where Swarm accepts the connection and never answers
+users="http://127.0.0.1:$USERS_PORT"
+library="http://127.0.0.1:$LIBRARY_PORT"
 
 fail() {
     echo "SMOKE FAILED ($env, $service): $1" >&2

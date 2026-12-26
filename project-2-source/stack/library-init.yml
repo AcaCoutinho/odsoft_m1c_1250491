@@ -1,0 +1,57 @@
+# Database of the library service, and the job that creates its schema and sample data.
+# ../deploy.sh waits for the job before it touches the instances, so they never do it at the same time.
+services:
+  library-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/library_db_password
+    secrets:
+      - library_db_password
+    volumes:
+      - library_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "library"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  library-init:
+    image: ${LIBRARY_IMAGE:?}
+    command: ["--spring.main.web-application-type=none"]
+    environment:
+      # Each file in /run/secrets is a Spring property named after the file
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://library-db:5432/library
+      SPRING_DATASOURCE_USERNAME: postgres
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 # of the memory limit below
+      SPRING_PROFILES_ACTIVE: bootstrap
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    secrets:
+      - source: library_db_password
+        target: spring.datasource.password
+      - source: jwt_public_key
+        target: jwt.public.key
+    healthcheck:
+      disable: true # no web server
+    deploy:
+      mode: replicated-job
+      resources:
+        limits:
+          memory: 768M
+      restart_policy:
+        condition: on-failure # the database may still be starting
+        delay: 5s
+        max_attempts: 5
+
+volumes:
+  library_db_data:
+
+secrets:
+  library_db_password:
+    external: true
+    name: ${STACK:?}_library_db_password_${SECRETS_VERSION:?}
+  jwt_public_key:
+    external: true
+    name: ${STACK:?}_jwt_public_key_${SECRETS_VERSION:?}

@@ -60,19 +60,19 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Tema | Já existe | Falta |
 |---|---|---|
 | Serviços | `lms-authnusers` (contas, login, JWT) e `psoft-project-2024-g1` (biblioteca), ligados por REST | |
-| Pipeline | Um Jenkinsfile por serviço, até prod; em `illu`, correu até dev | Correr staging e prod em `illu`; contratos |
+| Pipeline | Um Jenkinsfile por serviço, até prod, a correr em `illu`; gate de contratos | Correr o gate de contratos em `illu` |
 | Análise, cobertura e mutação | Plugins e gates nos dois serviços | |
-| Testes | Unitários e de integração nos dois; de sistema só na biblioteca | Testes de contrato |
+| Testes | Unitários e de integração nos dois; de sistema só na biblioteca; de contrato entre os dois | |
 | Imagens | Dockerfile, commit na imagem e tag igual ao commit, nos dois | Publicação num registo |
-| Ambientes | dev, staging e prod definidos em `docker-compose.yml` e `environments/`, testados localmente; dev implantado em `illu` | Staging e prod em `illu` |
+| Ambientes | dev, staging e prod definidos em `stack/` e `environments/`, em Docker Swarm | Passar `illu` de Compose para Swarm; demonstrar em `illu` a destruição e recriação |
 | Health check | `/actuator/health` e `HEALTHCHECK` nos dois serviços | Estado não saudável demonstrado em prod |
-| Rollback | `deploy.sh` repõe a versão anterior se o deploy falhar | Rollback automático pela política de saúde em produção |
+| Rollback | O Swarm repõe a versão anterior se a nova não ficar saudável; `deploy.sh`, se falhar os smoke tests | Demonstrar em prod, em `illu` |
 | Aprovação | Email e `input` no Projeto 1, com link para o Jenkins | Link para o serviço implantado; rejeição e expiração demonstradas |
 | Release, carga e falhas | Nada | Tudo |
 
 ### 2 instâncias por serviço
 
-Feito nos dois serviços em 2026-12-26, no `docker-compose.yml` local (em `illu`, só dev, com uma instância):
+Feito nos dois serviços em 2026-12-26, em staging e prod:
 
 - PostgreSQL em vez de H2 na biblioteca, com as queries a funcionar nos dois e as pesquisas a ignorar maiúsculas em ambos.
 - Fotografias num volume partilhado; esquema e dados de exemplo criados uma só vez por `library-init` e `users-init`.
@@ -84,11 +84,10 @@ Falta:
 |---|---|---|
 | Os números de empréstimo e de leitor são calculados com "último + 1", o que permite colisões entre pedidos simultâneos | `LendingServiceImpl`, `ReaderServiceImpl` | Medir na campanha de carga; corrigir com uma sequência na base de dados se ocorrer |
 | No rollout coexistem duas versões sobre o mesmo esquema | Alterações futuras | Só alterações de esquema compatíveis com a versão anterior; caso contrário o rollback falha |
-| Ao parar uma instância perdem-se 1 a 3 pedidos em cerca de 200 a 950 (medição local) | `gateway` | Retirar a instância do proxy antes de a parar, no passo do rollout |
 
 ### Ambientes
 
-Definidos em 2026-12-26 e testados num Mac com os três a correr ao mesmo tempo (em `illu`, por agora, só dev). Portas, comandos e segredos no [README](../../project-2-source/README.md).
+Definidos em 2026-12-26 e testados num Mac com os três a correr ao mesmo tempo; a correr em `illu` desde o mesmo dia. Portas, comandos e segredos no [README](../../project-2-source/README.md).
 
 - Cada ambiente tem rede, bases de dados, volumes, proxy e segredos próprios; um token de um ambiente é recusado nos outros.
 - Apagar staging com os volumes e recriá-lo demorou 23 s, sem afetar dev nem prod.
@@ -105,7 +104,7 @@ Cada ambiente gera as suas passwords e chaves JWT, fora do git. A chave privada 
 
 - [ ] Um Jenkinsfile por serviço, com jobs separados. Uma alteração num serviço não pode obrigar a implantar o outro.
 - [ ] Análise estática, testes unitários (pelo menos 2 classes) e mutação em classes de domínio, nos dois serviços, com gates que bloqueiam o deploy.
-- [ ] **Contratos.** O consumidor é a biblioteca (`AuthServiceClient`) e o fornecedor é o serviço de utilizadores:
+- [x] **Contratos** (feito em 2026-12-26; falta correr em `illu`). O consumidor é a biblioteca (`AuthServiceClient`) e o fornecedor é o serviço de utilizadores:
 
   | Interação | Casos a cobrir |
   |---|---|
@@ -117,7 +116,7 @@ Cada ambiente gera as suas passwords e chaves JWT, fora do git. A chave privada 
   - A verificação bloqueia a progressão nos **dois** pipelines, contra as versões que estão no ambiente de destino.
   - Demonstrar uma incompatibilidade, por exemplo renomear `fullName` na resposta.
   - O formato do JWT (subject `id,username` e papéis) também é uma dependência entre serviços e merece um teste.
-  - Proposta: Pact com Pact Broker, que guarda versões e responde se uma versão pode ser implantada.
+  - Feito com Pact, com os contratos no git e `contracts.sh` em vez do Pact Broker. Decisões em [implementacao.md](implementacao.md#contratos).
 - [ ] Imagem construída no pipeline com tag ligada ao commit, nos dois serviços.
 
 ### 4.2 Ambiente como código e registo (20%)
@@ -128,7 +127,7 @@ Cada ambiente gera as suas passwords e chaves JWT, fora do git. A chave privada 
 - [ ] Publicar cada imagem num registo, sem expor credenciais. Usar tags que não se reescrevem e implantar por digest.
 - [ ] Construir uma só vez: a mesma imagem passa por dev, staging e prod.
 
-Os ambientes usam Docker Compose. Proposta: decidir no passo 5 entre manter Compose, com o rollout e o rollback em script, e passar a Docker Swarm, que já inclui atualização gradual e rollback automático e que a rubrica refere como exemplo. O Swarm não suporta a espera por `users-init` e `library-init`, por isso obriga a adaptar o arranque. Um único nó cumpre os requisitos, mas não tolera a falha da máquina: registar isso como limitação.
+Os ambientes usam Docker Swarm desde 2026-12-26, com atualização gradual e rollback automático. Um único nó cumpre os requisitos, mas não tolera a falha da máquina: registar isso como limitação.
 
 ### 4.3 Deploy (45%)
 
@@ -225,10 +224,10 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 |---|---|---|---|
 | 1 | Perguntas enviadas; Docker e recursos de `illu` confirmados | 3.3 | |
 | 2 | 2 instâncias de cada serviço, com health check e commit na imagem (feito) | base de tudo | |
-| 3 | Pipelines dos dois serviços (feitos até dev, a correr em `illu`), imagens no registo | 1.1, 1.2, 1.3, 1.5, 2.2 | 2 |
-| 4 | dev, staging e prod no servidor remoto (dev feito); smoke tests e health checks | 2.1, 3.3, 3.6, 3.7 | 1, 3 |
+| 3 | Pipelines dos dois serviços (feitos, a correr em `illu`), imagens no registo | 1.1, 1.2, 1.3, 1.5, 2.2 | 2 |
+| 4 | dev, staging e prod no servidor remoto (feito); smoke tests e health checks | 2.1, 3.3, 3.6, 3.7 | 1, 3 |
 | 5 | Deploy automático de A, aprovação de B, rollback automático | 3.1, 3.2 | 4 |
-| 6 | Contratos e gates nos dois pipelines | 1.4 | 3 |
+| 6 | Contratos e gates nos dois pipelines (feito; falta correr em `illu`) | 1.4 | 3 |
 | 7 | Proxy com pesos, canary, exposição gradual e revogação | 3.8, 4.1, 4.2 | 4 |
 | 8 | Feature flag: dark launch, kill switch e beta | 4.3, 4.4 | 4 |
 | 9 | Protocolo, campanhas e script de escala | 3.4, 3.5 | 4, 7 |
