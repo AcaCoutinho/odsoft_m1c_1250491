@@ -308,6 +308,17 @@ A distribuição faz-se em dois níveis: o Traefik escolhe o serviço e o Swarm 
 
 O custo é o log de acesso não indicar a instância. O retry só repete pedidos que não chegaram a nenhuma: repetir um já recebido podia, por exemplo, criar dois empréstimos.
 
+Quando a configuração do proxy muda, o Swarm arranca o novo e só para o antigo quando o novo está saudável:
+
+| Opção em `gateway.yml` | Efeito |
+|---|---|
+| `order: start-first`, com health check em `/ping` | O antigo responde enquanto o novo arranca |
+| `interval: 5s` | A primeira verificação só acontece ao fim de 5 s, o que dá tempo ao novo para descobrir os serviços |
+| `requestacceptgracetimeout=5s` | O antigo continua a aceitar pedidos enquanto o Swarm desvia o tráfego |
+| `failure_action: rollback` | Se o novo não ficar saudável, o antigo fica, e `deploy.sh` falha antes de alterar o serviço |
+
+Com `failure_action: pause` o antigo também ficava, mas o deploy seguinte parava-o e o ambiente deixava de responder. Foi testado e rejeitado.
+
 ### Chamadas entre serviços
 
 ```yaml
@@ -771,6 +782,7 @@ ghcr.io/acacoutinho/lms-users:<commit>@sha256:<digest>
 | Passo | Verifica |
 |---|---|
 | `initialized` | O job do esquema termina. Se falhar, as instâncias não chegam a ser alteradas |
+| `settled` no proxy | Se a configuração do proxy mudou, o novo está saudável. Se não ficar, o deploy falha e as instâncias não são alteradas |
 | `canary` | A versão nova responde bem a 10% e a 50% dos pedidos. Se falhar, as instâncias não chegam a ser alteradas |
 | `settled` | O Swarm acabou a troca e todas as instâncias estão saudáveis |
 | Imagem do serviço | É a pedida. Se não for, o Swarm reverteu |
@@ -880,9 +892,21 @@ Primeiro lançamento com canary em `illu`, pelos pipelines da `main`, com o comm
 
 - A versão nova respondeu a 12% a 14% dos pedidos no minuto do primeiro passo e a 46% a 50% no do segundo. São minutos inteiros, que não coincidem exatamente com os passos.
 - Os utilizadores também chegaram a prod, sem medição do canary.
-- **Houve uma interrupção de cerca de 5 s em cada ambiente** (18:51:10 em staging, 18:56:28 em prod), antes do canary: o `gateway.yml` mudou e o Swarm parou o proxy antigo antes de arrancar o novo. Perderam-se 8 a 9 pedidos por porta. Só acontece quando a configuração do proxy muda.
+- **Houve uma interrupção de cerca de 5 s em cada ambiente** (18:51:10 em staging, 18:56:28 em prod), antes do canary: o `gateway.yml` mudou e o Swarm parou o proxy antigo antes de arrancar o novo. Perderam-se 8 a 9 pedidos por porta. Corrigido depois; ver a tabela seguinte.
 
 Falta demonstrar a revogação em `illu`.
+
+Substituição do proxy, num Mac, em staging, só com os utilizadores implantados. Os pedidos partiram de contentores na rede da máquina Linux:
+
+| Situação | Resultado |
+|---|---|
+| Antes da correção | 10 falhas em 1 483 pedidos |
+| Da configuração antiga para a corrigida | 0 falhas em 2 520 pedidos, com ligações novas e reutilizadas |
+| Outra mudança, já com a correção | 0 falhas em 2 512 pedidos |
+| Proxy que termina no arranque, duas vezes seguidas, e proxy que nunca fica saudável | O deploy falha e o antigo continua; 0 falhas em 2 141 pedidos, incluindo o deploy seguinte |
+| Proxy e versão nova no mesmo deploy | Canary e atualização completos; 0 falhas em 4 428 pedidos |
+
+Falta confirmar em `illu`.
 
 ### Verificações em Compose
 
@@ -984,6 +1008,5 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 | O canary só mede respostas 5xx e os smoke tests | Um erro de lógica que responda 200 passa | Cobrir com testes; alargar os smoke tests |
 | Os pedidos gerados no canary são só de leitura, num endpoint | Um erro noutro endpoint só é visto com tráfego real | Variar os pedidos nas campanhas de carga |
 | O job de inicialização altera o esquema antes do canary | Revogar o canary não desfaz o esquema | Só alterações compatíveis com a versão anterior |
-| Mudar o `gateway.yml` reinicia o proxy | Cerca de 5 s sem resposta nos dois serviços do ambiente | Arrancar o novo antes de parar o antigo (`start-first`), com health check |
 | O ficheiro dos pesos está dentro de um só proxy | Não serve para vários nós ou proxies | Assumir; um só nó |
 | O deploy precisa do registo do GitHub | Com ele em baixo não há versões novas; as que estão a correr continuam | Aceitar |

@@ -21,11 +21,12 @@ esac
 name="${STACK}_$service"
 job="$name-init"
 canary="$name-canary"
+gateway="${STACK}_gateway"
 CANARY_REQUESTS=${CANARY_REQUESTS:-300} # sent in each step, 5 per second; real requests also count
 CANARY_MAX_ERRORS=1 # % of the requests to the canary answered with 5xx
 
 current_image() {
-    docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$name" 2>/dev/null || true
+    docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$1" 2>/dev/null || true
 }
 
 # The schema and the sample data are ready when the job completes
@@ -50,27 +51,27 @@ initialized() {
     return 1
 }
 
-# Waits until Swarm finishes: every instance is healthy and runs the version of the service, which is the previous
+# settled <service>: waits until Swarm finishes: every instance is healthy and runs the version of the service, which is the previous
 # one if Swarm went back
 settled() {
     sleep 3 # Swarm needs a moment to start the update
     tries=300
     while [ "$tries" -gt 0 ]; do
-        state=$(docker service inspect --format '{{with .UpdateStatus}}{{.State}}{{end}}' "$name")
+        state=$(docker service inspect --format '{{with .UpdateStatus}}{{.State}}{{end}}' "$1")
         case $state in
             *paused) break ;;
             updating | rollback_started) ;;
             *)
-                wanted=$(docker service inspect --format '{{.Spec.Mode.Replicated.Replicas}}' "$name")
-                tasks=$(docker service ps --no-trunc --filter desired-state=running --format '{{.Image}} {{.CurrentState}}' "$name")
-                running=$(echo "$tasks" | grep -cF "$(current_image) Running" || true)
+                wanted=$(docker service inspect --format '{{.Spec.Mode.Replicated.Replicas}}' "$1")
+                tasks=$(docker service ps --no-trunc --filter desired-state=running --format '{{.Image}} {{.CurrentState}}' "$1")
+                running=$(echo "$tasks" | grep -cF "$(current_image "$1") Running" || true)
                 [ "$running" = "$wanted" ] && [ "$(echo "$tasks" | wc -l)" -eq "$wanted" ] && return 0
                 ;;
         esac
         tries=$((tries - 1))
         sleep 2
     done
-    echo "$service did not become healthy (update: ${state:-none})" >&2
+    echo "$1 did not become healthy (update: ${state:-none})" >&2
     return 1
 }
 
@@ -84,9 +85,13 @@ right_commit() {
     done
 }
 
+gateway_update() {
+    docker service inspect --format '{{json .UpdateStatus}}' "$gateway" 2>/dev/null || true
+}
+
 # Runs a command inside the gateway
 in_gateway() {
-    docker exec -i "$(docker ps -q --filter "label=com.docker.swarm.service.name=${STACK}_gateway" | head -1)" "$@"
+    docker exec -i "$(docker ps -q --filter "label=com.docker.swarm.service.name=$gateway" | head -1)" "$@"
 }
 
 # split <weight>: the canary gets that % of the requests, the current version the others
@@ -177,7 +182,7 @@ canary() {
 }
 
 failed() {
-    docker service ps --no-trunc --format '{{.Name}} {{.Image}} {{.CurrentState}} {{.Error}}' "$job" "$name" "$canary" >&2 2>/dev/null || true
+    docker service ps --no-trunc --format '{{.Name}} {{.Image}} {{.CurrentState}} {{.Error}}' "$gateway" "$job" "$name" "$canary" >&2 2>/dev/null || true
     docker service logs --raw --tail 50 "$1" >&2 || true
     echo "Deploy failed: $2" >&2
     exit 1
@@ -194,11 +199,17 @@ withdraw
 trap withdraw EXIT
 trap 'exit 1' HUP INT TERM
 
-previous=$(current_image)
+previous=$(current_image "$name")
 export "$variable=$image"
 
+last_update=$(gateway_update)
 ./env.sh "$env" up gateway "$service-init"
 initialized || failed "$job" "$service in $env was not changed, it runs ${previous:-nothing}"
+settled "$gateway" || failed "$gateway" "$service in $env was not changed, it runs ${previous:-nothing}"
+case $(gateway_update) in
+    "$last_update") ;; # the gateway did not change
+    *rollback*) failed "$gateway" "the new gateway was not healthy, Swarm put the previous one back; $service in $env was not changed" ;;
+esac
 
 # The first version, or the same one again, has nothing to be compared with
 if [ -n "$CANARY_STEPS" ] && [ -n "$previous" ] && [ "$previous" != "$image" ]; then
@@ -207,9 +218,9 @@ fi
 
 # The canary keeps its share during the replacement
 ./env.sh "$env" up "$service"
-settled || failed "$name" "$service in $env needs attention"
-if [ "$(current_image)" != "$image" ]; then
-    failed "$name" "the new version was not healthy, Swarm put $service in $env back on $(current_image)"
+settled "$name" || failed "$name" "$service in $env needs attention"
+if [ "$(current_image "$name")" != "$image" ]; then
+    failed "$name" "the new version was not healthy, Swarm put $service in $env back on $(current_image "$name")"
 fi
 withdraw
 if right_commit "$name" && ./smoke.sh "$env" "$service"; then
@@ -218,5 +229,5 @@ if right_commit "$name" && ./smoke.sh "$env" "$service"; then
 fi
 [ -n "$previous" ] || failed "$name" "there is no previous version to go back to"
 docker service rollback --detach=true "$name" >/dev/null
-settled || failed "$name" "and so did going back to $previous"
-failed "$name" "$service in $env is back on $(current_image)"
+settled "$name" || failed "$name" "and so did going back to $previous"
+failed "$name" "$service in $env is back on $(current_image "$name")"
