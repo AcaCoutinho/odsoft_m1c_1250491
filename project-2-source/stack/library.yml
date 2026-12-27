@@ -8,6 +8,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://library-db:5432/library
       SPRING_DATASOURCE_USERNAME: postgres
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 # of the memory limit below
+      # The gateway reuses its connections, and Swarm only picks an instance for new ones. Closing each one after 10 requests
+      # (100 by default) gives a new instance its share in seconds, not minutes.
+      SERVER_TOMCAT_MAX_KEEP_ALIVE_REQUESTS: "10"
       SPRING_PROFILES_ACTIVE: prod # no sample data: library-init already loaded it
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       SPRING_H2_CONSOLE_ENABLED: "false"
@@ -23,9 +26,10 @@ services:
     # No fixed port: the instances are reached through the gateway
     deploy:
       replicas: ${LIBRARY_REPLICAS:?}
-      # All the environments share one machine: no instance may take the memory of the others
+      # All the environments share one machine: no instance may take the memory or the processor of the others
       resources:
         limits:
+          cpus: "1" # also what makes a second instance add capacity
           memory: 768M
       # One instance at a time, and the old one only stops when the new one is healthy
       update_config: &update
