@@ -138,6 +138,31 @@ Pedir uma resposta ao canary, enquanto existir:
 curl -H 'X-Canary: true' http://localhost:8280/api/public/environment
 ```
 
+### Feature flag
+
+Os livros relacionados (`GET /api/books/<isbn>/related`) já vão em cada deploy da biblioteca, mas só os vê quem a flag `related-books` deixar. Mudá-la não exige deploy nem reinício:
+
+| Comando | Quem vê | A funcionalidade corre? |
+|---|---|---|
+| `./feature.sh prod off` (kill switch, e o estado inicial) | Ninguém | Não |
+| `./feature.sh prod dark` (dark launch) | Ninguém | Sim, a cada livro consultado; o resultado é medido e deitado fora |
+| `./feature.sh prod beta manuel@gmail.com` | Só os utilizadores indicados | Sim, para eles |
+| `./feature.sh prod on` | Todos | Sim |
+
+Quem não a vê recebe 404. Depois de mudar o estado, o script confirma-o com dois leitores de exemplo e falha se algum vir o que não deve.
+
+```bash
+./feature.sh staging
+```
+
+```bash
+./feature.sh staging report 1h
+```
+
+O primeiro mostra o estado e quem o mudou; o segundo, os usos, os erros e os tempos por estado, somados em todas as instâncias. A flag também se muda pela API, em `/api/features/related-books`, com uma conta de bibliotecário.
+
+No Jenkins, criar um job do tipo *Pipeline* (não *Multibranch*) para este repositório, branch `main`, com o *Script Path* `project-2-source/Jenkinsfile.feature`. A primeira execução só regista os parâmetros e mostra o estado; a partir daí, escolher o ambiente e o estado em *Build with Parameters*.
+
 ### Segredos
 
 `./env.sh <ambiente> secrets` gera as passwords das bases de dados, o par de chaves dos JWT e a password das contas de exemplo, em `environments/<ambiente>.secrets`. O ficheiro fica fora do git.

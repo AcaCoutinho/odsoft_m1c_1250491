@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary promoveu a primeira versão em `illu` em 2026-12-26; a revogação só foi provocada num Mac. O controlo da release por feature flag ainda não existe.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary promoveu a primeira versão em `illu` em 2026-12-26; a revogação só foi provocada num Mac. A release de uma funcionalidade nova é controlada por uma feature flag, testada num Mac e ainda não em `illu`.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -18,6 +18,7 @@ Os excertos vêm do código atual. `...` marca linhas omitidas.
 8. [Pipelines](#8-pipelines)
 9. [Testes e resultados](#9-testes-e-resultados)
 10. [Limitações](#10-limitações)
+11. [Release por feature flag](#11-release-por-feature-flag)
 
 ## 1. Visão geral
 
@@ -816,7 +817,7 @@ O `pom.xml` dos utilizadores recebeu os mesmos plugins: Surefire (unitários), F
 | Conjunto | Resultado |
 |---|---|
 | Utilizadores, H2 | 44 unitários (1 ignorado) e 30 de integração (1 ignorado), 9 deles de contrato, sem falhas |
-| Biblioteca, H2 | 299 unitários (5 ignorados) e 117 de integração e sistema (4 ignorados), 9 deles de contrato, sem falhas |
+| Biblioteca, H2 | 314 unitários (5 ignorados) e 122 de integração e sistema (4 ignorados), 9 deles de contrato, sem falhas |
 | Biblioteca, PostgreSQL | 391 sem os de sistema (9 ignorados) e 16 de sistema, sem falhas |
 
 Testes acrescentados e o que protegem:
@@ -906,7 +907,16 @@ Substituição do proxy, num Mac, em staging, só com os utilizadores implantado
 | Proxy que termina no arranque, duas vezes seguidas, e proxy que nunca fica saudável | O deploy falha e o antigo continua; 0 falhas em 2 141 pedidos, incluindo o deploy seguinte |
 | Proxy e versão nova no mesmo deploy | Canary e atualização completos; 0 falhas em 4 428 pedidos |
 
-Falta confirmar em `illu`.
+Confirmado em `illu` no lançamento do commit `1a06dbe`, que foi o que levou esta correção a staging e prod. Medido a partir de outra máquina, com cerca de 2 pedidos por segundo a cada porta, das 19:33 às 19:53:
+
+| Serviço | Primeira resposta da versão nova | Última da antiga | Falhas na medição toda |
+|---|---|---|---|
+| Utilizadores, staging | 19:40:30 | 19:42:54 | 0 em 2 416 |
+| Biblioteca, staging | 19:45:39 | 19:48:06 | 0 em 2 416 |
+| Utilizadores, prod | 19:46:06 | 19:48:12 | 0 em 2 416 |
+| Biblioteca, prod | 19:50:35 | 19:52:50 | 0 em 2 416 |
+
+A medição inclui a troca do proxy em cada ambiente, o canary e a atualização das instâncias. No lançamento anterior, a mesma troca custou 8 a 9 pedidos por porta.
 
 ### Verificações em Compose
 
@@ -1010,3 +1020,122 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 | O job de inicialização altera o esquema antes do canary | Revogar o canary não desfaz o esquema | Só alterações compatíveis com a versão anterior |
 | O ficheiro dos pesos está dentro de um só proxy | Não serve para vários nós ou proxies | Assumir; um só nó |
 | O deploy precisa do registo do GitHub | Com ele em baixo não há versões novas; as que estão a correr continuam | Aceitar |
+
+## 11. Release por feature flag
+
+O deploy põe a versão a correr; a flag decide quem vê a funcionalidade. O mesmo mecanismo serve o dark launch, o kill switch e o acesso beta.
+
+A funcionalidade é nova e só de leitura: livros do mesmo autor ou do mesmo género de outro (`GET /api/books/<isbn>/related`). Desligá-la não deixa dados por corrigir.
+
+```mermaid
+stateDiagram-v2
+    [*] --> OFF
+    OFF --> DARK: medir sem mostrar
+    DARK --> BETA: sem erros e rápida
+    BETA --> ON: aceite pelos utilizadores beta
+    DARK --> OFF: kill switch
+    BETA --> OFF: kill switch
+    ON --> OFF: kill switch
+```
+
+O diagrama mostra o percurso previsto. O sistema aceita qualquer mudança: passar de um estado ao seguinte é uma decisão de quem lança, com base nas medições.
+
+### Decisões
+
+| Decisão | Porquê | Custo |
+|---|---|---|
+| Estado na base de dados da biblioteca | Todas as instâncias o veem no pedido seguinte, sem reiniciar | Uma consulta por chave primária em cada uso |
+| Um só mecanismo com quatro estados | Uma funcionalidade está sempre num só estado; flags separadas permitiam combinações sem sentido | |
+| Sem linha na tabela, está desligada | Uma versão nova nunca expõe nada por ter sido implantada | |
+| Nomes das flags no código, estado fora dele | Uma flag que não existe responde 404, em vez de ser criada por engano | Uma flag nova exige um deploy |
+| 404 a quem não está incluído | Não revela que a funcionalidade existe | Quem conhece o endereço distingue-o de um que não existe, que responde 403 |
+| Fora da documentação pública da API | O Swagger não pede login | Mostrá-la quando estiver ligada para todos |
+| Só bibliotecários e administradores mudam a flag | O registo público só cria leitores | Não há uma conta só para operações |
+| Usernames na lista beta | São o que o operador conhece | Se um utilizador mudar de username, sai da lista |
+| A lista mantém-se ao desligar | Voltar a beta não obriga a escrevê-la de novo | |
+| Sem biblioteca externa (Unleash, FF4J) | Uma flag não justifica mais um serviço | Sem percentagens nem regras; mudar se houver muitas flags |
+
+### Dark launch
+
+Cada consulta a um livro pede também os relacionados, com o resultado deitado fora. São pedidos reais, com os dados de produção, sem que ninguém veja a funcionalidade.
+
+```java
+new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
+        new ArrayBlockingQueue<>(100), new ThreadPoolExecutor.DiscardPolicy());
+```
+
+- Corre noutra thread, depois de o pedido seguir o seu caminho: um erro ou uma demora não chegam ao leitor.
+- Com uma thread e uma fila de 100, o trabalho extra é limitado. Se não houver capacidade, saltam-se medições, não pedidos.
+- Partilha a base de dados e o processador com os pedidos reais: uma consulta muito pesada ainda os podia atrasar. O kill switch também a para.
+
+### Kill switch
+
+`./feature.sh prod off`, ou o job do Jenkins. Não há imagem nova, nem deploy, nem instâncias reiniciadas. O job não espera pelo `lock` dos deploys: desligar não pode ficar à espera que um deploy acabe.
+
+Se a base de dados ou o serviço de utilizadores estiverem em baixo, a flag não se consegue mudar. No primeiro caso, a funcionalidade também não funciona.
+
+### Acesso beta
+
+| | Critério |
+|---|---|
+| Inclusão | Username na lista, dado pelo operador |
+| Exclusão | Todos os outros, incluindo bibliotecários |
+| Métricas | Usos, erros, respostas vazias e tempos (p50, p95), por estado, com `feature.sh report` |
+
+| Alternativa | Porque não |
+|---|---|
+| Release gradual por percentagem | O canary já expõe versões a 10% e 50% do tráfego, mas por pedido: o mesmo leitor via e deixava de ver a funcionalidade |
+| A/B | Compara duas variantes com significado estatístico; não há utilizadores suficientes para concluir nada |
+
+Limites das conclusões: os utilizadores beta são escolhidos, não sorteados, por isso não representam os restantes. As métricas dizem se funciona e com que rapidez, não se é útil.
+
+### Auditoria e medição
+
+A base de dados guarda quem fez a última mudança e quando. O log guarda todas, só com o id da conta. Cada uso escreve uma linha, sem dados do utilizador:
+
+```
+feature=related-books state=BETA outcome=ok books=5 us=1234
+```
+
+`outcome` é `ok`, `error` ou `hidden` (pedido de quem não está incluído). `feature.sh report` junta as linhas de todas as instâncias. Os logs perdem-se quando o Swarm remove os contentores antigos: guardar o relatório antes do deploy seguinte.
+
+### Retirar a flag
+
+Quando a funcionalidade ficar ligada para todos sem problemas: mover a consulta para `BookRepository`, tirar as verificações de `RelatedBooksService`, retirar o `@Hidden` e apagar o nome em `FeatureService`. Uma flag esquecida é código por testar e um interruptor que alguém pode ligar por engano.
+
+### Verificações
+
+Num Mac, em Swarm, em staging com 2 instâncias, em 2026-12-27. Leitores: `manuel@gmail.com`, na lista beta, e `joao@gmail.com`, fora dela; 6 pedidos de cada um depois de cada mudança.
+
+| Situação | Resultado |
+|---|---|
+| Implantar a versão com a flag sobre a anterior | Promovida pelo canary, 0 erros; a funcionalidade começa desligada |
+| `dark` | 404 para os dois |
+| `beta manuel@gmail.com` | 200 para o Manuel, 404 para o João |
+| `on` | 200 para os dois |
+| `off`, a partir de `on` e de `beta` | 404 para os dois |
+| `beta` sem utilizadores, depois de `off` | A lista anterior mantém-se |
+| Instâncias, antes e depois de todas as mudanças | As mesmas: nenhuma foi reiniciada |
+| Consultas a livros durante as mudanças | 592 com 200 e 1 sem resposta |
+| Estado inválido, ou username com aspas | Recusado sem alterar nada |
+
+O pedido sem resposta e um login que esgotou os 10 s coincidiram com suspensões do Mac, que é a causa provável. O estado `dark` foi por isso repetido à parte, sem falhas.
+
+Efeito do dark launch nas consultas a um livro, 300 pedidos seguidos de cada vez:
+
+| Flag | p50 | p95 | Falhas |
+|---|---|---|---|
+| `off` | 1,7 ms | 2,4 ms | 0 |
+| `dark` | 1,3 ms | 2,1 ms | 0 |
+| `off` | 1,0 ms | 1,4 ms | 0 |
+
+As 300 consultas geraram 300 execuções às escuras, sem erros, com p50 de 0,5 ms e p95 de 1,0 ms. A diferença entre as duas medições com `off` é maior do que a que as separa de `dark`: não se vê efeito, mas são só 10 livros e um cliente. Repetir na campanha de carga.
+
+Dois problemas encontrados e corrigidos durante os testes:
+
+- Cada pedido de quem não está incluído escrevia no log uma stack trace de cerca de 130 linhas. Passou a ser uma linha.
+- `docker service logs` bloqueava com muitas linhas. O relatório lê os logs de cada contentor.
+
+Testes automáticos: `FeatureFlagTest` (quem vê em cada estado), `RelatedBooksServiceTest` (o dark launch só corre em `dark`, e uma falha não para os seguintes), `FeatureApiSystemTest` (os quatro estados pela API, permissões e documentação pública) e a consulta em `BookRepositoryIntegrationTest`, também em PostgreSQL.
+
+Por fazer em `illu`: criar o job e percorrer os estados em prod, guardando os logs.

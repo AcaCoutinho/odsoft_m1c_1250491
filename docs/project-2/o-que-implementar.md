@@ -69,7 +69,8 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Rollout | Canary em staging e prod, com revogação automática; primeira promoção em `illu` | Demonstrar a revogação em `illu` e guardar os logs |
 | Rollback | O Swarm repõe a versão anterior se a nova não ficar saudável; `deploy.sh`, se falhar os smoke tests | Demonstrar em prod, em `illu` |
 | Aprovação | Email e `input` no Projeto 1, com link para o Jenkins | Link para o serviço implantado; rejeição e expiração demonstradas |
-| Release, carga e falhas | Nada | Tudo |
+| Release | Feature flag na biblioteca: dark launch, kill switch e beta, testados num Mac | Demonstrar em `illu` |
+| Carga e falhas | Nada | Tudo |
 
 ### 2 instâncias por serviço
 
@@ -149,9 +150,9 @@ Deploy é pôr a versão a correr; release é expô-la aos utilizadores. Os dois
 
 - [ ] **Exposição gradual**, por exemplo 10%, 50% e 100% do tráfego, com pedidos, erros e disponibilidade medidos antes, durante e depois. O canary já expõe 10%, 50% e 100% e mede cada passo; falta guardar as medições de antes e depois.
 - [ ] **Revogação automática:** testes de validação correm durante a exposição e, se falharem, o tráfego volta à versão segura sem intervenção. Provocar uma falha e confirmar o estado final. Feito pelo canary e testado num Mac; falta demonstrar em `illu`.
-- [ ] **Dark launch:** funcionalidade nova em produção, executada mas não visível ao público.
-- [ ] **Kill switch:** desligar essa funcionalidade sem novo deploy, com verificação antes e depois.
-- [ ] **Estratégia de release:** uma, entre acesso interno/beta, gradual ou A/B (proposta: beta, com a feature flag), com critérios de inclusão e exclusão e métricas interpretadas.
+- [ ] **Dark launch:** funcionalidade nova em produção, executada mas não visível ao público. Feito em 2026-12-27 e testado num Mac; falta demonstrar em `illu`.
+- [ ] **Kill switch:** desligar essa funcionalidade sem novo deploy, com verificação antes e depois. Feito e testado num Mac; falta demonstrar em `illu`.
+- [ ] **Estratégia de release:** uma, entre acesso interno/beta, gradual ou A/B (proposta: beta, com a feature flag), com critérios de inclusão e exclusão e métricas interpretadas. Escolhida a beta; testada num Mac, falta usá-la em `illu` e interpretar as métricas. Decisões em [implementacao.md](implementacao.md#11-release-por-feature-flag).
 
 Proposta:
 
@@ -230,7 +231,7 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 | 5 | Deploy automático de A, aprovação de B, rollback automático | 3.1, 3.2 | 4 |
 | 6 | Contratos e gates nos dois pipelines (feito) | 1.4 | 3 |
 | 7 | Proxy com pesos, canary, exposição gradual e revogação (feito; falta demonstrar a revogação em `illu`) | 3.8, 4.1, 4.2 | 4 |
-| 8 | Feature flag: dark launch, kill switch e beta | 4.3, 4.4 | 4 |
+| 8 | Feature flag: dark launch, kill switch e beta (feito; falta demonstrar em `illu`) | 4.3, 4.4 | 4 |
 | 9 | Protocolo, campanhas e script de escala | 3.4, 3.5 | 4, 7 |
 | 10 | Relatório e ensaio da demonstração | todos | todos |
 

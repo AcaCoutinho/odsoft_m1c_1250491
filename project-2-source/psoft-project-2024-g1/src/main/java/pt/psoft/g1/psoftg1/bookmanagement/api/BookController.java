@@ -1,5 +1,6 @@
 package pt.psoft.g1.psoftg1.bookmanagement.api;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -17,6 +18,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.bookmanagement.services.BookService;
 import pt.psoft.g1.psoftg1.bookmanagement.services.CreateBookRequest;
+import pt.psoft.g1.psoftg1.bookmanagement.services.RelatedBooksService;
 import pt.psoft.g1.psoftg1.bookmanagement.services.SearchBooksQuery;
 import pt.psoft.g1.psoftg1.bookmanagement.services.UpdateBookRequest;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
@@ -48,6 +50,7 @@ public class BookController {
     private final FileStorageService fileStorageService;
     private final UserService userService;
     private final ReaderService readerService;
+    private final RelatedBooksService relatedBooksService;
 
     private final BookViewMapper bookViewMapper;
 
@@ -88,12 +91,22 @@ public class BookController {
     public ResponseEntity<BookView> findByIsbn(@PathVariable final String isbn) {
 
         final var book = bookService.findByIsbn(isbn);
+        relatedBooksService.runDark(isbn);
 
         BookView bookView = bookViewMapper.toBookView(book);
 
         return ResponseEntity.ok()
                 .eTag(Long.toString(book.getVersion()))
                 .body(bookView);
+    }
+
+    @Hidden // the API documentation is public: only show it there once the feature is on for everybody
+    @Operation(summary = "Gets books by the same authors or of the same genre")
+    @GetMapping("/{isbn}/related")
+    public ListResponse<BookView> findRelated(@PathVariable("isbn") final String isbn, final Authentication authentication) {
+        // the subject of the token is "id,username"
+        final String username = authentication.getName().replaceFirst("^\\d+,", "");
+        return new ListResponse<>(bookViewMapper.toBookView(relatedBooksService.findRelated(isbn, username)));
     }
 
     @Operation(summary = "Deletes a book photo")
