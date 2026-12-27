@@ -6,9 +6,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.data.domain.PageRequest;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookRepository;
+import pt.psoft.g1.psoftg1.bookmanagement.repositories.RelatedBooksRepository;
 import pt.psoft.g1.psoftg1.bookmanagement.services.SearchBooksQuery;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.shared.services.Page;
@@ -27,6 +29,8 @@ class BookRepositoryIntegrationTest {
     private TestEntityManager entityManager;
     @Autowired
     private BookRepository bookRepository;
+    @Autowired
+    private RelatedBooksRepository relatedBooksRepository;
 
     private Author pina;
     private Author sophia;
@@ -75,6 +79,20 @@ class BookRepositoryIntegrationTest {
     void findBooksByAuthorNumberReturnsAllBooksOfTheAuthor() {
         assertThat(titles(bookRepository.findBooksByAuthorNumber(pina.getAuthorNumber())))
                 .containsExactlyInAnyOrder("O Inspetor Max", "O Rapaz de Bronze");
+    }
+
+    @Test
+    void relatedBooksShareAnAuthorOrTheGenre() {
+        final Genre fantasia = bookRepository.findByIsbn("9782826012092").orElseThrow().getGenre();
+        entityManager.persist(new Book("9789723716160", "A Viagem", null, fantasia, List.of(sophia), null));
+
+        // same genre, then same author; "Contos Exemplares" has neither
+        assertThat(titles(relatedBooksRepository.findRelated("9782826012092", PageRequest.of(0, 5))))
+                .containsExactly("A Viagem", "O Rapaz de Bronze");
+        // one book for each match, even when both the author and the genre are the same
+        assertThat(titles(relatedBooksRepository.findRelated("9789720706386", PageRequest.of(0, 5))))
+                .containsExactly("A Viagem", "O Rapaz de Bronze");
+        assertThat(relatedBooksRepository.findRelated("9789720706386", PageRequest.of(0, 1))).hasSize(1);
     }
 
     @Test
