@@ -87,7 +87,7 @@ status=0
 docker run --rm --name lms-load --cidfile "$results/k6.cid" --network host --user "$(id -u):$(id -g)" ${LOAD_CPUS:+--cpuset-cpus "$LOAD_CPUS"} \
     -v "$PWD/load:/load:ro" -v "$results:/results" \
     -e PASSWORD -e SERVICE="$service" -e PROFILE="$profile" -e LOW="$low" -e HIGH="$high" \
-    -e WARMUP="$WARMUP" -e DURATION="$DURATION" -e MAX_P95="$MAX_P95" \
+    -e K6_CSV_TIME_FORMAT=unix_milli -e WARMUP="$WARMUP" -e DURATION="$DURATION" -e MAX_P95="$MAX_P95" \
     -e LIBRARY="http://$host:$LIBRARY_PORT" -e USERS="http://$host:$USERS_PORT" \
     "$K6" run --quiet --no-usage-report --out csv=/results/requests.csv.gz /load/load.js > "$results/k6.log" 2>&1 || status=$?
 

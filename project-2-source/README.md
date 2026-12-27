@@ -130,7 +130,7 @@ Em staging e prod, `deploy.sh` arranca uma instância da versão nova (`library-
 2. Dá-lhe 10% dos pedidos e depois 50%. Em cada passo envia 300 pedidos, repete os smoke tests e mede os erros.
 3. Se passar, atualiza as instâncias normais e retira o canary.
 
-Se o canary deixar de estar saudável, falhar os smoke tests ou responder com 5xx a mais de 1% dos pedidos, todos os pedidos voltam à versão atual, que não chegou a ser alterada, e o deploy falha.
+O canary é vigiado a cada segundo. Se deixar de estar saudável, falhar os smoke tests ou responder com 5xx a mais de 1% dos pedidos, todos os pedidos voltam logo à versão atual, que não chegou a ser alterada, e o deploy falha.
 
 Os passos definem-se em `CANARY_STEPS`, em `environments/<ambiente>.env`; vazio, não há canary (dev). A primeira versão de um ambiente e a repetição da mesma imagem também não o usam.
 
@@ -188,6 +188,16 @@ Depois, as campanhas completas, ou um só ensaio:
 ```bash
 ./load.sh staging library high
 ```
+
+Falhas, atualização e rollback, com a carga normal a correr:
+
+| Comando | O que provoca |
+|---|---|
+| `./campaign.sh staging library failure 3` | Uma instância que termina (`crash`), uma que deixa de responder (`hang`) e os utilizadores em baixo durante 1 minuto (`dependency`, só na biblioteca) |
+| `./campaign.sh staging library update 3` | Uma versão nova, com canary |
+| `./campaign.sh staging library rollback 3` | Uma versão que nunca fica saudável, sem canary (`health`), e uma que termina durante o canary (`canary`) |
+
+As versões novas são criadas a partir da que está a correr, com o mesmo código, e ficam só nesta máquina. No fim, mesmo que a campanha seja interrompida, staging volta à versão e ao número de instâncias iniciais. `CASES="crash hang"` corre só esses casos.
 
 Os resultados ficam em `load/results/`. Para os ver em tabela:
 

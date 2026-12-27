@@ -2,7 +2,7 @@
 
 Decisões e código do que está feito em 2026-12-27. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary promoveu a primeira versão em `illu` em 2026-12-26; a revogação só foi provocada num Mac. A release de uma funcionalidade nova é controlada por uma feature flag, testada num Mac e ainda não em `illu`. Os testes de carga e o ajuste do número de instâncias também só foram testados num Mac.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary promoveu a primeira versão em `illu` em 2026-12-26; a revogação só foi provocada num Mac. A release de uma funcionalidade nova é controlada por uma feature flag, testada num Mac e ainda não em `illu`. Os testes de carga, o ajuste do número de instâncias e as campanhas de falha, atualização e rollback também só foram testados num Mac.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -505,6 +505,8 @@ flowchart LR
 | 10% e depois 50% | O primeiro passo limita os danos; o segundo mostra a versão com carga comparável à da atual |
 | Limite de 1% de respostas 5xx | Valor inicial, a rever com o Product Owner |
 | A duração é mostrada, mas não decide | Uma JVM acabada de arrancar é mais lenta e daria falsos alarmes |
+| Canary vigiado a cada segundo durante o passo | Se avariar, os pedidos voltam logo à versão atual, sem esperar pelo fim do passo |
+| Erros só contam a meio do passo a partir de 100 pedidos | Com menos, um único erro passava o limite de 1% |
 | 300 pedidos gerados em cada passo | Sem tráfego real não haveria nada para medir. Os pedidos reais também contam |
 
 **Pesos.** As labels do Swarm não permitem dividir um pedido entre dois serviços; só um ficheiro de configuração do Traefik o permite. `deploy.sh` escreve-o dentro do proxy, que o aplica sem reiniciar:
@@ -525,6 +527,8 @@ Sem o ficheiro, todos os pedidos vão para a versão atual: revogar é apagá-lo
 **Header `X-Canary: true`.** Leva o pedido ao canary seja qual for o peso. É assim que os smoke tests sabem que versão estão a testar. Qualquer cliente o pode usar.
 
 **Medição.** O Traefik conta pedidos, erros e duração por serviço (`--metrics.prometheus`). O script lê os contadores no início e no fim de cada passo e compara. A porta das métricas não é publicada.
+
+**Vigilância.** Enquanto os pedidos de cada passo são enviados, o script confirma a cada segundo que o contentor está saudável e que os erros não passam do limite. Se falhar, apaga primeiro o ficheiro dos pesos e só depois termina os testes, mostra os logs e retira o canary. Antes de sair, espera que o contentor desapareça, para o deploy seguinte não o confundir com o seu.
 
 **Interrupções.** O canary é retirado mesmo que o script falhe ou o build seja cancelado (`trap`). Se for morto com SIGKILL, o canary fica com a sua parte dos pedidos até ao deploy seguinte, que começa por o retirar.
 
@@ -880,7 +884,7 @@ Num Mac, em 2026-12-26, com staging e prod a correr ao mesmo tempo, 2 instância
 | Biblioteca que passa os smoke tests mas responde 500 a parte dos pedidos | Revogada no passo de 10%: 6 erros em 161 pedidos ao canary. As instâncias atuais não mudaram; 88 s |
 | Utilizadores, versão boa | Promovida em 130 s; 0 falhas em 2 548 pedidos do cliente |
 | Versão que nunca fica saudável | Nunca recebeu pedidos; 0 falhas em 452; 20 s, com um health check encurtado para o teste |
-| Canary morto a 50% | Revogado; 0 falhas em 1 317 pedidos do cliente, porque o proxy repete na versão atual os que não chegaram ao canary. Esses demoraram cerca de 0,5 s |
+| Canary morto a 50% | Revogado; 0 falhas em 1 317 pedidos do cliente, porque o proxy repete na versão atual os que não chegaram ao canary. Esses demoraram cerca de 0,5 s. Com mais carga há falhas: ver [Falhas, atualização e rollback](#falhas-atualização-e-rollback) |
 | Imagem com o commit errado | Recusada antes de receber pedidos |
 | Deploy interrompido (SIGTERM) a 10% | Canary retirado; 0 falhas em 1 103 pedidos |
 | Deploy morto (SIGKILL) a 10% | O canary fica; o deploy seguinte retira-o. 0 falhas em 841 pedidos |
@@ -1025,6 +1029,8 @@ São verificações pontuais, não campanhas. As campanhas seguem o [protocolo d
 | O ficheiro dos pesos está dentro de um só proxy | Não serve para vários nós ou proxies | Assumir; um só nó |
 | O deploy precisa do registo do GitHub | Com ele em baixo não há versões novas; as que estão a correr continuam | Aceitar |
 | O deploy repõe o número inicial de instâncias e `scale.sh` para enquanto ele dura | Num pico, há menos capacidade durante o deploy | Não implantar em picos |
+| Um canary que deixa de responder só é visto pelo health check | Demora cerca de 40 s; até lá, a sua parte dos pedidos espera | Intervalo menor, com mais falsos alarmes |
+| Uma instância que deixa de responder só é retirada após 3 verificações falhadas | Alguns pedidos esperam 10 s e falham, durante cerca de 40 s | Intervalo menor, com mais falsos alarmes em picos |
 | `scale.sh` reage, não prevê | Num pico brusco, os pedidos são lentos até as instâncias novas estarem prontas e quentes | Mais instâncias iniciais, ou um `TARGET` mais baixo |
 
 ## 11. Release por feature flag
@@ -1154,7 +1160,7 @@ O que se mede, com que carga e com que critérios está no [protocolo de mediç�
 |---|---|
 | [load.sh](../../project-2-source/load.sh) | Um ensaio: carrega os dados, envia a carga com o k6 e guarda condições, dados em bruto e resumo |
 | [scale.sh](../../project-2-source/scale.sh) | Ajusta o número de instâncias à procura |
-| [campaign.sh](../../project-2-source/campaign.sh) | Repete ensaios: `capacity`, `load` e `elasticity` |
+| [campaign.sh](../../project-2-source/campaign.sh) | Repete ensaios: `capacity`, `load`, `elasticity`, `failure`, `update` e `rollback` |
 | [Jenkinsfile.load](../../project-2-source/Jenkinsfile.load) | Corre uma campanha no Jenkins, com o `lock` de staging, e arquiva os resultados |
 
 ### Decisões
@@ -1203,3 +1209,47 @@ Elasticidade nos utilizadores, de 60 a 180 pedidos/s e de volta, com verificaç�
 - **Não cumpriu os critérios:** p95 de 1 665 ms. A subida demorou 6 s, menos do que as instâncias novas a arrancar e a aquecer. Com 4 instâncias fixas, o ensaio anterior passou.
 
 **Na biblioteca, o limite seguinte é a base de dados.** A 1 000 pedidos por segundo, a base de dados gastou 132% de CPU e as duas instâncias juntas 86%. A tabela `book_authors` não tem índice em `book_pk`: cada livro lido percorre-a toda. Acrescentar instâncias não resolve isto; um índice sim. É uma boa candidata a "versão alterada" na campanha de carga.
+
+### Falhas, atualização e rollback
+
+`campaign.sh` mantém a procura normal, provoca o acontecimento e compara os pedidos antes, durante e depois. Os casos e os critérios estão no [protocolo](protocolo-medicao.md#2-cenários-e-pressupostos).
+
+| Decisão | Porquê | Custo |
+|---|---|---|
+| Versões novas criadas a partir da imagem em execução, com o mesmo código | Mede a troca, e não uma diferença entre versões | Não testa uma mudança de esquema |
+| `hang` com SIGSTOP, além de matar a instância | É o caso que só o health check deteta: o processo existe e as ligações são aceites | |
+| `health` entregue ao Swarm sem canary | O canary retinha a versão, e a política de rollback do Swarm não chegava a atuar | Não é o caminho normal de um deploy |
+| Cada pedido conta no momento em que foi enviado | Um pedido preso 10 s aparecia como falha depois da recuperação | |
+| Um `trap` repõe a versão e as instâncias | Uma campanha interrompida não pode deixar staging avariado | |
+
+Num Mac, em 2026-12-27, em staging com 2 instâncias por serviço. Biblioteca a 100 pedidos/s; utilizadores a 30. **Uma repetição de cada caso** (duas em `canary` antes da correção), com aquecimento de 20 s: servem para testar os scripts, não para tirar conclusões.
+
+| Serviço | Caso | Deteção | Reposição | Falhas durante | p95 antes e durante |
+|---|---|---:|---:|---:|---:|
+| Biblioteca | `crash` | menos de 1 s | 13 s | 0 em 1 300 | 6,2 e 5,5 ms |
+| Biblioteca | `hang` | 38 s | 94 s | 100 em 9 329 (1,07%) | 6,5 e 7,6 ms |
+| Biblioteca | `dependency` (30 s sem utilizadores) | | 10 s depois de os arrancar | 0 em 4 800 | 6,8 e 6,6 ms |
+| Biblioteca | `same`, atualização com canary | | 225 s no total | 0 em 22 500 | 6,4 e 6,5 ms |
+| Biblioteca | `health`, rollback do Swarm | 114 s | 160 s | 0 em 16 000 | 6,2 e 6,3 ms |
+| Biblioteca | `canary`, que termina a 50%, antes da correção | 146 s | 151 s | 1 773 em 25 175 (7,04%) | 6,3 e 1 502 ms |
+| Biblioteca | `canary`, depois da correção | menos de 1 s | 5 s | 9 em 10 593 (0,08%) | 6,4 e 6,7 ms |
+| Biblioteca | `same`, depois da correção | | 230 s no total | 0 em 23 000 | 6,3 e 6,2 ms |
+| Utilizadores | `crash` | menos de 1 s | 14 s | 0 em 420 | 69,9 e 63,5 ms |
+| Utilizadores | `health`, rollback do Swarm | 114 s | 159 s | 0 em 4 770 | 68,9 e 69,7 ms |
+
+Em `canary`, a deteção e a reposição contam-se desde que o canary termina. Nos outros casos, desde o início.
+
+- **`hang` falha o critério de 1% por pouco.** Os pedidos presos esperam os 10 s do cliente. Depois da deteção não há mais falhas, mas a instância nova só arranca ao fim dos 40 s de `stop_grace_period`, que o processo parado não aproveita. Entretanto há só uma instância.
+- **`dependency`:** quem já tinha token não notou nada. O login respondeu 504 e o registo de um leitor 503.
+- **`health`:** a versão nunca recebeu pedidos. A deteção demora porque as falhas dos primeiros 90 s não contam (`start-period`); a reposição inclui os 45 s de `monitor`.
+- **Campanha interrompida** (SIGTERM) com os utilizadores a 0: a carga parou e as 2 instâncias voltaram.
+- **`canary` mostrou um defeito, já corrigido.** Com o canary morto e metade do peso, o proxy tenta até 3 vezes, com 500 ms cada, e cada tentativa pode voltar a calhar no canary: 1 em 8 pedidos falha ao fim de 1,5 s. `deploy.sh` só verificava a saúde no fim do passo, e esse passo passou de 65 para 157 s, porque os seus próprios pedidos também esperam. As duas execuções deram o mesmo (253 e 252 s no total). Agora o canary é vigiado durante o passo.
+
+Outras avarias do canary, com o `deploy.sh` corrigido, no mesmo Mac e uma vez cada:
+
+| Situação | Resultado |
+|---|---|
+| Responde 500 a tudo, a 10%, com 100 pedidos/s | Revogado a meio do passo, com 9 erros em 291 pedidos |
+| Deixa de responder (SIGSTOP), a 10%, sem outra carga | Detetado em cerca de 40 s e revogado |
+| Deploy interrompido (SIGTERM) a 10%, com carga | Canary, pesos e pedidos de teste retirados |
+| Deploy novo logo a seguir a uma revogação | Antes, podia recusar uma versão boa, por consultar o contentor anterior, ainda a terminar. Agora passa |

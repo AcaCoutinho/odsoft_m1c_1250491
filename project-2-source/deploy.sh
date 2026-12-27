@@ -23,6 +23,8 @@ job="$name-init"
 canary="$name-canary"
 gateway="${STACK}_gateway"
 CANARY_REQUESTS=${CANARY_REQUESTS:-300} # sent in each step, 5 per second; real requests also count
+tests= # the process that sends them
+broken=
 CANARY_MAX_ERRORS=1 # % of the requests to the canary answered with 5xx
 
 current_image() {
@@ -118,12 +120,28 @@ http:
 EOF
 }
 
+# Ends the requests of the current step, if there are any
+stop_tests() {
+    [ -n "$tests" ] || return 0
+    pkill -P "$tests" 2>/dev/null || true # the curl it waits for, which would go on alone
+    kill "$tests" 2>/dev/null || true
+    wait "$tests" 2>/dev/null || true
+    tests=
+}
+
 # Sends all the requests to the current version and only then removes the canary. Does nothing without a canary.
 withdraw() {
+    stop_tests
     docker service inspect "$canary" >/dev/null 2>&1 || return 0
     in_gateway rm -f "/routes/$service.yml" || true # without the canary the gateway ignores the file
     sleep 5 # the gateway applies it and the requests in progress finish
     docker service rm "$canary" >/dev/null
+    # A process that hangs takes 40 s to end. Until then the next canary would be mistaken for this one.
+    tries=60
+    while [ "$tries" -gt 0 ] && [ -n "$(docker ps -q --filter "label=com.docker.swarm.service.name=$canary")" ]; do
+        tries=$((tries - 1))
+        sleep 1
+    done
     echo "canary: removed"
 }
 
@@ -156,8 +174,41 @@ canary_healthy() {
     return 1
 }
 
+# few_errors <requests> <errors>
+few_errors() {
+    [ $(($2 * 100)) -le $(($1 * CANARY_MAX_ERRORS)) ] || { echo "canary: too many errors, $2 in $1 requests" >&2; return 1; }
+}
+
+# watched <what measured showed before>: waits for the tests of the step, and fails if they fail. Looks at the canary every second:
+# if it breaks, the requests go back to the current version at once, because the tests would take minutes to end.
+watched() {
+    while kill -0 "$tests" 2>/dev/null; do
+        # Not the state of the task: Swarm only changes it when an instance that hangs has ended
+        if [ -z "$(docker ps -q --filter "label=com.docker.swarm.service.name=$canary" --filter health=healthy)" ]; then
+            echo "canary: it is not healthy any more" >&2
+            broken=yes
+        else
+            # shellcheck disable=SC2046 # three numbers
+            set -- "$1" $(since "$service-canary" "$1")
+            # With fewer, a single error would be too many
+            [ "$2" -lt 100 ] || few_errors "$2" "$3" || broken=yes
+        fi
+        if [ -n "$broken" ]; then
+            in_gateway rm -f "/routes/$service.yml" || true
+            echo "canary: no more requests" >&2
+            stop_tests
+            return 1
+        fi
+        sleep 1
+    done
+    code=0
+    wait "$tests" || code=$?
+    tests=
+    return "$code"
+}
+
 # Starts the new version next to the current one, tests it before it gets any request, and then gives it a growing share.
-# In each step it must pass the smoke tests, stay healthy and answer without errors.
+# In each step it must pass the smoke tests, stay healthy and answer without errors (see watched).
 canary() {
     ./env.sh "$env" canary "$service" || return 1
     canary_healthy && right_commit "$canary" || return 1
@@ -170,14 +221,16 @@ canary() {
         sleep 3
         old=$(measured "$service")
         new=$(measured "$service-canary")
-        CANARY=true ./smoke.sh "$env" "$service" "$CANARY_REQUESTS" || return 1
+        CANARY=true ./smoke.sh "$env" "$service" "$CANARY_REQUESTS" &
+        tests=$!
+        watched "$new" || return 1
         # shellcheck disable=SC2046 # three numbers each
         set -- $(since "$service" "$old") $(since "$service-canary" "$new")
         echo "canary at $weight%: $4 requests, $5 errors, $6 ms in total; current version: $1 requests, $2 errors, $3 ms"
         canary_healthy || return 1
         # The smoke tests alone are fewer than 10: with no more than that, the split is not working
         [ "$4" -ge 10 ] || { echo "canary: too few requests to decide" >&2; return 1; }
-        [ $(($5 * 100)) -le $(($4 * CANARY_MAX_ERRORS)) ] || { echo "canary: too many errors" >&2; return 1; }
+        few_errors "$4" "$5" || return 1
     done
 }
 

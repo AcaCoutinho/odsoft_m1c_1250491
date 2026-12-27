@@ -11,9 +11,9 @@ pipeline {
     }
 
     parameters {
-        choice(name: 'CAMPAIGN', choices: ['capacity', 'load', 'elasticity'], description: 'capacity comes first: the others need its result in environments/staging.env')
+        choice(name: 'CAMPAIGN', choices: ['capacity', 'load', 'elasticity', 'failure', 'update', 'rollback'], description: 'capacity comes first: the others need its result in environments/staging.env')
         choice(name: 'SERVICE', choices: ['library', 'users'], description: 'Which service gets the load')
-        choice(name: 'TIMES', choices: ['3', '1', '5'], description: 'Repetitions, for load and elasticity')
+        choice(name: 'TIMES', choices: ['3', '1', '5'], description: 'Repetitions, except for capacity')
     }
 
     environment {

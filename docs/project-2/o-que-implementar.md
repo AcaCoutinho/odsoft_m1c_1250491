@@ -71,7 +71,7 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Aprovação | Email e `input` no Projeto 1, com link para o Jenkins | Link para o serviço implantado; rejeição e expiração demonstradas |
 | Release | Feature flag na biblioteca: dark launch, kill switch e beta, testados num Mac | Demonstrar em `illu` |
 | Carga e escala | [Protocolo](protocolo-medicao.md), testes de carga, script de réplicas e campanhas, testados num Mac | Confirmar os pressupostos com o Product Owner; medir em `illu` |
-| Falhas | Nada | Campanhas de falha parcial, atualização e rollback |
+| Falhas | Campanhas de falha parcial, atualização e rollback, testadas num Mac | Medir em `illu` |
 
 ### 2 instâncias por serviço
 
@@ -167,7 +167,7 @@ Exigido por C1 e C2. Alimenta os critérios 3.4, 3.5, 3.7, 4.1 e 4.2.
 
 - [ ] **Cenários de qualidade** acordados com o Product Owner, separando expectativas de negócio, condições do ensaio e escolhas de implementação.
 - [x] **Protocolo de medição escrito antes das campanhas** ([protocolo-medicao.md](protocolo-medicao.md), 2026-12-27): versões e configurações comparadas, hardware, dados, aquecimento, duração, número de repetições, métricas, critérios e limitações.
-- [ ] **Campanhas automáticas e repetíveis.** Carga e elasticidade feitas (`campaign.sh`), por correr em `illu`; faltam as outras três:
+- [ ] **Campanhas automáticas e repetíveis.** As cinco estão feitas (`campaign.sh`) e testadas num Mac; falta corrê-las em `illu`:
 
 | Campanha | O que faz | O que mede |
 |---|---|---|
@@ -233,7 +233,7 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 | 6 | Contratos e gates nos dois pipelines (feito) | 1.4 | 3 |
 | 7 | Proxy com pesos, canary, exposição gradual e revogação (feito; falta demonstrar a revogação em `illu`) | 3.8, 4.1, 4.2 | 4 |
 | 8 | Feature flag: dark launch, kill switch e beta (feito; falta demonstrar em `illu`) | 4.3, 4.4 | 4 |
-| 9 | Protocolo, campanhas de carga e elasticidade e script de escala (feitos; falta correr em `illu`); campanhas de falha, atualização e rollback | 3.4, 3.5 | 4, 7 |
+| 9 | Protocolo, campanhas e script de escala (feitos; falta correr em `illu`) | 3.4, 3.5 | 4, 7 |
 | 10 | Relatório e ensaio da demonstração | todos | todos |
 
 Se faltar tempo, cortar primeiro nas melhorias aos critérios 1.1 a 1.3. Não cortar os passos 7 e 8, que valem 54% em conjunto.
