@@ -1,0 +1,42 @@
+// Runs a load campaign in staging (campaign.sh) and keeps its results as artifacts of the build.
+// Its own Pipeline job, only run by hand, Script Path project-2-source/Jenkinsfile.load.
+// Uses the same secret file credential as the deploys, lms-staging-secrets.
+
+pipeline {
+    agent any
+
+    options {
+        timeout(time: 4, unit: 'HOURS')
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+    }
+
+    parameters {
+        choice(name: 'CAMPAIGN', choices: ['capacity', 'load', 'elasticity'], description: 'capacity comes first: the others need its result in environments/staging.env')
+        choice(name: 'SERVICE', choices: ['library', 'users'], description: 'Which service gets the load')
+        choice(name: 'TIMES', choices: ['3', '1', '5'], description: 'Repetitions, for load and elasticity')
+    }
+
+    environment {
+        LOAD_CPUS = '6,7' // the generator only uses the last two of the 8 CPUs of illu
+    }
+
+    stages {
+        stage('Campaign') {
+            steps {
+                script { currentBuild.description = "${params.SERVICE}: ${params.CAMPAIGN}" }
+                // Nothing may be deployed to staging meanwhile
+                lock('lms-staging') {
+                    withCredentials([file(credentialsId: 'lms-staging-secrets', variable: 'SECRETS_FILE')]) {
+                        sh '''
+                            rm -rf project-2-source/load/results
+                            project-2-source/campaign.sh staging "$SERVICE" "$CAMPAIGN" "$TIMES"
+                        '''
+                    }
+                }
+            }
+            post {
+                always { archiveArtifacts artifacts: 'project-2-source/load/results/**', allowEmptyArchive: true }
+            }
+        }
+    }
+}

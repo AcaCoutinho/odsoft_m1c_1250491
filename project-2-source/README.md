@@ -100,7 +100,7 @@ Cada ambiente é uma stack do Docker Swarm (`lms-dev`, `lms-staging`, `lms-prod`
 | staging | 8280 | 8284 | 2 |
 | prod | 8380 | 8384 | 2 |
 
-Podem correr todos na mesma máquina: cada um tem a sua rede, bases de dados, volumes, proxy e segredos. Um token emitido num ambiente é recusado nos outros. Cada instância Java está limitada a 768 MB.
+Podem correr todos na mesma máquina: cada um tem a sua rede, bases de dados, volumes, proxy e segredos. Um token emitido num ambiente é recusado nos outros. Cada instância Java está limitada a 1 CPU e 768 MB.
 
 | Ficheiro de `stack/` | Conteúdo |
 |---|---|
@@ -119,6 +119,8 @@ Repor à mão a versão anterior:
 ```bash
 docker service rollback lms-staging_library
 ```
+
+O Swarm só guarda um estado anterior, e mudar o número de instâncias conta como um. Se o serviço foi escalado depois do deploy, este comando repõe só o número de instâncias: nesse caso, voltar a correr `deploy.sh` com a imagem anterior.
 
 ### Canary
 
@@ -162,6 +164,48 @@ Quem não a vê recebe 404. Depois de mudar o estado, o script confirma-o com do
 O primeiro mostra o estado e quem o mudou; o segundo, os usos, os erros e os tempos por estado, somados em todas as instâncias. A flag também se muda pela API, em `/api/features/related-books`, com uma conta de bibliotecário.
 
 No Jenkins, criar um job do tipo *Pipeline* (não *Multibranch*) para este repositório, branch `main`, com o *Script Path* `project-2-source/Jenkinsfile.feature`. A primeira execução só regista os parâmetros e mostra o estado; a partir daí, escolher o ambiente e o estado em *Build with Parameters*.
+
+### Carga e escala
+
+Só em staging. O que se mede e porquê está no [protocolo de medição](../docs/project-2/protocolo-medicao.md). O k6 corre num contentor, não é preciso instalá-lo.
+
+Primeiro, medir quantos pedidos por segundo aguenta uma instância, e escrever o resultado em `environments/staging.env` (e em `prod.env`, para escalar prod):
+
+```bash
+./campaign.sh staging library capacity
+```
+
+Depois, as campanhas completas, ou um só ensaio:
+
+```bash
+./campaign.sh staging library load 3
+```
+
+```bash
+./campaign.sh staging library elasticity 3
+```
+
+```bash
+./load.sh staging library high
+```
+
+Os resultados ficam em `load/results/`. Para os ver em tabela:
+
+```bash
+./campaign.sh staging library report
+```
+
+`scale.sh` ajusta o número de instâncias à procura, até ser parado:
+
+```bash
+./scale.sh staging library
+```
+
+De 10 em 10 segundos lê do proxy os pedidos por segundo e calcula as instâncias necessárias para nenhuma passar de 70% da sua capacidade, entre o número inicial e `MAX_REPLICAS`. Acrescenta logo; só retira ao fim de 6 verificações seguidas com instâncias a mais. Durante um deploy não faz nada, e o deploy repõe o número inicial: evitar implantar num pico.
+
+No Jenkins, criar um job do tipo *Pipeline* com o *Script Path* `project-2-source/Jenkinsfile.load`. Guarda os resultados como artefactos do build.
+
+A primeira carga acrescenta 5 000 livros a staging. O comando para os retirar está em [load/seed.sql](load/seed.sql).
 
 ### Segredos
 

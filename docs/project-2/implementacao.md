@@ -1,8 +1,8 @@
 # Projeto 2: implementação explicada
 
-Decisões e código do que está feito em 2026-12-26. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
+Decisões e código do que está feito em 2026-12-27. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
 
-**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary promoveu a primeira versão em `illu` em 2026-12-26; a revogação só foi provocada num Mac. A release de uma funcionalidade nova é controlada por uma feature flag, testada num Mac e ainda não em `illu`.
+**Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary promoveu a primeira versão em `illu` em 2026-12-26; a revogação só foi provocada num Mac. A release de uma funcionalidade nova é controlada por uma feature flag, testada num Mac e ainda não em `illu`. Os testes de carga e o ajuste do número de instâncias também só foram testados num Mac.
 
 Os excertos vêm do código atual. `...` marca linhas omitidas.
 
@@ -19,6 +19,7 @@ Os excertos vêm do código atual. `...` marca linhas omitidas.
 9. [Testes e resultados](#9-testes-e-resultados)
 10. [Limitações](#10-limitações)
 11. [Release por feature flag](#11-release-por-feature-flag)
+12. [Carga e escala](#12-carga-e-escala)
 
 ## 1. Visão geral
 
@@ -446,7 +447,7 @@ O Traefik lê a API do Swarm, que mostra os serviços de toda a máquina. Sem fi
 
 O Swarm põe esta label em todos os serviços da stack, por isso não foi preciso acrescentar nenhuma.
 
-### Limitar a memória
+### Limitar a memória e o processador
 
 ```yaml
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 # of the memory limit below
@@ -454,12 +455,15 @@ O Swarm põe esta label em todos os serviços da stack, por isso não foi precis
     deploy:
       resources:
         limits:
+          cpus: "1"
           memory: 768M
 ```
 
 Por defeito, a JVM pode usar para o heap 25% da memória que vê. Em `illu` seriam cerca de 4 GB por instância, e há 10 nos três ambientes. O limite impede que uma instância prejudique as outras.
 
 Os 60% dão cerca de 460 MB de heap; o resto fica para threads, classes e memória nativa. São valores iniciais, a rever com os testes de carga. Em repouso, cada instância usou cerca de 300 MB.
+
+O limite de 1 CPU veio com os testes de carga. Sem ele, uma carga em staging podia tirar o processador a prod, e uma só instância usava todos os núcleos: acrescentar outra não dava mais capacidade. O custo é um arranque mais lento e um máximo mais baixo por instância.
 
 ### Atualizar e reverter
 
@@ -1001,7 +1005,7 @@ Primeiro lançamento a partir da `main`, em `illu`, com o commit `e000fc3`:
 
 Por testar no Jenkins: um contrato incompatível, a rejeição, a expiração e o rollback em prod.
 
-São verificações pontuais, não campanhas. O protocolo e as medições exigidos por C1 e C2 estão por fazer.
+São verificações pontuais, não campanhas. As campanhas seguem o [protocolo de medição](protocolo-medicao.md) e estão por correr em `illu`.
 
 ## 10. Limitações
 
@@ -1014,12 +1018,14 @@ São verificações pontuais, não campanhas. O protocolo e as medições exigid
 | Números de leitor e de empréstimo calculados com "último + 1" | Dois pedidos simultâneos podem colidir | Medir; usar uma sequência se ocorrer |
 | Durante um rollout há duas versões sobre o mesmo esquema | Uma alteração incompatível quebra a versão antiga e o rollback | Só alterações compatíveis com a versão anterior |
 | Tráfego sem HTTPS | Tokens e passwords passam em claro para lá do Tailscale | Manter o acesso só pelo Tailscale, ou configurar TLS |
-| O canary e o rollback só atuam durante o deploy | Uma versão que falhe mais tarde não é revertida | Repor à mão com `docker service rollback` |
+| O canary e o rollback só atuam durante o deploy | Uma versão que falhe mais tarde não é revertida | Repor à mão com `docker service rollback` ou, se o serviço foi escalado depois, com `deploy.sh` e a imagem anterior |
 | O canary só mede respostas 5xx e os smoke tests | Um erro de lógica que responda 200 passa | Cobrir com testes; alargar os smoke tests |
 | Os pedidos gerados no canary são só de leitura, num endpoint | Um erro noutro endpoint só é visto com tráfego real | Variar os pedidos nas campanhas de carga |
 | O job de inicialização altera o esquema antes do canary | Revogar o canary não desfaz o esquema | Só alterações compatíveis com a versão anterior |
 | O ficheiro dos pesos está dentro de um só proxy | Não serve para vários nós ou proxies | Assumir; um só nó |
 | O deploy precisa do registo do GitHub | Com ele em baixo não há versões novas; as que estão a correr continuam | Aceitar |
+| O deploy repõe o número inicial de instâncias e `scale.sh` para enquanto ele dura | Num pico, há menos capacidade durante o deploy | Não implantar em picos |
+| `scale.sh` reage, não prevê | Num pico brusco, os pedidos são lentos até as instâncias novas estarem prontas e quentes | Mais instâncias iniciais, ou um `TARGET` mais baixo |
 
 ## 11. Release por feature flag
 
@@ -1139,3 +1145,61 @@ Dois problemas encontrados e corrigidos durante os testes:
 Testes automáticos: `FeatureFlagTest` (quem vê em cada estado), `RelatedBooksServiceTest` (o dark launch só corre em `dark`, e uma falha não para os seguintes), `FeatureApiSystemTest` (os quatro estados pela API, permissões e documentação pública) e a consulta em `BookRepositoryIntegrationTest`, também em PostgreSQL.
 
 Por fazer em `illu`: criar o job e percorrer os estados em prod, guardando os logs.
+
+## 12. Carga e escala
+
+O que se mede, com que carga e com que critérios está no [protocolo de medição](protocolo-medicao.md). Aqui ficam as decisões e o que os testes no Mac mostraram.
+
+| Ficheiro | Função |
+|---|---|
+| [load.sh](../../project-2-source/load.sh) | Um ensaio: carrega os dados, envia a carga com o k6 e guarda condições, dados em bruto e resumo |
+| [scale.sh](../../project-2-source/scale.sh) | Ajusta o número de instâncias à procura |
+| [campaign.sh](../../project-2-source/campaign.sh) | Repete ensaios: `capacity`, `load` e `elasticity` |
+| [Jenkinsfile.load](../../project-2-source/Jenkinsfile.load) | Corre uma campanha no Jenkins, com o `lock` de staging, e arquiva os resultados |
+
+### Decisões
+
+| Decisão | Porquê | Custo |
+|---|---|---|
+| k6, em contentor | Ritmo fixo de pedidos, critérios de aceitação no próprio script, nada a instalar | Mais uma imagem |
+| Escalar pelos pedidos por segundo, lidos do proxy | Relaciona-se diretamente com a capacidade medida, e a métrica já existia | Se a mistura de pedidos mudar, a capacidade medida deixa de servir |
+| Não escalar pelo CPU | Ao arrancar, o Java gasta muito CPU sem servir pedidos | |
+| Uma só capacidade por serviço, medida | Procura normal, pico e número de instâncias derivam todos dela | Tem de ser medida em cada máquina |
+| 70% da capacidade por instância | A margem cobre o tempo de arranque da instância seguinte | Mais instâncias do que o mínimo |
+| Subir logo, descer só ao fim de 1 minuto | Faltar capacidade prejudica os utilizadores; sobrar custa pouco | |
+| Sem capacidade definida, não escala | Um valor inventado escalava mal em silêncio | Exige uma campanha antes |
+
+`instâncias = arredondar para cima (pedidos por segundo / (capacidade × 70%))`, entre o número inicial e `MAX_REPLICAS`.
+
+Se as instâncias já estiverem no limite, os pedidos servidos ficam abaixo da procura real e a fórmula pediria instâncias a menos. Nesse caso, o script duplica-as.
+
+### O que os testes obrigaram a mudar
+
+| Problema | Correção |
+|---|---|
+| Uma instância sem limite de CPU usava a máquina toda | Limite de 1 CPU |
+| As instâncias novas quase não recebiam pedidos: com 4, as antigas ficavam a 80% e 71% de CPU e as novas a 18% e 9%. O proxy reutiliza as ligações, e o Swarm só escolhe a instância numa ligação nova | O Tomcat fecha cada ligação ao fim de 10 pedidos, em vez de 100. Passaram a ficar entre 43% e 52% |
+| Depois de escalar, `docker service rollback` só repõe o número de instâncias: o Swarm guarda um único estado anterior | `scale.sh` não faz nada durante um deploy. Confirmado com os dois a correr ao mesmo tempo |
+| Uma instância acabada de arrancar falhava ritmos que aguenta depois de aquecer | Um ritmo só conta como falhado à segunda vez |
+
+### Resultados no Mac
+
+Em 2026-12-27, num Swarm de um nó com 10 CPUs. São ensaios curtos (10 a 20 s de medição, 120 s na elasticidade), **uma repetição cada**: servem para testar os scripts, não para tirar conclusões. Os valores de `illu` serão outros.
+
+Capacidade de uma instância com 1 CPU: utilizadores, 60 pedidos/s (falha a 70), porque cada login custa cerca de 60 ms de processador; biblioteca, 1 400 (falha a 1 600). A da biblioteca foi medida antes de mudar as ligações e de repetir os ritmos falhados.
+
+Pico de 180 pedidos/s nos utilizadores, já com as ligações corrigidas:
+
+| Instâncias | Pedidos/s servidos | Face a 2 | p95 | Critérios |
+|---:|---:|---:|---:|---|
+| 2 | 110 | | 3 790 ms | Falha |
+| 3 | 166 | +51% | 2 168 ms | Falha |
+| 4 | 180 | +64% | 99 ms | Cumpre |
+
+Elasticidade nos utilizadores, de 60 a 180 pedidos/s e de volta, com verificações de 5 em 5 segundos:
+
+- `scale.sh` subiu de 2 para 3 e para 4 instâncias em 9 s, e voltou a 2 depois do pico. Usou em média 2,9 instâncias.
+- Num ensaio anterior, igual mas mais curto, cada instância nova demorou 10 a 15 s a ficar pronta.
+- **Não cumpriu os critérios:** p95 de 1 665 ms. A subida demorou 6 s, menos do que as instâncias novas a arrancar e a aquecer. Com 4 instâncias fixas, o ensaio anterior passou.
+
+**Na biblioteca, o limite seguinte é a base de dados.** A 1 000 pedidos por segundo, a base de dados gastou 132% de CPU e as duas instâncias juntas 86%. A tabela `book_authors` não tem índice em `book_pk`: cada livro lido percorre-a toda. Acrescentar instâncias não resolve isto; um índice sim. É uma boa candidata a "versão alterada" na campanha de carga.
