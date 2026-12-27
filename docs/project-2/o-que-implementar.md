@@ -234,7 +234,7 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 | 7 | Proxy com pesos, canary, exposição gradual e revogação (feito; falta demonstrar a revogação em `illu`) | 3.8, 4.1, 4.2 | 4 |
 | 8 | Feature flag: dark launch, kill switch e beta (feito; falta demonstrar em `illu`) | 4.3, 4.4 | 4 |
 | 9 | Protocolo, campanhas e script de escala (feitos; falta correr em `illu`) | 3.4, 3.5 | 4, 7 |
-| 10 | Relatório e ensaio da demonstração | todos | todos |
+| 10 | [Relatório](relatorio.md) (esqueleto feito; faltam as provas) e ensaio da demonstração | todos | todos |
 
 Se faltar tempo, cortar primeiro nas melhorias aos critérios 1.1 a 1.3. Não cortar os passos 7 e 8, que valem 54% em conjunto.
 
