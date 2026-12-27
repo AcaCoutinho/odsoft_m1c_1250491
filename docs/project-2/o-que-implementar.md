@@ -70,7 +70,8 @@ O peso global é o da secção multiplicado pelo peso relativo do subcritério. 
 | Rollback | O Swarm repõe a versão anterior se a nova não ficar saudável; `deploy.sh`, se falhar os smoke tests | Demonstrar em prod, em `illu` |
 | Aprovação | Email e `input` no Projeto 1, com link para o Jenkins | Link para o serviço implantado; rejeição e expiração demonstradas |
 | Release | Feature flag na biblioteca: dark launch, kill switch e beta, testados num Mac | Demonstrar em `illu` |
-| Carga e falhas | Nada | Tudo |
+| Carga e escala | [Protocolo](protocolo-medicao.md), testes de carga, script de réplicas e campanhas, testados num Mac | Confirmar os pressupostos com o Product Owner; medir em `illu` |
+| Falhas | Nada | Campanhas de falha parcial, atualização e rollback |
 
 ### 2 instâncias por serviço
 
@@ -141,8 +142,8 @@ Os ambientes usam Docker Swarm desde 2026-12-26, com atualização gradual e rol
 - [ ] **Health checks** em prod, com intervalos e limites justificados e um caso não saudável demonstrado.
 - [ ] **Rollback automático** para a versão anterior quando a política de health check falha. Demonstrar com uma imagem defeituosa.
 - [x] **Rollout:** uma estratégia, canary ou blue/green. Rolling update só conta em grupos de três. Canary a correr em `illu` desde 2026-12-26. Decisões em [implementacao.md](implementacao.md#canary).
-- [ ] **Testes de carga em staging:** perfil, dados, critérios de aceitação, latência, débito e erros.
-- [ ] **Escalabilidade por script** que decide o número de réplicas com base nas medições. Registar réplicas antes e depois e medir de novo. Tem de aumentar e também reduzir (NFR 2).
+- [ ] **Testes de carga em staging:** perfil, dados, critérios de aceitação, latência, débito e erros. Feitos em 2026-12-27 (`load.sh`, `campaign.sh`) e testados num Mac; falta correr em `illu`.
+- [ ] **Escalabilidade por script** que decide o número de réplicas com base nas medições. Registar réplicas antes e depois e medir de novo. Tem de aumentar e também reduzir (NFR 2). Feito em 2026-12-27 (`scale.sh`) e testado num Mac; falta medir a capacidade em `illu`, sem a qual não escala.
 
 ### 4.4 Release (45%)
 
@@ -165,8 +166,8 @@ Proposta:
 Exigido por C1 e C2. Alimenta os critérios 3.4, 3.5, 3.7, 4.1 e 4.2.
 
 - [ ] **Cenários de qualidade** acordados com o Product Owner, separando expectativas de negócio, condições do ensaio e escolhas de implementação.
-- [ ] **Protocolo de medição escrito antes das campanhas:** versões e configurações comparadas, hardware, dados, aquecimento, duração, número de repetições, métricas, critérios e limitações.
-- [ ] **Campanhas automáticas e repetíveis:**
+- [x] **Protocolo de medição escrito antes das campanhas** ([protocolo-medicao.md](protocolo-medicao.md), 2026-12-27): versões e configurações comparadas, hardware, dados, aquecimento, duração, número de repetições, métricas, critérios e limitações.
+- [ ] **Campanhas automáticas e repetíveis.** Carga e elasticidade feitas (`campaign.sh`), por correr em `illu`; faltam as outras três:
 
 | Campanha | O que faz | O que mede |
 |---|---|---|
@@ -232,7 +233,7 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 | 6 | Contratos e gates nos dois pipelines (feito) | 1.4 | 3 |
 | 7 | Proxy com pesos, canary, exposição gradual e revogação (feito; falta demonstrar a revogação em `illu`) | 3.8, 4.1, 4.2 | 4 |
 | 8 | Feature flag: dark launch, kill switch e beta (feito; falta demonstrar em `illu`) | 4.3, 4.4 | 4 |
-| 9 | Protocolo, campanhas e script de escala | 3.4, 3.5 | 4, 7 |
+| 9 | Protocolo, campanhas de carga e elasticidade e script de escala (feitos; falta correr em `illu`); campanhas de falha, atualização e rollback | 3.4, 3.5 | 4, 7 |
 | 10 | Relatório e ensaio da demonstração | todos | todos |
 
 Se faltar tempo, cortar primeiro nas melhorias aos critérios 1.1 a 1.3. Não cortar os passos 7 e 8, que valem 54% em conjunto.
