@@ -189,6 +189,16 @@ Depois, as campanhas completas, ou um só ensaio:
 ./load.sh staging library high
 ```
 
+Falhas, atualização e rollback, com a carga normal a correr:
+
+| Comando | O que provoca |
+|---|---|
+| `./campaign.sh staging library failure 3` | Uma instância que termina (`crash`), uma que deixa de responder (`hang`) e os utilizadores em baixo durante 1 minuto (`dependency`, só na biblioteca) |
+| `./campaign.sh staging library update 3` | Uma versão nova, com canary |
+| `./campaign.sh staging library rollback 3` | Uma versão que nunca fica saudável, sem canary (`health`), e uma que termina durante o canary (`canary`) |
+
+As versões novas são criadas a partir da que está a correr, com o mesmo código, e ficam só nesta máquina. No fim, mesmo que a campanha seja interrompida, staging volta à versão e ao número de instâncias iniciais. `CASES="crash hang"` corre só esses casos.
+
 Os resultados ficam em `load/results/`. Para os ver em tabela:
 
 ```bash
