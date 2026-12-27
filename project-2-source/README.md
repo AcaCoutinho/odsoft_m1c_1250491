@@ -130,7 +130,7 @@ Em staging e prod, `deploy.sh` arranca uma instância da versão nova (`library-
 2. Dá-lhe 10% dos pedidos e depois 50%. Em cada passo envia 300 pedidos, repete os smoke tests e mede os erros.
 3. Se passar, atualiza as instâncias normais e retira o canary.
 
-Se o canary deixar de estar saudável, falhar os smoke tests ou responder com 5xx a mais de 1% dos pedidos, todos os pedidos voltam à versão atual, que não chegou a ser alterada, e o deploy falha.
+O canary é vigiado a cada segundo. Se deixar de estar saudável, falhar os smoke tests ou responder com 5xx a mais de 1% dos pedidos, todos os pedidos voltam logo à versão atual, que não chegou a ser alterada, e o deploy falha.
 
 Os passos definem-se em `CANARY_STEPS`, em `environments/<ambiente>.env`; vazio, não há canary (dev). A primeira versão de um ambiente e a repetição da mesma imagem também não o usam.
 
