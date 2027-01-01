@@ -1,0 +1,17 @@
+# lms-library/main #11, commit c8a8009: a wrong setting in the stack turns off /api-docs; only the smoke tests see it
++ project-2-source/deploy.sh dev library ghcr.io/acacoutinho/lms-library:c8a8009bb23f@sha256:4f2638089a2691a011fd44e5dd10cc13b88814b4da8e2503227f7b86d368ab15 c8a8009bb23f7348c3ea9563b728a3c9c0883626
+Updating service lms-dev_gateway (id: 5aggia27ye2zyfk5xut4dnf9f)
+Updating service lms-dev_library-db (id: se3jmp6koctq0rvq6htlejnr3)
+Updating service lms-dev_library-init (id: w2ub9vock9rivusm54876x67w)
+Updating service lms-dev_library (id: xivi88mp82vzqcha9f4blcpgq)
+SMOKE FAILED (dev, library): http://127.0.0.1:8180/api-docs answered 404 instead of 200
+lms-dev_library.1 ghcr.io/acacoutinho/lms-library:60d35cd61622@sha256:fc1812b4e0c9ec080aaf8142b0e2018855f363aea96e6823ce31df21ad4bf3ad Running 45 seconds ago 
+lms-dev_library.1 ghcr.io/acacoutinho/lms-library:c8a8009bb23f@sha256:4f2638089a2691a011fd44e5dd10cc13b88814b4da8e2503227f7b86d368ab15 Shutdown 41 seconds ago 
+lms-dev_library.1 ghcr.io/acacoutinho/lms-library:60d35cd61622@sha256:fc1812b4e0c9ec080aaf8142b0e2018855f363aea96e6823ce31df21ad4bf3ad Shutdown about a minute ago 
+lms-dev_library.1 ghcr.io/acacoutinho/lms-library:1f957148edbd@sha256:1bf371fa2a6493b1346bbcdb4d710d2590122ee5b55b9b3745c59c35be4532f9 Shutdown 4 minutes ago 
+lms-dev_library.1 ghcr.io/acacoutinho/lms-library:60d35cd61622@sha256:fc1812b4e0c9ec080aaf8142b0e2018855f363aea96e6823ce31df21ad4bf3ad Shutdown 6 minutes ago 
+Deploy failed: library in dev is back on ghcr.io/acacoutinho/lms-library:60d35cd61622@sha256:fc1812b4e0c9ec080aaf8142b0e2018855f363aea96e6823ce31df21ad4bf3ad
+Stage "STAGING" skipped due to earlier failure(s)
+Stage "PROD" skipped due to earlier failure(s)
+ERROR: script returned exit code 1
+Finished: FAILURE

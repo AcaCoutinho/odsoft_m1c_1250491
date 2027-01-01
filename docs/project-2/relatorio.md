@@ -240,7 +240,8 @@ Os utilizadores param antes de prod. O pipeline envia um email com o link para o
 
 **Limite:** o pipeline não restringe quem aprova (`submitter`).
 
-- [ ] Email recebido e build à espera, com prod na versão anterior: `3.2-email.png` e `3.2-espera.png`.
+- [x] Build à espera, com a versão nova em staging e a anterior em prod: `lms-users/main` #12 ([log](evidencias/3.2-espera.log)).
+- [ ] Email recebido: `3.2-email.png`.
 - [ ] Rejeição, com a versão de prod antes e depois: `3.2-rejeicao.log`.
 - [ ] Expiração, que demora um dia: `3.2-expiracao.log`.
 
@@ -337,8 +338,10 @@ Os [ensaios no Mac](implementacao.md#resultados-no-mac) serviram para testar os 
 
 **Âmbito reduzido:** um login e leituras, em poucos endereços. Um erro de lógica que responda 200 passa; cabe aos testes de integração e de sistema.
 
-- [ ] Execução em dev e em staging, com o commit: `3.6-smoke.log`.
-- [ ] Falha em dev que impede a passagem a staging: `3.6-smoke-falhado.log`.
+**Em `illu`, em 2027-01-01, com o commit `c8a8009`:**
+
+- **Passou:** `lms-users/main` #12, em dev e em staging ([log](evidencias/3.6-smoke.log)).
+- **Falhou:** uma configuração errada na stack desligou a descrição da API da biblioteca. O build, os testes e os health checks passaram. Os smoke tests receberam 404 em `/api-docs`, `lms-library/main` #11 falhou, dev voltou à versão anterior e staging não foi tocado ([log](evidencias/3.6-smoke-falhado.log)).
 
 ### 3.7 Health checks
 
