@@ -1,0 +1,135 @@
+# lms-library/dev #16, commit 9574471: the library requires an email in the token
++ project-2-source/contracts.sh dev library
+contracts: library 95744710396e2716a721bb0b663e01b42f18c5e4 with users 7009932a79c6828ecd94d97b93e641652d1a4daa, for dev
+      has a matching body (OK)
+2027-01-01T17:02:46.731Z  WARN 4084518 --- [           main] a.c.d.p.p.DefaultTestResultAccumulator   : Not all of the 8 were verified. The following were missing:
+2027-01-01T17:02:46.731Z  WARN 4084518 --- [           main] a.c.d.p.p.DefaultTestResultAccumulator   :     a registration with a username that exists
+
+Verifying a pact between library and users
+  [Using File ../contracts/library-users.json]
+  Given the username taken@mail.pt exists
+  a registration with a username that exists
+2027-01-01T17:02:46.845Z ERROR 4084518 --- [o-auto-1-exec-4] p.p.g.p.e.GlobalExceptionHandler         : ConflictException /api/public/register
+
+
+pt.psoft.g1.psoftg1.exceptions.ConflictException: Username already exists!
+
+    returns a response which
+      has status code 409 (OK)
+      has a matching body (OK)
+2027-01-01T17:02:46.850Z  WARN 4084518 --- [           main] a.c.d.p.p.DefaultTestResultAccumulator   : Skipping publishing of verification results as it has been disabled (pact.verifier.publishResults is not 'true')
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.04 s -- in pt.psoft.g1.psoftg1.contract.integration.LibraryContractIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.contract.integration.TokenContractIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+2027-01-01T17:02:47.591Z  WARN 4084518 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be se
+2027-01-01T17:02:47.988Z  WARN 4084518 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure 
+
+Verifying a pact between library and users-tokens
+  [Using File ../contracts/library-users-tokens.json]
+  the claims of a reader's token
+    generates a message which
+      has a matching body (FAILED)
+      has matching metadata (OK)
+
+Failures:
+
+1) the claims of a reader's token: generates a message which has a matching body
+
+    1.1) body: $ Actual map is missing the following keys: email
+
+        {
+        -  "email": "ana@mail.pt",
+        +  "exp": 1798858973,
+        +  "iat": 1798822973,
+        +  "iss": "example.io",
+          "roles": "READER",
+        -  "sub": "100,ana@mail.pt"
+        +  "sub": "1,ana@mail.pt"
+        }
+
+
+
+2027-01-01T17:02:53.393Z  WARN 4084518 --- [           main] a.c.d.p.p.DefaultTestResultAccumulator   : Skipping publishing of verification results as it has been disabled (pact.verifier.publishResults is not 'true')
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 6.542 s <<< FAILURE! -- in pt.psoft.g1.psoftg1.contract.integration.TokenContractIntegrationTest
+[ERROR] pt.psoft.g1.psoftg1.contract.integration.TokenContractIntegrationTest.honoursTheContract(PactVerificationContext)[1] -- Time elapsed: 4.781 s <<< FAILURE!
+java.lang.AssertionError: 
+library - Generates message 'the claims of a reader's token'  
+Failures:
+
+1) the claims of a reader's token: generates a message which has a matching body
+
+    1.1) body: $ Actual map is missing the following keys: email
+
+        {
+        -  "email": "ana@mail.pt",
+        +  "exp": 1798858973,
+        +  "iat": 1798822973,
+        +  "iss": "example.io",
+          "roles": "READER",
+        -  "sub": "100,ana@mail.pt"
+        +  "sub": "1,ana@mail.pt"
+        }
+
+
+
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TokenContractIntegrationTest.honoursTheContract:39 library - Generates message 'the claims of a reader's token'  
+Failures:
+
+1) the claims of a reader's token: generates a message which has a matching body
+
+    1.1) body: $ Actual map is missing the following keys: email
+
+        {
+        -  "email": "ana@mail.pt",
+        +  "exp": 1798858973,
+        +  "iat": 1798822973,
+        +  "iss": "example.io",
+          "roles": "READER",
+        -  "sub": "100,ana@mail.pt"
+        +  "sub": "1,ana@mail.pt"
+        }
+
+
+
+[INFO] 
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.932 s
+[INFO] Finished at: 2027-01-01T17:02:53Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project LMSUsers: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /tmp/tmp.P5khaf4fbt/project-2-source/lms-authnusers/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+contracts: INCOMPATIBLE or not verifiable (log above), library 95744710396e2716a721bb0b663e01b42f18c5e4 cannot be deployed to dev
+Lock released on resource [Resource: lms-dev], resources: [lms-dev]
+Stage "STAGING" skipped due to earlier failure(s)
+Stage "PROD" skipped due to earlier failure(s)
+ERROR: script returned exit code 1
+
+Could not update commit status. Message: {"message":"Resource not accessible by personal access token","documentation_url":"https://docs.github.com/rest/commits/statuses#create-a-commit-status","status":"403"}
+
+Finished: FAILURE

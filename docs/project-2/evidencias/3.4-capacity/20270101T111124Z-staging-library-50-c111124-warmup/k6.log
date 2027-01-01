@@ -1,0 +1,19 @@
+Unable to find image 'grafana/k6:2.4.0' locally
+2.4.0: Pulling from grafana/k6
+4f4fb700ef54: Pulling fs layer
+e2de96513ba9: Pulling fs layer
+2fdc73d4d0db: Pulling fs layer
+b46f6d67c0bc: Pulling fs layer
+2fdc73d4d0db: Download complete
+4f4fb700ef54: Download complete
+b46f6d67c0bc: Download complete
+44136fa355b3: Already exists
+e2de96513ba9: Download complete
+598ab8121a35: Download complete
+b46f6d67c0bc: Pull complete
+e2de96513ba9: Pull complete
+2fdc73d4d0db: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
+Status: Downloaded newer image for grafana/k6:2.4.0
+time="2027-01-01T11:11:30Z" level=warning msg="Insufficient VUs, reached 50 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=warmup

@@ -1,0 +1,4 @@
+time="2027-01-01T11:26:32Z" level=warning msg="Insufficient VUs, reached 50 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=warmup
+time="2027-01-01T11:26:43Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8284/api/public/login\": request timeout"
+time="2027-01-01T11:27:00Z" level=warning msg="Insufficient VUs, reached 50 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=main
+time="2027-01-01T11:28:00Z" level=error msg="thresholds on metrics 'dropped_iterations{scenario:main}, http_req_duration{scenario:main}' have been crossed"
