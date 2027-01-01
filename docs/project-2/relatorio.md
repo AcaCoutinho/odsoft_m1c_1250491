@@ -485,8 +485,10 @@ Estratégia de release escolhida: acesso beta, com a mesma flag.
 |---|---|
 | Inclusão | Username na lista, dado pelo operador |
 | Exclusão | Todos os outros, incluindo bibliotecários |
-| Passar a `on` | Sem erros e com tempos aceitáveis nos utilizadores beta |
-| Voltar a `off` | Qualquer erro ou lentidão visível |
+| Passar a `on` | Nenhum erro e p95 abaixo de 500 ms nos utilizadores beta, em pelo menos 100 usos |
+| Voltar a `off` | Qualquer erro, ou p95 de 500 ms ou mais |
+
+Os valores foram fixados em 2027-01-01, antes de medir em prod. Os 500 ms são o limite de latência do [protocolo](protocolo-medicao.md#2-cenários-e-pressupostos), ainda por confirmar com o Product Owner.
 
 | Alternativa | Porque não |
 |---|---|
@@ -503,7 +505,7 @@ Resultados em prod, com `feature.sh prod report`:
 
 **Enviesamento:** os utilizadores beta são escolhidos, não sorteados, e aqui são contas de exemplo. As métricas dizem se funciona e com que rapidez, não se é útil.
 
-- [ ] Definir valores para "tempos aceitáveis" antes de medir.
+- [x] Definir valores para "tempos aceitáveis" antes de medir.
 - [ ] Um incluído e um excluído em prod: `4.4-audiencia.log`.
 - [ ] Relatório guardado antes do deploy seguinte, que apaga os logs: `4.4-relatorio.txt`.
 - [ ] Interpretação e decisão: avançar, manter ou desligar.
