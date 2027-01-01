@@ -85,6 +85,7 @@ export default function (token) {
 }
 
 export function handleSummary(data) {
+    delete data.setup_data; // the token of the session must not be kept with the results
     const value = (metric, stat) => data.metrics[`${metric}{scenario:main}`]?.values[stat] ?? 0;
     const count = value('http_reqs', 'count');
     const row = [

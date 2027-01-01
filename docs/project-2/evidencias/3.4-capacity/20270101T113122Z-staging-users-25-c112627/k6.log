@@ -1,0 +1,3 @@
+time="2027-01-01T11:31:40Z" level=warning msg="Insufficient VUs, reached 25 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=warmup
+time="2027-01-01T11:32:41Z" level=warning msg="Insufficient VUs, reached 25 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=main
+time="2027-01-01T11:32:55Z" level=error msg="thresholds on metrics 'dropped_iterations{scenario:main}, http_req_duration{scenario:main}' have been crossed"

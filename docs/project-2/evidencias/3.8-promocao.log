@@ -1,0 +1,41 @@
+# lms-library/main #10 and lms-users/main #11: canary in staging and prod
+== logs/library-main-10.log
+Trying to acquire lock on [Resource: lms-dev]
+Lock acquired on [Resource: lms-dev], resources: [lms-dev]
+library in dev now runs ghcr.io/acacoutinho/lms-library:7009932a79c6@sha256:1f4808a597a4ddf83f4dd2f0d7b5b1c8c87607795939a7eb42e42c087c5e3f59
+Trying to acquire lock on [Resource: lms-staging]
+Lock acquired on [Resource: lms-staging], resources: [lms-staging]
+canary: 10% of the requests
+canary at 10%: 44 requests, 0 errors, 1077 ms in total; current version: 360 requests, 0 errors, 5060 ms
+canary: 50% of the requests
+canary at 50%: 202 requests, 0 errors, 3028 ms in total; current version: 198 requests, 0 errors, 2454 ms
+canary: removed
+library in staging now runs ghcr.io/acacoutinho/lms-library:7009932a79c6@sha256:1f4808a597a4ddf83f4dd2f0d7b5b1c8c87607795939a7eb42e42c087c5e3f59
+Trying to acquire lock on [Resource: lms-prod]
+Lock acquired on [Resource: lms-prod], resources: [lms-prod]
+canary: 10% of the requests
+canary at 10%: 43 requests, 0 errors, 855 ms in total; current version: 357 requests, 0 errors, 4605 ms
+canary: 50% of the requests
+canary at 50%: 202 requests, 0 errors, 2695 ms in total; current version: 198 requests, 0 errors, 2108 ms
+canary: removed
+library in prod now runs ghcr.io/acacoutinho/lms-library:7009932a79c6@sha256:1f4808a597a4ddf83f4dd2f0d7b5b1c8c87607795939a7eb42e42c087c5e3f59
+== logs/users-main-11.log
+Trying to acquire lock on [Resource: lms-dev]
+Lock acquired on [Resource: lms-dev], resources: [lms-dev]
+users in dev now runs ghcr.io/acacoutinho/lms-users:7009932a79c6@sha256:f03ec71cb2471255b80c6bf781cfecdc807891addb4d8470baaa0209fccbac0f
+Trying to acquire lock on [Resource: lms-staging]
+Lock acquired on [Resource: lms-staging], resources: [lms-staging]
+canary: 10% of the requests
+canary at 10%: 45 requests, 0 errors, 573 ms in total; current version: 360 requests, 0 errors, 1785 ms
+canary: 50% of the requests
+canary at 50%: 204 requests, 0 errors, 1599 ms in total; current version: 200 requests, 0 errors, 792 ms
+canary: removed
+users in staging now runs ghcr.io/acacoutinho/lms-users:7009932a79c6@sha256:f03ec71cb2471255b80c6bf781cfecdc807891addb4d8470baaa0209fccbac0f
+Trying to acquire lock on [Resource: lms-prod]
+Lock acquired on [Resource: lms-prod], resources: [lms-prod]
+canary: 10% of the requests
+canary at 10%: 44 requests, 0 errors, 504 ms in total; current version: 358 requests, 0 errors, 1759 ms
+canary: 50% of the requests
+canary at 50%: 204 requests, 0 errors, 1618 ms in total; current version: 199 requests, 0 errors, 1049 ms
+canary: removed
+users in prod now runs ghcr.io/acacoutinho/lms-users:7009932a79c6@sha256:f03ec71cb2471255b80c6bf781cfecdc807891addb4d8470baaa0209fccbac0f

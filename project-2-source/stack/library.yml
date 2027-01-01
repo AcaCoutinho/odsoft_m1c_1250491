@@ -7,7 +7,7 @@ services:
       SPRING_CONFIG_IMPORT: configtree:/run/secrets/
       SPRING_DATASOURCE_URL: jdbc:postgresql://library-db:5432/library
       SPRING_DATASOURCE_USERNAME: postgres
-      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 # of the memory limit below
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 -Dspringdoc.api-docs.enabled=false # of the memory limit below
       # The gateway reuses its connections, and Swarm only picks an instance for new ones. Closing each one after 10 requests
       # (100 by default) gives a new instance its share in seconds, not minutes.
       SERVER_TOMCAT_MAX_KEEP_ALIVE_REQUESTS: "10"
