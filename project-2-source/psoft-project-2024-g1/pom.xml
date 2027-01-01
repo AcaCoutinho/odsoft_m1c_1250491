@@ -240,6 +240,11 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-pmd-plugin</artifactId>
 				<version>3.25.0</version>
+				<configuration>
+					<rulesets>
+						<ruleset>${project.basedir}/pmd.xml</ruleset>
+					</rulesets>
+				</configuration>
 				<executions>
 					<execution>
 						<phase>verify</phase>
