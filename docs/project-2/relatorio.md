@@ -30,7 +30,7 @@ grep -n -e '- \[ \]' -e '_por ' docs/project-2/relatorio.md
 | [2.1](#21-ambiente-como-código) | Ambiente como código | 14% | Três ambientes a correr | Destruição e recriação | Repetir em `illu` |
 | [2.2](#22-registo-de-imagens) | Registo de imagens | 6% | Versões implantadas pelos pipelines que publicam | Falhas do registo | Logs de push e pull, digest |
 | [3.1](#31-deploy-automático-do-serviço-a) | Deploy automático de A | 3% | Chega a prod sem aprovação | Falhas e reposição | Falha em `illu` |
-| [3.2](#32-deploy-do-serviço-b-com-aprovação) | Deploy de B com aprovação | 7,5% | Notificação e aprovação | | Rejeição e expiração |
+| [3.2](#32-deploy-do-serviço-b-com-aprovação) | Deploy de B com aprovação | 7,5% | Notificação e aprovação | | Rejeição |
 | [3.3](#33-servidor-docker-remoto) | Servidor remoto | 7,5% | Seis endereços acessíveis | | Capturas |
 | [3.4](#34-testes-de-carga) | Testes de carga | 9% | | Scripts testados | Todas as campanhas |
 | [3.5](#35-escala-por-script) | Escala por script | 6% | | Scripts testados | Capacidade e nova medição |
@@ -230,7 +230,7 @@ Os utilizadores param antes de prod. O pipeline envia um email com o link para o
 |---|---|---|
 | Aprovar | Implanta; o nome de quem aprovou fica no build | `lms-users/main` #11 e #12, entre outros |
 | Rejeitar | Build `ABORTED`; prod não muda | _por demonstrar_ |
-| Sem resposta | Igual, ao fim de um dia | _por demonstrar_ |
+| Sem resposta | Igual, ao fim de um dia | Não testado: só configurado |
 
 | Decisão | Alternativa | Porquê | Custo |
 |---|---|---|---|
@@ -241,9 +241,8 @@ Os utilizadores param antes de prod. O pipeline envia um email com o link para o
 **Limite:** o pipeline não restringe quem aprova (`submitter`).
 
 - [x] Build à espera, com a versão nova em staging e a anterior em prod: `lms-users/main` #12 ([log](evidencias/3.2-espera.log)).
-- [ ] Email recebido: `3.2-email.png`.
+- [x] Email recebido, do mesmo build ([imagem](evidencias/3.2-email.png)). O prazo foi de 10 minutos só nesse dia, para os ensaios; o normal é um dia.
 - [ ] Rejeição, com a versão de prod antes e depois: `3.2-rejeicao.log`.
-- [ ] Expiração, que demora um dia: `3.2-expiracao.log`.
 
 ### 3.3 Servidor Docker remoto
 
@@ -265,7 +264,6 @@ Consulta feita de outra máquina em 2026-12-27, às 20:45, aos endereços `/actu
 **Limites:** o tráfego não usa HTTPS, só está protegido pelo Tailscale. A máquina é um ponto único de falha.
 
 - [ ] Serviços e instâncias em `illu`: `3.3-servicos.txt`.
-- [ ] Confirmar que o avaliador consegue abrir os endereços.
 
 ### 3.4 Testes de carga
 
@@ -555,4 +553,4 @@ A lista completa está em [implementacao.md](implementacao.md#10-limitações); 
 | Valor de Y, base dos 25%, e limites de latência, erros e recuperação | Product Owner | [Pressupostos do protocolo](protocolo-medicao.md#2-cenários-e-pressupostos) |
 
 - [ ] Registar as respostas e a data.
-- [ ] Identificar código ou medições partilhados com ARQSOFT, se houver.
+- [x] Não há código nem medições partilhados com ARQSOFT.
