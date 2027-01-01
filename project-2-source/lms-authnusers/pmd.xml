@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The rules of PMD for this service. They are the ones the Maven plugin 3.25.0 uses by default, listed here so that a new version of
-     the plugin does not change them unnoticed: the gate of the pipeline compares the issues with those of the previous build. -->
+     the plugin does not change them unnoticed: the gate of the pipeline depends on the number of issues. -->
 <ruleset name="lms" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
     <description>Probable bugs, unused code and superfluous code</description>
 

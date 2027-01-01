@@ -44,9 +44,14 @@ pipeline {
                         stage('Static Analysis') {
                             steps {
                                 sh '$MVN pmd:pmd spotbugs:spotbugs'
+                                // One more than the baseline of 2027-01-01 (PMD 58, SpotBugs 188): lower them as the old issues are fixed.
+                                // Not the type NEW: without a reference build, Jenkins never finds new issues.
                                 recordIssues(
-                                    tools: [pmdParser(pattern: "${DIR}/target/pmd.xml"), spotBugs(pattern: "${DIR}/target/spotbugsXml.xml")],
-                                    qualityGates: [[threshold: 1, type: 'NEW', criticality: 'UNSTABLE']])
+                                    tools: [pmdParser(pattern: "${DIR}/target/pmd.xml")],
+                                    qualityGates: [[threshold: 59, type: 'TOTAL', criticality: 'UNSTABLE']])
+                                recordIssues(
+                                    tools: [spotBugs(pattern: "${DIR}/target/spotbugsXml.xml")],
+                                    qualityGates: [[threshold: 189, type: 'TOTAL', criticality: 'UNSTABLE']])
                             }
                         }
 
