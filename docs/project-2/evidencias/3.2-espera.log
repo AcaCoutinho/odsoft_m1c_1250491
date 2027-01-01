@@ -1,0 +1,7 @@
+# lms-users/main #12 waiting for the approval, seen at 2027-01-01T17:38:48Z
+Timeout set to expire in 10 min
+Sending email to: <address>
+Timeout set to expire in 10 min
+Deploy the users service to production?
+users in staging: "commit":"c8a8009
+users in prod: "commit":"7009932

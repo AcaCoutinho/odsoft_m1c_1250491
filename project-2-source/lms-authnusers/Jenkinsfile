@@ -153,7 +153,7 @@ pipeline {
 Try it in STAGING: ${STAGING_URL}/swagger-ui/index.html
 Running version: ${STAGING_URL}/api/public/environment
 
-Approve or reject (expires in 10 minutes): ${env.BUILD_URL}input/
+Approve or reject (expires in 1 day): ${env.BUILD_URL}input/
 Build: ${env.BUILD_URL}""")
                             }
                         }
@@ -163,7 +163,7 @@ Build: ${env.BUILD_URL}""")
                                 branch 'main'
                             }
                             // Covers the wait: without an answer the build is aborted and PROD stays as it is
-                            options { timeout(time: 10, unit: 'MINUTES') }
+                            options { timeout(time: 1, unit: 'DAYS') }
                             input {
                                 message 'Deploy the users service to production?'
                                 ok 'Deploy'

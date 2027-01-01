@@ -1,0 +1,30 @@
+# lms-users/main #12, commit c8a8009: smoke tests in dev and staging
++ project-2-source/deploy.sh dev users ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3 c8a8009bb23f7348c3ea9563b728a3c9c0883626
+ok 200 http://127.0.0.1:8184/api-docs
+ok 401 http://127.0.0.1:8184/api/users/me
+ok login
+ok 200 http://127.0.0.1:8184/api/users/me
+ok 200 http://127.0.0.1:8180/api/books?title=a
+users in dev now runs ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3
++ project-2-source/deploy.sh staging users ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3 c8a8009bb23f7348c3ea9563b728a3c9c0883626
+ok 200 http://127.0.0.1:8284/api-docs
+ok 401 http://127.0.0.1:8284/api/users/me
+ok login
+ok 200 http://127.0.0.1:8284/api/users/me
+ok 200 http://127.0.0.1:8280/api/books?title=a
+ok 200 http://127.0.0.1:8284/api-docs
+ok 401 http://127.0.0.1:8284/api/users/me
+ok login
+ok 200 http://127.0.0.1:8284/api/users/me
+ok 200 http://127.0.0.1:8280/api/books?title=a
+ok 200 http://127.0.0.1:8284/api-docs
+ok 401 http://127.0.0.1:8284/api/users/me
+ok login
+ok 200 http://127.0.0.1:8284/api/users/me
+ok 200 http://127.0.0.1:8280/api/books?title=a
+ok 200 http://127.0.0.1:8284/api-docs
+ok 401 http://127.0.0.1:8284/api/users/me
+ok login
+ok 200 http://127.0.0.1:8284/api/users/me
+ok 200 http://127.0.0.1:8280/api/books?title=a
+users in staging now runs ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3
