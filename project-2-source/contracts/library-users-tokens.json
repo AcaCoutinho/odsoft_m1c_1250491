@@ -5,21 +5,12 @@
   "messages": [
     {
       "contents": {
-        "email": "ana@mail.pt",
         "roles": "READER",
         "sub": "100,ana@mail.pt"
       },
       "description": "the claims of a reader's token",
       "matchingRules": {
         "body": {
-          "$.email": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "type"
-              }
-            ]
-          },
           "$.sub": {
             "combine": "AND",
             "matchers": [

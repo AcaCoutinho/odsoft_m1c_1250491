@@ -44,7 +44,7 @@ class TokenContractIntegrationTest {
     MessagePact token(final MessagePactBuilder pact) {
         return pact.expectsToReceive("the claims of a reader's token")
                 .withContent(new PactDslJsonBody().stringMatcher("sub", "\\d+,.+", "100,ana@mail.pt")
-                        .stringValue("roles", "READER").stringType("email", "ana@mail.pt"))
+                        .stringValue("roles", "READER"))
                 .toPact();
     }
 
