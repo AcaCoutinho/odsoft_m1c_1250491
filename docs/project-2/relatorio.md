@@ -30,7 +30,7 @@ grep -n -e '- \[ \]' -e '_por ' docs/project-2/relatorio.md
 | [2.1](#21-ambiente-como-código) | Ambiente como código | 14% | Três ambientes a correr | Destruição e recriação | Repetir em `illu` |
 | [2.2](#22-registo-de-imagens) | Registo de imagens | 6% | Versões implantadas pelos pipelines que publicam | Falhas do registo | Logs de push e pull, digest |
 | [3.1](#31-deploy-automático-do-serviço-a) | Deploy automático de A | 3% | Chega a prod sem aprovação | Falhas e reposição | Falha em `illu` |
-| [3.2](#32-deploy-do-serviço-b-com-aprovação) | Deploy de B com aprovação | 7,5% | Notificação e aprovação | | Rejeição |
+| [3.2](#32-deploy-do-serviço-b-com-aprovação) | Deploy de B com aprovação | 7,5% | Notificação, aprovação e rejeição | | Expiração, não testada |
 | [3.3](#33-servidor-docker-remoto) | Servidor remoto | 7,5% | Seis endereços acessíveis | | Capturas |
 | [3.4](#34-testes-de-carga) | Testes de carga | 9% | | Scripts testados | Todas as campanhas |
 | [3.5](#35-escala-por-script) | Escala por script | 6% | | Scripts testados | Capacidade e nova medição |
@@ -229,7 +229,7 @@ Os utilizadores param antes de prod. O pipeline envia um email com o link para o
 | Resposta | Comportamento configurado | Provado em `illu` |
 |---|---|---|
 | Aprovar | Implanta; o nome de quem aprovou fica no build | `lms-users/main` #11 e #12, entre outros |
-| Rejeitar | Build `ABORTED`; prod não muda | _por demonstrar_ |
+| Rejeitar | Build `ABORTED`; prod não muda | `lms-users/main` #13 |
 | Sem resposta | Igual, ao fim de um dia | Não testado: só configurado |
 
 | Decisão | Alternativa | Porquê | Custo |
@@ -242,7 +242,7 @@ Os utilizadores param antes de prod. O pipeline envia um email com o link para o
 
 - [x] Build à espera, com a versão nova em staging e a anterior em prod: `lms-users/main` #12 ([log](evidencias/3.2-espera.log)).
 - [x] Email recebido, do mesmo build ([imagem](evidencias/3.2-email.png)). O prazo foi de 10 minutos só nesse dia, para os ensaios; o normal é um dia.
-- [ ] Rejeição, com a versão de prod antes e depois: `3.2-rejeicao.log`.
+- [x] Rejeição: staging ficou com `1e88f94` e prod manteve `c8a8009` ([log](evidencias/3.2-rejeicao.log)).
 
 ### 3.3 Servidor Docker remoto
 
