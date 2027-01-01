@@ -60,7 +60,6 @@ public class Isbn implements Serializable {
             sum += (i % 2 == 0) ? digit : digit * 3;
         }
 
-        int remainder = sum % 10;
         int checksum = 10 - (sum % 10);
         if (checksum == 10) {
             checksum = 0;
