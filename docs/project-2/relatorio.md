@@ -60,23 +60,26 @@ grep -n -e '- \[ \]' -e '_por ' docs/project-2/relatorio.md
 
 ### 1.1 Análise estática
 
-PMD e SpotBugs correm em paralelo com os testes nos dois pipelines. Um problema novo deixa o build `UNSTABLE`, e um build `UNSTABLE` não é implantado.
+PMD e SpotBugs correm em paralelo com os testes nos dois pipelines. Um problema acima da base deixa o build `UNSTABLE`, e um build `UNSTABLE` não é implantado. As regras do PMD estão em `pmd.xml`, em cada serviço.
 
 | Serviço | PMD | SpotBugs |
 |---|---:|---:|
-| Biblioteca | 59 | 188 |
+| Biblioteca | 58 | 188 |
 | Utilizadores | 23 | 45 |
 
-Valores de 2026-12-26, que servem de base.
+Valores do Jenkins em 2027-01-01, iguais em todos os builds anteriores, que servem de base.
+
+**Defeito encontrado ao testar o gate:** até 2027-01-01 contavam-se só os problemas "novos" (`NEW`). O Jenkins não tinha um build de referência, por isso via sempre zero, e uma variável por usar passou e foi implantada em dev ([1.1-gate-que-nao-funcionava.log](evidencias/1.1-gate-que-nao-funcionava.log)). O gate passou a limitar o total.
 
 | Decisão | Alternativa | Porquê | Custo |
 |---|---|---|---|
-| Contar só problemas novos | Contar o total | Nada novo entra, e os antigos não bloqueiam | Os antigos continuam por corrigir |
+| Limitar o total à base atual | Contar só os novos | Não depende de um build de referência; os antigos não bloqueiam | Corrigir um e acrescentar outro passa; o limite tem de ser baixado à mão |
+| Regras por defeito do plugin, copiadas para o repositório | Todas as regras do PMD | Erros prováveis e código a mais; as de estilo e de métricas esconderiam esses | Não avaliam nomes nem complexidade |
 | `UNSTABLE` em vez de `FAILURE` | Parar logo o build | Os relatórios são publicados na mesma | |
 
-**Limite:** usam-se as regras por defeito das ferramentas; não há ficheiro de regras no repositório.
+**Limite:** o SpotBugs usa as regras por defeito, que não estão no repositório.
 
-- [ ] Versionar as regras do PMD e justificar as escolhidas.
+- [x] Versionar as regras do PMD e justificar as escolhidas.
 - [ ] Build com um problema novo, `UNSTABLE` e sem deploy: `1.1-gate-falhado.png`.
 - [ ] Um falso positivo analisado: regra, código e decisão.
 
@@ -94,7 +97,7 @@ Valores de 2026-12-26, que servem de base.
 **Limite:** a cobertura de ramos é baixa. Os mínimos do gate estão logo abaixo dos valores atuais, para impedir que desçam.
 
 - [ ] Atualizar as contagens com o último build da `main`: `1.2-testes.png`.
-- [ ] Build com uma asserção falhada, sem deploy, e o build seguinte corrigido: `1.2-assercao-falhada.png`.
+- [x] Build com uma asserção falhada, sem deploy: `lms-users/dev` #16, em que as passwords de 8 caracteres passaram a ser recusadas ([log](evidencias/1.2-assercao-falhada.log)).
 
 ### 1.3 Testes de mutação
 
@@ -129,8 +132,10 @@ A biblioteca (consumidor) declara com Pact o que usa dos utilizadores (fornecedo
 
 **Limite:** um contrato não garante o comportamento completo nem que as chaves dos tokens coincidem. Isso cabe aos smoke tests.
 
-- [ ] Build compatível, com os commits comparados: `1.4-contrato-compativel.log`.
-- [ ] Build com um contrato incompatível, bloqueado antes do deploy: `1.4-contrato-incompativel.log`.
+**Em `illu`, em 2027-01-01:**
+
+- **Compatível:** `lms-library/main` #10 e `lms-users/main` #11 verificaram os três ambientes. Antes de staging e prod, os utilizadores `7009932` foram comparados com a biblioteca `1cf766f`, que era a versão lá implantada ([log](evidencias/1.4-contrato-compativel.log)).
+- **Incompatível:** a biblioteca passou a exigir `email` no token. `lms-library/dev` #16 falhou com `missing the following keys: email`, antes do deploy, e dev manteve a versão anterior ([log](evidencias/1.4-contrato-incompativel.log)).
 
 ### 1.5 Imagem versionada
 
@@ -145,8 +150,8 @@ O pipeline constrói a imagem com o jar que passou nos testes. O commit fica na 
 
 **Limite:** a imagem base é indicada por uma tag, que pode mudar de conteúdo. Dois builds do mesmo commit podem não ser iguais; por isso o deploy usa o digest.
 
-- [ ] Log do build com tag e digest: `1.5-imagem.log`.
-- [ ] Tamanho da imagem, comparado com a mesma sobre o JDK.
+- [x] Log do build com tag e digest: [1.5-imagem.log](evidencias/1.5-imagem.log).
+- [x] Tamanho: 439 MB descomprimida, nos dois serviços. A base com JRE tem 77 MB comprimidos e a equivalente com JDK (`21-jdk-alpine`) tem 186 MB: são menos 109 MB em cada download da base.
 
 ## 2. Ambiente e registo
 
@@ -195,7 +200,7 @@ Os três ambientes nascem dos mesmos ficheiros, em [stack/](../../project-2-sour
 | Registo do GitHub | Registo próprio em `illu` | Não se perde com a máquina, nem exige manter TLS e contas | Sem o GitHub não há versões novas |
 | Não reconstruir uma tag existente | Substituir | Um commit corresponde sempre à mesma imagem | É uma regra do script, não do registo |
 
-- [ ] Log do pipeline com login sem segredos, push, tag e digest: `2.2-publicar.log`.
+- [x] Log do pipeline com login sem segredos, push, tag e digest: [2.2-publicar.log](evidencias/2.2-publicar.log).
 - [ ] O mesmo digest no registo e nos três ambientes: `2.2-digests.txt`.
 
 ## 3. Deploy
@@ -214,7 +219,7 @@ O build #2 é uma falha real: a progressão parou e prod não mudou. [`deploy.sh
 
 **Risco:** sem aprovação, um erro que os testes não apanhem chega a prod. O canary limita a parte dos pedidos afetada.
 
-- [ ] Log completo de uma promoção, de dev a prod: `3.1-promocao.log`.
+- [x] Log de uma promoção, da imagem até prod: `lms-library/main` #10. O build completo demorou 24 min 41 s, incluindo a espera pelos deploys dos utilizadores ([log](evidencias/3.1-promocao.log)).
 - [ ] Versão que falha depois de implantada, e a reposição: `3.1-falha-reposicao.log`.
 
 ### 3.2 Deploy do serviço B com aprovação
@@ -223,7 +228,7 @@ Os utilizadores param antes de prod. O pipeline envia um email com o link para o
 
 | Resposta | Comportamento configurado | Provado em `illu` |
 |---|---|---|
-| Aprovar | Implanta; o nome de quem aprovou fica no build | `lms-users/main` #2 e #4 |
+| Aprovar | Implanta; o nome de quem aprovou fica no build | `lms-users/main` #11, entre outros |
 | Rejeitar | Build `ABORTED`; prod não muda | _por demonstrar_ |
 | Sem resposta | Igual, ao fim de um dia | _por demonstrar_ |
 
@@ -374,7 +379,15 @@ Estratégia de rollout escolhida. Uma instância da versão nova passa os smoke 
 
 **Riscos:** duas versões usam o mesmo esquema ao mesmo tempo, por isso só se podem fazer alterações compatíveis com a anterior. Revogar o canary não desfaz o esquema. É preciso memória para mais uma instância.
 
-- [ ] Log de uma promoção, com os pedidos e erros de cada passo: `3.8-promocao.log`.
+Promoção do commit `7009932`, em 2027-01-01 ([log](evidencias/3.8-promocao.log)). Nenhum erro em nenhum passo:
+
+| Serviço e ambiente | Passo de 10%: canary / atual | Passo de 50%: canary / atual |
+|---|---:|---:|
+| Biblioteca, staging | 44 / 360 | 202 / 198 |
+| Biblioteca, prod | 43 / 357 | 202 / 198 |
+| Utilizadores, staging | 45 / 360 | 204 / 200 |
+| Utilizadores, prod | 44 / 358 | 204 / 199 |
+
 - [ ] Recuperação em `illu`: a mesma prova de [4.2](#42-revogação-automática).
 
 ### Continuidade em falhas e atualizações
@@ -424,7 +437,17 @@ Lançamento do commit `1a06dbe` em `illu`, em 2026-12-26. Medido de outra máqui
 
 **Limites:** com 2 pedidos por segundo, uma interrupção de menos de meio segundo pode não ser vista. A exposição é por pedido: o mesmo utilizador pode alternar entre versões.
 
-- [ ] Pedidos, erros e disponibilidade antes, durante e depois, com dados em bruto: `4.1-exposicao.csv`.
+**Repetição com dados em bruto:** lançamento de `7009932`, em 2027-01-01, com cerca de 1,5 pedidos por segundo a cada porta, medidos de outra máquina ([4.1-exposicao.csv](evidencias/4.1-exposicao.csv)):
+
+| Serviço | Primeira resposta da versão nova | Última da antiga | p95 antes, durante e depois | Falhas |
+|---|---|---|---:|---:|
+| Utilizadores, staging | 16:42:19 | 16:45:16 | 168, 131 e 175 ms | 0 em 3 658 |
+| Biblioteca, staging | 16:47:56 | 16:50:54 | 158, 193 e 172 ms | 0 em 3 660 |
+| Utilizadores, prod | 16:49:54 | 16:52:49 | 160, 176 e 174 ms | 0 em 3 660 |
+| Biblioteca, prod | 16:55:21 | 16:58:20 | 170, 195 e 164 ms | 0 em 3 658 |
+
+Horas em UTC. A latência inclui a rede entre as duas máquinas.
+
 - [ ] Os mesmos valores com mais carga: caso `same` da campanha `update`.
 
 ### 4.2 Revogação automática

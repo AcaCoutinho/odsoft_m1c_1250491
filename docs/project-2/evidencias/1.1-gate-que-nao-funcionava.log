@@ -1,0 +1,13 @@
+# lms-library/dev #17, commit 60d35cd: a new issue (58 to 59) that the gate of type NEW let through
+[PMD] -> found 59 issues (skipped 0 duplicates)
+[PMD] No valid reference build found
+[PMD] Evaluating quality gates
+[PMD]    - [New (any severity)]: ≪Success≫ - (Actual value: 0, Quality gate: 1.00)
+[PMD] Created analysis result for 59 issues (found 0 new issues, fixed 0 issues)
+[SpotBugs] -> found 189 issues (skipped 0 duplicates)
+[SpotBugs] No valid reference build found
+[SpotBugs] Evaluating quality gates
+[SpotBugs]    - [New (any severity)]: ≪Success≫ - (Actual value: 0, Quality gate: 1.00)
+[SpotBugs] Created analysis result for 189 issues (found 0 new issues, fixed 0 issues)
+Published ghcr.io/acacoutinho/lms-library:60d35cd61622@sha256:fc1812b4e0c9ec080aaf8142b0e2018855f363aea96e6823ce31df21ad4bf3ad
+Finished: SUCCESS

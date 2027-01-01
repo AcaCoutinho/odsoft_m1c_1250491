@@ -1,0 +1,13 @@
+# lms-users/dev #16, commit 60d35cd: passwords of 8 characters refused
+[ERROR] Tests run: 11, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.176 s <<< FAILURE! -- in pt.psoft.g1.psoftg1.usermanagement.unit.PasswordTest
+[ERROR] pt.psoft.g1.psoftg1.usermanagement.unit.PasswordTest.ensureEightCharactersAreAccepted -- Time elapsed: 0.031 s <<< FAILURE!
+[ERROR] pt.psoft.g1.psoftg1.usermanagement.unit.PasswordTest.ensureValidPasswordsAreAccepted(String)[1] -- Time elapsed: 0.004 s <<< FAILURE!
+[ERROR] pt.psoft.g1.psoftg1.usermanagement.unit.PasswordTest.ensureValidPasswordsAreAccepted(String)[2] -- Time elapsed: 0.007 s <<< FAILURE!
+[ERROR]   PasswordTest.ensureEightCharactersAreAccepted:39 Unexpected exception thrown: java.lang.IllegalArgumentException: Given Password is not valid. It must contain at least 8 characters, 1 upper case letter, 1 lower case letter and 1 number or special cha
+[ERROR]   PasswordTest.ensureValidPasswordsAreAccepted:21 Unexpected exception thrown: java.lang.IllegalArgumentException: Given Password is not valid. It must contain at least 8 characters, 1 upper case letter, 1 lower case letter and 1 number or special char
+[ERROR] Tests run: 44, Failures: 3, Errors: 0, Skipped: 1
+Stage "Integration Tests" skipped due to earlier failure(s)
+Stage "Mutation Tests" skipped due to earlier failure(s)
+Stage "Archive" skipped due to earlier failure(s)
+Stage "Deploy" skipped due to earlier failure(s)
+Finished: FAILURE
