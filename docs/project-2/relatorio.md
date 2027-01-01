@@ -80,7 +80,7 @@ Valores do Jenkins em 2027-01-01, iguais em todos os builds anteriores, que serv
 **Limite:** o SpotBugs usa as regras por defeito, que não estão no repositório.
 
 - [x] Versionar as regras do PMD e justificar as escolhidas.
-- [ ] Build com um problema novo, `UNSTABLE` e sem deploy: `1.1-gate-falhado.png`.
+- [x] Build com um problema novo, `UNSTABLE` e sem deploy: `lms-library/dev` #18, com a mesma variável por usar, depois da correção. O PMD chegou a 59 e o SpotBugs a 189; não houve imagem publicada e dev manteve a versão anterior ([log](evidencias/1.1-gate-falhado.log)).
 - [ ] Um falso positivo analisado: regra, código e decisão.
 
 ### 1.2 Testes unitários

@@ -1,0 +1,10 @@
+# lms-library/dev #18, commit 83fb839: an unused variable takes the issues above the base (58 and 188), so nothing is published or deployed
+Checking out Revision 83fb8399c517b5a8f9b20d2706d0da8320ad9601 (dev)
+[PMD] -> found 59 issues (skipped 0 duplicates)
+[PMD] Evaluating quality gates
+[PMD]    - [Total (any severity)]: ≪Unstable≫ - (Actual value: 59, Quality gate: 59.00)
+[SpotBugs] -> found 189 issues (skipped 0 duplicates)
+[SpotBugs] Evaluating quality gates
+[SpotBugs]    - [Total (any severity)]: ≪Unstable≫ - (Actual value: 189, Quality gate: 189.00)
+Stage "Deploy" skipped due to when conditional
+Finished: UNSTABLE
