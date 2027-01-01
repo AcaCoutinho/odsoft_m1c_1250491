@@ -5,7 +5,7 @@ import java.beans.Transient;
 public class Password {
     private String password;
 
-    private final String regexValid = "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9\\W]).{8,}$";
+    private final String regexValid = "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9\\W]).{9,}$";
 
     public Password(String newPasswd) {
         updatePassword(newPasswd);
