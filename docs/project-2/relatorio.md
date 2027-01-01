@@ -228,7 +228,7 @@ Os utilizadores param antes de prod. O pipeline envia um email com o link para o
 
 | Resposta | Comportamento configurado | Provado em `illu` |
 |---|---|---|
-| Aprovar | Implanta; o nome de quem aprovou fica no build | `lms-users/main` #11, entre outros |
+| Aprovar | Implanta; o nome de quem aprovou fica no build | `lms-users/main` #11 e #12, entre outros |
 | Rejeitar | Build `ABORTED`; prod não muda | _por demonstrar_ |
 | Sem resposta | Igual, ao fim de um dia | _por demonstrar_ |
 
