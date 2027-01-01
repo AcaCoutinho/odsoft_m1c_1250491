@@ -269,8 +269,10 @@ O perfil, os dados, as condições e os critérios foram escritos antes das camp
 
 | Serviço | Pedidos/s | Commit | O que limita |
 |---|---:|---|---|
-| Biblioteca | _por medir_ | | |
-| Utilizadores | _por medir_ | | |
+| Biblioteca | 300 | `1cf766f` | A 350, o CPU da instância (94% a 97% de um núcleo) e a base de dados, que passa de 109% para cerca de 230% |
+| Utilizadores | 25 | `1cf766f` | O CPU da instância (cerca de 97%); a base de dados fica em 2% |
+
+Medido em `illu` em 2027-01-01 (`lms-load` #3 e #4). A biblioteca falhou duas vezes a 350, e os utilizadores duas vezes a 37. **O valor dos utilizadores é marginal:** a 25 falhou no primeiro ensaio (p95 de 1 786 ms) e passou na repetição (110 ms).
 
 **Pico** (P2), mediana de 3 repetições, com mínimo e máximo:
 
@@ -315,7 +317,7 @@ Os [ensaios no Mac](implementacao.md#resultados-no-mac) serviram para testar os 
 
 **Limite:** o script reage, não prevê. No ensaio do Mac, um pico brusco falhou o critério de latência (p95 de 1 665 ms), porque a subida foi mais rápida do que o arranque das instâncias.
 
-- [ ] Capacidades de `illu` em `environments/*.env`, com commit.
+- [x] Capacidades de `illu` em `environments/*.env`, com commit.
 - [ ] `elasticity`, 3 repetições, nos dois serviços: `3.5-elasticity/`.
 - [ ] Interpretação: recursos poupados face a 4 fixas, e efeitos adversos.
 
