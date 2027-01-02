@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import org.hibernate.StaleObjectStateException;
+import org.hibernate.annotations.BatchSize;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.bookmanagement.services.UpdateBookRequest;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
@@ -48,6 +49,7 @@ public class Book extends EntityWithPhoto {
             @Index(name = "ix_book_authors_book", columnList = "book_pk"),
             @Index(name = "ix_book_authors_author", columnList = "authors_author_number")
     })
+    @BatchSize(size = 50) // the authors of up to 50 books in one query, instead of one query for each book
     private List<Author> authors = new ArrayList<>();
 
     @Embedded
