@@ -1,0 +1,64 @@
+# illu, 2027-01-02 (UTC): staging deleted with its data, and created again by the pipelines
+14:25:22 before
+lms-staging_gateway 1/1
+lms-staging_library 2/2
+lms-staging_library-db 1/1
+lms-staging_library-init 0/1 (1/1 completed)
+lms-staging_users 2/2
+lms-staging_users-db 1/1
+lms-staging_users-init 0/1 (1/1 completed)
+lms-staging_users_data
+lms-staging_library_db_data
+lms-staging_library_uploads
+14:25:34 deleted in 12 s
+14:25:34 left of staging: 0 containers, 0 volumes, 0 services
+14:25:34 the containers of dev, prod and project 1 are the same: 14
+
+# answers right after: 000 is no answer
+8180 200
+8184 200
+8280 000
+8284 000
+8380 200
+8384 200
+
+# lms-users/main #17
+contracts: library is not deployed in staging yet, nothing to check
++ project-2-source/deploy.sh staging users ghcr.io/acacoutinho/lms-users:0522005dfb24@sha256:c09a498b10a96a4a84fd15a05f268952a62aa8d2e215f5374dc6691ad53841f3 0522005dfb248039172aaa7b720ce53fdf0fd526
+Creating network lms-staging_default
+Creating service lms-staging_gateway
+Creating service lms-staging_users-db
+Creating service lms-staging_users-init
+Creating service lms-staging_users
+ok 200 http://127.0.0.1:8284/api-docs
+ok 401 http://127.0.0.1:8284/api/users/me
+ok login
+ok 200 http://127.0.0.1:8284/api/users/me
+users in staging now runs ghcr.io/acacoutinho/lms-users:0522005dfb24@sha256:c09a498b10a96a4a84fd15a05f268952a62aa8d2e215f5374dc6691ad53841f3
+
+# lms-library/main #16
+contracts: library 0522005dfb248039172aaa7b720ce53fdf0fd526 with users 0522005dfb248039172aaa7b720ce53fdf0fd526, for staging
+contracts: compatible
++ project-2-source/deploy.sh staging library ghcr.io/acacoutinho/lms-library:0522005dfb24@sha256:1045cef0828392cf933e24ad51b094cd18cf8bc772ac7efdcd6de682b6cb4264 0522005dfb248039172aaa7b720ce53fdf0fd526
+Updating service lms-staging_gateway (id: gv93c8ni9w50rvrxbgewto5do)
+Creating service lms-staging_library-db
+Creating service lms-staging_library-init
+Creating service lms-staging_library
+ok 200 http://127.0.0.1:8280/api-docs
+ok 401 http://127.0.0.1:8280/api/books?title=a
+ok login
+ok 200 http://127.0.0.1:8280/api/books?title=a
+library in staging now runs ghcr.io/acacoutinho/lms-library:0522005dfb24@sha256:1045cef0828392cf933e24ad51b094cd18cf8bc772ac7efdcd6de682b6cb4264
+
+# the new environment
+14:31:35 created lms-staging_gateway, 1/1 running
+14:31:35 created lms-staging_users-db, 1/1 running
+14:31:57 created lms-staging_users, 2/2 running
+14:34:37 created lms-staging_library-db, 1/1 running
+14:35:02 created lms-staging_library, 2/2 running
+volume lms-staging_users_data created 2027-01-02T14:31:36Z
+volume lms-staging_library_db_data created 2027-01-02T14:34:38Z
+volume lms-staging_library_uploads created 2027-01-02T14:35:03Z
+14
+8280 {"status":"UP"}
+8284 {"status":"UP"}

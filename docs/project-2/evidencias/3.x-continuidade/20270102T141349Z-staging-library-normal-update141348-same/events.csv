@@ -1,0 +1,6 @@
+1798899350,start
+1798899441,canary: 10% of the requests
+1798899509,canary at 10%: 2626 requests, 0 errors, 316645 ms in total; current version: 23406 requests, 0 errors, 248610 ms
+1798899509,canary: 50% of the requests
+1798899581,canary at 50%: 13836 requests, 0 errors, 2671255 ms in total; current version: 13774 requests, 0 errors, 121082 ms
+1798899739,canary: removed

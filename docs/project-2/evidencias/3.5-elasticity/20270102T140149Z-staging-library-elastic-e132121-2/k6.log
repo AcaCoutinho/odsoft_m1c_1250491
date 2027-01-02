@@ -1,0 +1,2 @@
+time="2027-01-02T14:03:06Z" level=warning msg="Insufficient VUs, reached 1200 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=main
+time="2027-01-02T14:07:19Z" level=error msg="thresholds on metrics 'dropped_iterations{scenario:main}, http_req_duration{scenario:main}' have been crossed"

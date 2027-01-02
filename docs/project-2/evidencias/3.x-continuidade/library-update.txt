@@ -1,0 +1,25 @@
+# lms-load #9 (1e88f94, 300 requests/s) and #21 (5788796, 400 requests/s): both updates were reverted
+
+20270102T024726Z-staging-library-normal-update024725-same
+requests,per_second,not_sent,errors_pct,p50_ms,p95_ms,p99_ms,max_ms
+136256,283.9,7745,0.09,13.9,1989.1,4940.6,10015.6
+02:49:58 Creating service lms-staging_library-canary
+02:50:53 canary: 10% of the requests
+02:52:00 canary at 10%: 1952 requests, 0 errors, 110144 ms in total; current version: 17378 requests, 0 errors, 181849 ms
+02:52:00 canary: 50% of the requests
+02:53:06 canary at 50%: 9603 requests, 0 errors, 908286 ms in total; current version: 9563 requests, 0 errors, 115164 ms
+02:55:44 canary: removed
+02:55:56 SMOKE FAILED (staging, library): http://127.0.0.1:8280/api-docs answered 000 instead of 200
+02:57:49 Deploy failed: library in staging is back on ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43
+
+20270102T141349Z-staging-library-normal-update141348-same
+requests,per_second,not_sent,errors_pct,p50_ms,p95_ms,p99_ms,max_ms
+179206,373.3,12795,0.13,11.3,2135.6,5950.8,10039.4
+14:16:23 Creating service lms-staging_library-canary
+14:17:21 canary: 10% of the requests
+14:18:29 canary at 10%: 2626 requests, 0 errors, 316645 ms in total; current version: 23406 requests, 0 errors, 248610 ms
+14:18:29 canary: 50% of the requests
+14:19:41 canary at 50%: 13836 requests, 0 errors, 2671255 ms in total; current version: 13774 requests, 0 errors, 121082 ms
+14:22:19 canary: removed
+14:22:32 SMOKE FAILED (staging, library): http://127.0.0.1:8280/api-docs answered 000 instead of 200
+14:24:23 Deploy failed: library in staging is back on ghcr.io/acacoutinho/lms-library:5788796684f1@sha256:81fc5fa6af8159845ee528a6f754e11ec920ad9cd65f

@@ -1,0 +1,30 @@
+# lms-load #3, library 1cf766f, before the fixes: 300 requests/s, failed at 350
+
+# lms-load #15, library 4f5d0ad, only with the indexes
+run                                                 result  requests/s  not sent  errors %  p50 ms  p95 ms  p99 ms  cpu  db cpu
+20270102T110953Z-staging-library-50-c110953-warmup  FAIL    49.7        19        0.00      22.2    556.1   860.8   86   32
+20270102T111129Z-staging-library-50-c110953         PASS    50.0        0         0.00      5.4     23.0    25.0    28   21
+20270102T111305Z-staging-library-100-c110953        PASS    100.0       0         0.00      3.8     14.5    19.1    28   28
+20270102T111441Z-staging-library-200-c110953        PASS    200.0       1         0.00      3.5     48.2    181.1   39   51
+20270102T111617Z-staging-library-400-c110953        FAIL    260.0       8402      0.00      1448.3  2804.4  3602.9  99   174
+20270102T111754Z-staging-library-400-c110953-again  FAIL    281.9       7086      0.00      1348.0  2576.1  3367.9  96   179
+20270102T111931Z-staging-library-300-c110953        PASS    300.0       0         0.00      3.7     15.9    21.4    57   88
+20270102T112107Z-staging-library-350-c110953        FAIL    342.5       451       0.00      10.4    1337.0  1966.1  82   146
+20270102T112244Z-staging-library-350-c110953-again  FAIL    308.1       2517      0.00      977.4   2081.1  2718.5  94   175
+LIBRARY_CAPACITY=300 for environments/staging.env (failed at 350)
+
+# lms-load #17, library 5788796, with the two fixes
+run                                                 result  requests/s  not sent  errors %  p50 ms  p95 ms  p99 ms  cpu  db cpu
+20270102T121618Z-staging-library-50-c121618-warmup  FAIL    49.1        53        0.00      28.6    832.4   1421.3  92   25
+20270102T121754Z-staging-library-50-c121618         PASS    50.0        0         0.00      5.3     22.3    23.6    27   18
+20270102T121930Z-staging-library-100-c121618        PASS    100.0       0         0.00      3.5     15.1    19.3    26   27
+20270102T122106Z-staging-library-200-c121618        PASS    200.0       0         0.00      2.6     11.0    17.1    36   44
+20270102T122242Z-staging-library-400-c121618        FAIL    368.6       1887      0.00      923.5   1978.0  2651.6  97   186
+20270102T122419Z-staging-library-400-c121618-again  PASS    400.0       0         0.00      3.7     32.3    146.8   71   118
+20270102T122555Z-staging-library-800-c121618        FAIL    356.6       26607     0.00      2266.0  3354.3  3987.9  99   200
+20270102T122733Z-staging-library-800-c121618-again  FAIL    359.4       26435     0.00      2263.0  3349.9  3975.2  99   205
+20270102T122911Z-staging-library-600-c121618        FAIL    364.5       14132     0.00      1625.2  2676.4  3270.7  99   206
+20270102T123049Z-staging-library-600-c121618-again  FAIL    368.9       13870     0.00      1592.7  2636.4  3215.2  99   206
+20270102T123226Z-staging-library-500-c121618        FAIL    385.1       6893      0.00      1223.5  2210.3  2793.7  98   202
+20270102T123404Z-staging-library-500-c121618-again  FAIL    388.7       6681      0.00      1208.8  2192.7  2776.3  98   203
+LIBRARY_CAPACITY=400 for environments/staging.env (failed at 500)

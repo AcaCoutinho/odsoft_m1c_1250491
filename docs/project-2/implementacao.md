@@ -1,6 +1,6 @@
 # Projeto 2: implementação explicada
 
-Decisões e código do que está feito em 2026-12-27. O que falta e a ordem de trabalho estão em [o-que-implementar.md](o-que-implementar.md); os comandos, no [README](../../project-2-source/README.md).
+Decisões, alternativas e código em detalhe. Os resultados finais estão no [relatório](relatorio.md), as provas em [evidencias.md](evidencias.md) e os comandos no [README](../../project-2-source/README.md).
 
 **Âmbito:** ligação entre os dois serviços, PostgreSQL, 2 instâncias por serviço, três ambientes em Docker Swarm, canary, contratos entre os serviços e um pipeline por serviço até prod. Os três ambientes correm em Swarm em `illu`, implantados pelos pipelines. O canary promoveu a primeira versão em `illu` em 2026-12-26; a revogação só foi provocada num Mac. A release de uma funcionalidade nova é controlada por uma feature flag, testada num Mac e ainda não em `illu`. Os testes de carga, o ajuste do número de instâncias e as campanhas de falha, atualização e rollback também só foram testados num Mac.
 
@@ -903,7 +903,7 @@ Primeiro lançamento com canary em `illu`, pelos pipelines da `main`, com o comm
 - Os utilizadores também chegaram a prod, sem medição do canary.
 - **Houve uma interrupção de cerca de 5 s em cada ambiente** (18:51:10 em staging, 18:56:28 em prod), antes do canary: o `gateway.yml` mudou e o Swarm parou o proxy antigo antes de arrancar o novo. Perderam-se 8 a 9 pedidos por porta. Corrigido depois; ver a tabela seguinte.
 
-Falta demonstrar a revogação em `illu`.
+A revogação em `illu` está nas [evidências](evidencias.md#42-revogação-automática).
 
 Substituição do proxy, num Mac, em staging, só com os utilizadores implantados. Os pedidos partiram de contentores na rede da máquina Linux:
 
@@ -978,7 +978,7 @@ Verificações do registo, num Mac, com um registo local com password e uma stac
 | Versão com o commit errado | Volta ao digest anterior |
 | Matar uma instância, sem credenciais no Swarm | 2 instâncias saudáveis em 10 s |
 
-Falta correr no Jenkins, com o registo do GitHub.
+No Jenkins, com o registo do GitHub: ver as [evidências](evidencias.md#14-contratos).
 
 Verificações em `illu`, com o commit `8822096`:
 
@@ -1007,9 +1007,9 @@ Primeiro lançamento a partir da `main`, em `illu`, com o commit `e000fc3`:
 | Os dois jobs a chegar a prod ao mesmo tempo | A biblioteca esperou pelo `lock` dos utilizadores |
 | Smoke tests em staging e prod a partir de outra máquina | Passam nos dois serviços |
 
-Por testar no Jenkins: um contrato incompatível, a rejeição, a expiração e o rollback em prod.
+O contrato incompatível, a rejeição e o rollback em prod foram provados depois, e estão nas [evidências](evidencias.md). A expiração não foi testada.
 
-São verificações pontuais, não campanhas. As campanhas seguem o [protocolo de medição](protocolo-medicao.md) e estão por correr em `illu`.
+São verificações pontuais, não campanhas. As campanhas seguem o [protocolo de medição](protocolo-medicao.md), e os resultados estão no [relatório](relatorio.md#34-testes-de-carga).
 
 ## 10. Limitações
 
@@ -1150,7 +1150,7 @@ Dois problemas encontrados e corrigidos durante os testes:
 
 Testes automáticos: `FeatureFlagTest` (quem vê em cada estado), `RelatedBooksServiceTest` (o dark launch só corre em `dark`, e uma falha não para os seguintes), `FeatureApiSystemTest` (os quatro estados pela API, permissões e documentação pública) e a consulta em `BookRepositoryIntegrationTest`, também em PostgreSQL.
 
-Por fazer em `illu`: criar o job e percorrer os estados em prod, guardando os logs.
+Em prod, os estados foram percorridos com o job `lms-feature`: ver as [evidências](evidencias.md#43-e-44-feature-flag-em-prod).
 
 ## 12. Carga e escala
 
@@ -1190,7 +1190,7 @@ Se as instâncias já estiverem no limite, os pedidos servidos ficam abaixo da p
 
 ### Resultados no Mac
 
-Em 2026-12-27, num Swarm de um nó com 10 CPUs. São ensaios curtos (10 a 20 s de medição, 120 s na elasticidade), **uma repetição cada**: servem para testar os scripts, não para tirar conclusões. Os valores de `illu` serão outros.
+Em 2026-12-27, num Swarm de um nó com 10 CPUs. São ensaios curtos (10 a 20 s de medição, 120 s na elasticidade), **uma repetição cada**: servem para testar os scripts, não para tirar conclusões. Os valores de `illu` estão no [relatório](relatorio.md#34-testes-de-carga).
 
 Capacidade de uma instância com 1 CPU: utilizadores, 60 pedidos/s (falha a 70), porque cada login custa cerca de 60 ms de processador; biblioteca, 1 400 (falha a 1 600). A da biblioteca foi medida antes de mudar as ligações e de repetir os ritmos falhados.
 
@@ -1208,7 +1208,7 @@ Elasticidade nos utilizadores, de 60 a 180 pedidos/s e de volta, com verificaç�
 - Num ensaio anterior, igual mas mais curto, cada instância nova demorou 10 a 15 s a ficar pronta.
 - **Não cumpriu os critérios:** p95 de 1 665 ms. A subida demorou 6 s, menos do que as instâncias novas a arrancar e a aquecer. Com 4 instâncias fixas, o ensaio anterior passou.
 
-**Na biblioteca, o limite seguinte é a base de dados.** A 1 000 pedidos por segundo, a base de dados gastou 132% de CPU e as duas instâncias juntas 86%. A tabela `book_authors` não tem índice em `book_pk`: cada livro lido percorre-a toda. Acrescentar instâncias não resolve isto; um índice sim. É uma boa candidata a "versão alterada" na campanha de carga.
+**Na biblioteca, o limite seguinte é a base de dados.** A 1 000 pedidos por segundo, a base de dados gastou 132% de CPU e as duas instâncias juntas 86%. A tabela `book_authors` não tinha índice em `book_pk`: cada livro lido percorria-a toda. Foi corrigido depois, e os resultados estão no [relatório](relatorio.md#34-testes-de-carga).
 
 ### Falhas, atualização e rollback
 
