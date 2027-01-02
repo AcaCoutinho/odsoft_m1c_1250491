@@ -2,7 +2,7 @@
 
 Escrito em 2026-12-27, antes das campanhas em `illu`. Define o que se mede, como, e quando um resultado conta. Uma alteração depois da primeira campanha fica registada na [última secção](#8-alterações).
 
-**Estado:** os scripts foram testados num Mac. Nenhuma campanha correu ainda em `illu`.
+**Estado:** as campanhas correram em `illu` entre 2027-01-01 e 2027-01-02. Os resultados estão no [relatório](relatorio.md#34-testes-de-carga).
 
 ## 1. Perguntas
 
@@ -184,3 +184,7 @@ O aquecimento é necessário: nos testes no Mac, uma instância acabada de arran
 |---|---|---|
 | 2026-12-27 | Primeira versão | |
 | 2026-12-27 | Campanhas `failure`, `update` e `rollback`, antes de qualquer campanha em `illu` | Respondem a P4 |
+| 2027-01-02 | Capacidade da biblioteca de 300 para 400 pedidos por segundo, e com ela a procura normal e o pico (de 900 para 1 200) | Nova campanha `capacity`, depois de duas otimizações em `Book`. Os critérios não mudaram |
+| 2027-01-02 | Uma só repetição do pico só com os índices | Era um passo intermédio: a capacidade não tinha subido |
+| 2027-01-02 | A campanha `update` da biblioteca tem uma repetição por versão, em vez de 3 | Pára quando o deploy falha, e falhou na primeira |
+| 2027-01-02 | `failure` e `rollback` da biblioteca não foram repetidas depois das otimizações | Não mudam a deteção, a substituição nem a revogação |

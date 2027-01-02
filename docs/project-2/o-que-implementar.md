@@ -1,5 +1,7 @@
 # ODSOFT, Projeto 2: o que é preciso implementar
 
+**Plano de trabalho, escrito em 2026-12-25.** As listas ficam como foram planeadas; o estado final de cada critério está no [relatório](relatorio.md#resumo).
+
 **Entrega: 2027-01-03.** Avaliação individual, síncrona e presencial.
 
 Fontes, todas em [`enunciado/`](enunciado/): enunciado do Projeto 2, C1 (objetivos e responsabilidades), C2 (ASR) e grelha de avaliação (folhas "Rubrica P2" e "Grelha P2"). O estado atual foi verificado no código em 2026-12-25, sem correr os serviços.
@@ -231,10 +233,10 @@ A campanha de carga completa não precisa de correr em cada push: uma versão cu
 | 4 | dev, staging e prod no servidor remoto (feito); smoke tests e health checks | 2.1, 3.3, 3.6, 3.7 | 1, 3 |
 | 5 | Deploy automático de A, aprovação de B, rollback automático | 3.1, 3.2 | 4 |
 | 6 | Contratos e gates nos dois pipelines (feito) | 1.4 | 3 |
-| 7 | Proxy com pesos, canary, exposição gradual e revogação (feito; falta demonstrar a revogação em `illu`) | 3.8, 4.1, 4.2 | 4 |
-| 8 | Feature flag: dark launch, kill switch e beta (feito; falta demonstrar em `illu`) | 4.3, 4.4 | 4 |
-| 9 | Protocolo, campanhas e script de escala (feitos; falta correr em `illu`) | 3.4, 3.5 | 4, 7 |
-| 10 | [Relatório](relatorio.md) (esqueleto feito; faltam as provas) e ensaio da demonstração | todos | todos |
+| 7 | Proxy com pesos, canary, exposição gradual e revogação (feito) | 3.8, 4.1, 4.2 | 4 |
+| 8 | Feature flag: dark launch, kill switch e beta (feito) | 4.3, 4.4 | 4 |
+| 9 | Protocolo, campanhas e script de escala (feitos) | 3.4, 3.5 | 4, 7 |
+| 10 | [Relatório](relatorio.md) (feito) e ensaio da demonstração | todos | todos |
 
 Se faltar tempo, cortar primeiro nas melhorias aos critérios 1.1 a 1.3. Não cortar os passos 7 e 8, que valem 54% em conjunto.
 
