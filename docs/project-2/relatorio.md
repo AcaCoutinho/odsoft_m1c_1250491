@@ -22,23 +22,23 @@ grep -n -e '- \[ \]' -e '_por ' docs/project-2/relatorio.md
 
 | # | Subcritério | Peso | Provado em `illu` | Só no Mac | Falta |
 |---|---|---:|---|---|---|
-| [1.1](#11-análise-estática) | Análise estática | 0,17% | Corre nos dois pipelines | | Regras versionadas; falha do gate |
-| [1.2](#12-testes-unitários) | Testes unitários | 0,17% | Corre nos dois pipelines | | Falha de uma asserção |
-| [1.3](#13-testes-de-mutação) | Mutação | 0,17% | Corre nos dois pipelines | | Análise dos sobreviventes |
-| [1.4](#14-contratos) | Contratos | 6% | Verificação compatível nos três ambientes | Incompatibilidades | Bloqueio no Jenkins |
-| [1.5](#15-imagem-versionada) | Imagem versionada | 3,5% | Commit visível na versão em execução | | Log do build; tamanho |
+| [1.1](#11-análise-estática) | Análise estática | 0,17% | Regras versionadas; o gate bloqueia um problema novo | | |
+| [1.2](#12-testes-unitários) | Testes unitários | 0,17% | Uma asserção falhada para o build | | |
+| [1.3](#13-testes-de-mutação) | Mutação | 0,17% | 85% e 60% dos mutantes do domínio; sobreviventes analisados | | |
+| [1.4](#14-contratos) | Contratos | 6% | Compatível nos três ambientes; incompatível bloqueado | Outras incompatibilidades | |
+| [1.5](#15-imagem-versionada) | Imagem versionada | 3,5% | Tag, digest e tamanho | | |
 | [2.1](#21-ambiente-como-código) | Ambiente como código | 14% | Três ambientes a correr | Destruição e recriação | Repetir em `illu` |
-| [2.2](#22-registo-de-imagens) | Registo de imagens | 6% | Versões implantadas pelos pipelines que publicam | Falhas do registo | Logs de push e pull, digest |
-| [3.1](#31-deploy-automático-do-serviço-a) | Deploy automático de A | 3% | Chega a prod sem aprovação | Falhas e reposição | Falha em `illu` |
+| [2.2](#22-registo-de-imagens) | Registo de imagens | 6% | O digest publicado é o que corre | Falhas do registo | |
+| [3.1](#31-deploy-automático-do-serviço-a) | Deploy automático de A | 3% | Chega a prod sem aprovação; falha em dev reposta | | |
 | [3.2](#32-deploy-do-serviço-b-com-aprovação) | Deploy de B com aprovação | 7,5% | Notificação, aprovação e rejeição | | Expiração, não testada |
-| [3.3](#33-servidor-docker-remoto) | Servidor remoto | 7,5% | Seis endereços acessíveis | | Capturas |
-| [3.4](#34-testes-de-carga) | Testes de carga | 9% | | Scripts testados | Todas as campanhas |
-| [3.5](#35-escala-por-script) | Escala por script | 6% | | Scripts testados | Capacidade e nova medição |
-| [3.6](#36-smoke-tests) | Smoke tests | 1,5% | Passam em dev e staging | Falhas | Falha em `illu` |
+| [3.3](#33-servidor-docker-remoto) | Servidor remoto | 7,5% | Seis endereços acessíveis | | |
+| [3.4](#34-testes-de-carga) | Testes de carga | 9% | Três campanhas; cumpre nos utilizadores, não na biblioteca | | Base de dados da biblioteca |
+| [3.5](#35-escala-por-script) | Escala por script | 6% | Sobe e desce; menos 22% de recursos nos utilizadores | | Sem efeito na biblioteca |
+| [3.6](#36-smoke-tests) | Smoke tests | 1,5% | Passam, e travam uma promoção | Outras falhas | |
 | [3.7](#37-health-checks) | Health checks | 1,5% | Estado saudável em prod | Estado não saudável | Estado não saudável em prod |
-| [3.8](#38-canary) | Canary | 9% | Promoção, 0 falhas | Revogação | Recuperação em `illu` |
-| [4.1](#41-exposição-gradual) | Exposição gradual | 9% | 0 falhas em 2 416 pedidos por porta | | Dados em bruto |
-| [4.2](#42-revogação-automática) | Revogação automática | 13,5% | | Cinco falhas provocadas | Demonstrar em `illu` |
+| [3.8](#38-canary) | Canary | 9% | Promoção e recuperação | Outras falhas | |
+| [4.1](#41-exposição-gradual) | Exposição gradual | 9% | 0 falhas em 14 636 pedidos, com dados em bruto | | |
+| [4.2](#42-revogação-automática) | Revogação automática | 13,5% | 6 revogações em 6, com carga | Outras falhas | |
 | [4.3](#43-dark-launch-e-kill-switch) | Dark launch e kill switch | 9% | Versão com a flag em prod | Todos os estados | Percorrer os estados em prod |
 | [4.4](#44-release-beta) | Release beta | 13,5% | | Inclusão e exclusão | Usar em prod e interpretar |
 
@@ -46,8 +46,8 @@ grep -n -e '- \[ \]' -e '_por ' docs/project-2/relatorio.md
 
 | Requisito do enunciado | Resposta | Secção |
 |---|---|---|
-| NFR 1: mais 25% de desempenho em alta procura | Mais instâncias; _por medir_ em `illu` | [3.4](#34-testes-de-carga) |
-| NFR 2: usar os recursos com parcimónia | `scale.sh` aumenta e reduz; _por medir_ em `illu` | [3.5](#35-escala-por-script) |
+| NFR 1: mais 25% de desempenho em alta procura | Utilizadores: mais 50% com 3 instâncias. Biblioteca: não cumpre, limitada pela base de dados | [3.4](#34-testes-de-carga) |
+| NFR 2: usar os recursos com parcimónia | `scale.sh` aumenta e reduz: menos 22% de instâncias nos utilizadores | [3.5](#35-escala-por-script) |
 | NFR 3: implantar e lançar sem interrupção | Canary e troca gradual | [3.8](#38-canary), [4.1](#41-exposição-gradual) |
 | NFR 4: implantar cada serviço sozinho | Um pipeline por serviço; contratos | [1.4](#14-contratos), [3.1](#31-deploy-automático-do-serviço-a) |
 | NFR 5: dev, staging e prod | Três stacks de Swarm | [2.1](#21-ambiente-como-código) |
@@ -227,7 +227,7 @@ O build #2 é uma falha real: a progressão parou e prod não mudou. [`deploy.sh
 **Risco:** sem aprovação, um erro que os testes não apanhem chega a prod. O canary limita a parte dos pedidos afetada.
 
 - [x] Log de uma promoção, da imagem até prod: `lms-library/main` #10. O build completo demorou 24 min 41 s, incluindo a espera pelos deploys dos utilizadores ([log](evidencias/3.1-promocao.log)).
-- [ ] Versão que falha depois de implantada, e a reposição: `3.1-falha-reposicao.log`.
+- [x] Versão que falha depois de implantada, e a reposição: `lms-library/main` #11, em dev, com a mesma prova dos [smoke tests](#36-smoke-tests).
 
 ### 3.2 Deploy do serviço B com aprovação
 
@@ -377,7 +377,9 @@ Cada contentor consulta o seu `/actuator/health`, que inclui a ligação à base
 
 **Não deteta:** erros de lógica com resposta 200, e lentidão abaixo dos 5 s. O rollback só atua durante a atualização. Se a base de dados falhar, todas as instâncias ficam não saudáveis.
 
-- [ ] Instância não saudável em prod e a sua substituição: `3.7-nao-saudavel.log`.
+**Em prod, em 2027-01-02:**
+
+- [x] Instância da biblioteca bloqueada com SIGSTOP: dada como não saudável ao fim de 37 s e substituída aos 113 s. Falharam 16 de 731 pedidos, todos antes da deteção; a partir daí, nenhum ([log](evidencias/3.7-nao-saudavel.log)).
 - [ ] Rollback automático em prod, com a versão antes e depois: `3.7-rollback.log`.
 
 ### 3.8 Canary
@@ -577,7 +579,7 @@ A lista completa está em [implementacao.md](implementacao.md#10-limitações); 
 
 - **Uma só máquina** aloja Jenkins, três ambientes, bases de dados e gerador de carga. As medições sofrem interferência, e não há tolerância à falha da máquina.
 - **A deteção automática só existe durante o deploy.** Depois, só há substituição de instâncias.
-- **As falhas de staging e prod foram, até agora, provocadas num Mac.**
+- **Uma instância nova da biblioteca demora cerca de 3 minutos a aquecer**, e entra ao serviço antes disso. Com muita procura, um deploy pode falhar.
 
 ## Questões em aberto
 
