@@ -1,0 +1,30 @@
+started: 2027-01-02T11:25:43Z
+scripts: 4f5d0ad408830a749b65fd2ce6f56e58b10fa071
+target: 127.0.0.1, staging, library
+profile: high, 300 to 900 requests/s, 60s of warm-up and 180s measured
+criteria: p95 below 500 ms, less than 1% of errors, less than 1% not sent
+generator: grafana/k6:2.4.0 on Linux x86_64, CPUs: 6,7
+machine: 8 CPUs, 16533254144 bytes of memory, Ubuntu 24.04.5 LTS x86_64, Docker 29.9.2
+service: lms-staging_gateway 1/1 traefik:v3.6
+service: lms-staging_library 2/2 ghcr.io/acacoutinho/lms-library:4f5d0ad40883
+service: lms-staging_library-db 1/1 postgres:16-alpine
+service: lms-staging_library-init 0/1 (1/1 completed) ghcr.io/acacoutinho/lms-library:4f5d0ad40883
+service: lms-staging_users 2/2 ghcr.io/acacoutinho/lms-users:4f5d0ad40883
+service: lms-staging_users-db 1/1 postgres:16-alpine
+service: lms-staging_users-init 0/1 (1/1 completed) ghcr.io/acacoutinho/lms-users:4f5d0ad40883
+limits: {"NanoCPUs":1000000000,"MemoryBytes":805306368}
+also running: lms-prod_library.1.v9xgymjar3kebpjolgqq2hbdi
+also running: lms-prod_library.2.3bwxy1hjxiuq5u34hooytc3m7
+also running: lms-prod_users.1.bk62q45t81kd7i1fs9cei7bag
+also running: lms-prod_users.2.chjyq4vv7sbxgdi9haeezybej
+also running: lms-dev_library.1.2lyu2228rv1shojfr2pl50wgg
+also running: lms-dev_users.1.fo0kjxcfcmfp8ingvpbxl27za
+also running: lms-prod_gateway.1.euj0bq5dezbkcayvrtqpscoy6
+also running: lms-dev_gateway.1.o5vt6exh82gbj5bsync7bbwdd
+also running: lms-prod_library-db.1.vx6j1eng3k6bnhahvjwjjhlzh
+also running: lms-prod_users-db.1.w3qhmzff5m6hghkw9svv0ekgp
+also running: lms-dev_library-db.1.4dx6jsoapw22dg2dkykrm79fd
+also running: lms-dev_users-db.1.pm3c0n1hgq3kbhd1ux8l4jk0m
+also running: app-prod-app-1
+also running: app-dev-app-1
+result: FAIL

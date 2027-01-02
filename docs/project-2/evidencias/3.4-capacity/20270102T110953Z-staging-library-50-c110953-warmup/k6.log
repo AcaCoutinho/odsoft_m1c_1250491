@@ -1,0 +1,2 @@
+time="2027-01-02T11:09:59Z" level=warning msg="Insufficient VUs, reached 50 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=warmup
+time="2027-01-02T11:11:24Z" level=error msg="thresholds on metrics 'http_req_duration{scenario:main}' have been crossed"

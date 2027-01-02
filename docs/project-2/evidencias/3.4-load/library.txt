@@ -9,3 +9,21 @@ run                                               result  requests/s  not sent  
 20270102T035550Z-staging-library-high-l032954-x2  FAIL    508.3       70512     0.00      1772.6  2664.5  3278.4  156  358
 20270102T040027Z-staging-library-high-l032954-x3  FAIL    440.3       82755     0.37      1890.1  4316.6  7551.5  231  325
 20270102T040517Z-staging-library-high-l032954-x4  FAIL    405.0       89101     0.03      1481.5  5770.4  6940.8  276  317
+
+# lms-load #16, library 4f5d0ad, only with the indexes, 1 repetition
+run                                               result  requests/s  not sent  errors %  p50 ms  p95 ms  p99 ms  cpu  db cpu
+20270102T112543Z-staging-library-high-l112543-x2  FAIL    339.1       100971    1.11      2574.6  4931.2  9573.0  178  163
+20270102T113026Z-staging-library-high-l112543-x3  FAIL    419.9       86421     0.55      1089.1  6603.2  8491.9  260  223
+20270102T113505Z-staging-library-high-l112543-x4  FAIL    480.2       75566     0.06      1737.8  4262.4  6050.3  296  281
+
+# lms-load #19, library 5788796, with the two fixes
+run                                               result  requests/s  not sent  errors %  p50 ms  p95 ms  p99 ms  cpu  db cpu
+20270102T124139Z-staging-library-high-l124125-x2  FAIL    462.6       132737    0.76      2514.4  5200.2  9205.1  182  191
+20270102T124625Z-staging-library-high-l124125-x3  FAIL    522.7       121917    0.59      1709.3  6683.2  8704.4  268  259
+20270102T125106Z-staging-library-high-l124125-x4  FAIL    493.5       127180    0.08      1910.2  5697.2  7271.0  331  265
+20270102T125515Z-staging-library-high-l124125-x4  FAIL    660.1       97187     0.00      1438.0  4111.5  4948.7  212  324
+20270102T125924Z-staging-library-high-l124125-x3  FAIL    673.6       94754     0.00      1733.7  2921.9  3587.4  178  329
+20270102T130333Z-staging-library-high-l124125-x2  FAIL    694.4       91016     0.00      1713.1  2569.9  3095.2  164  330
+20270102T130742Z-staging-library-high-l124125-x2  FAIL    691.5       91528     0.00      1698.8  2645.6  3147.8  162  325
+20270102T131222Z-staging-library-high-l124125-x3  FAIL    600.8       107855    0.50      1702.8  5312.0  8715.7  234  290
+20270102T131702Z-staging-library-high-l124125-x4  FAIL    578.7       111830    0.11      1714.7  5416.8  6997.1  273  296
