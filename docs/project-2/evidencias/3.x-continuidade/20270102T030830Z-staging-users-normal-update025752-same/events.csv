@@ -1,0 +1,7 @@
+1798859431,start
+1798859478,canary: 10% of the requests
+1798859542,canary at 10%: 187 requests, 0 errors, 4013 ms in total; current version: 1636 requests, 0 errors, 30438 ms
+1798859542,canary: 50% of the requests
+1798859606,canary at 50%: 915 requests, 0 errors, 28312 ms in total; current version: 909 requests, 0 errors, 14637 ms
+1798859714,canary: removed
+1798859717,recovered

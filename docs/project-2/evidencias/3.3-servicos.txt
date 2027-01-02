@@ -1,0 +1,6 @@
+dev library http://illu:8180 {"status":"UP"} {"activeProfiles":["prod"],"commit":"1e88f94e30ac15f18f1e56cfefe7fe2e92934c1b"}
+dev users http://illu:8184 {"status":"UP"} {"commit":"1e88f94e30ac15f18f1e56cfefe7fe2e92934c1b","activeProfiles":["instance1"]}
+staging library http://illu:8280 {"status":"UP"} {"activeProfiles":["prod"],"commit":"1e88f94e30ac15f18f1e56cfefe7fe2e92934c1b"}
+staging users http://illu:8284 {"status":"UP"} {"activeProfiles":["instance1"],"commit":"1e88f94e30ac15f18f1e56cfefe7fe2e92934c1b"}
+prod library http://illu:8380 {"status":"UP"} {"commit":"1e88f94e30ac15f18f1e56cfefe7fe2e92934c1b","activeProfiles":["prod"]}
+prod users http://illu:8384 {"status":"UP"} {"commit":"c8a8009bb23f7348c3ea9563b728a3c9c0883626","activeProfiles":["instance1"]}

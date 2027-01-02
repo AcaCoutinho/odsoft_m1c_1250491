@@ -1,0 +1,56 @@
+# lms-load #6
+run                                                          phase   seconds  requests  failed  failed %  p50 ms  p95 ms  max ms  seconds with failures
+20270102T002817Z-staging-users-normal-rollback002817-health  before  60       1484      0       0.00      5.7     93.4    267.8   0
+20270102T002817Z-staging-users-normal-rollback002817-health  during  159      3975      0       0.00      4.7     92.4    467.7   0
+20270102T002817Z-staging-users-normal-rollback002817-health  after   202      5042      0       0.00      4.4     91.9    251.7   0
+20270102T003618Z-staging-users-normal-rollback002817-canary  before  60       1486      0       0.00      4.1     90.6    185.3   0
+20270102T003618Z-staging-users-normal-rollback002817-canary  during  112      2800      0       0.00      3.7     91.8    1005.8  0
+20270102T003618Z-staging-users-normal-rollback002817-canary  after   249      6215      0       0.00      3.9     90.7    192.5   0
+20270102T004419Z-staging-users-normal-rollback002817-health  before  60       1488      0       0.00      3.9     89.9    211.5   0
+20270102T004419Z-staging-users-normal-rollback002817-health  during  273      6825      0       0.00      3.7     90.8    235.7   0
+20270102T004419Z-staging-users-normal-rollback002817-health  after   88       2188      0       0.00      3.8     90.0    164.3   0
+20270102T005220Z-staging-users-normal-rollback002817-canary  before  60       1490      0       0.00      3.7     90.9    204.2   0
+20270102T005220Z-staging-users-normal-rollback002817-canary  during  111      2775      0       0.00      3.4     91.6    504.4   0
+20270102T005220Z-staging-users-normal-rollback002817-canary  after   250      6235      0       0.00      3.7     89.8    184.6   0
+20270102T010021Z-staging-users-normal-rollback002817-health  before  60       1492      0       0.00      3.7     90.3    138.6   0
+20270102T010021Z-staging-users-normal-rollback002817-health  during  159      3975      0       0.00      3.6     90.8    208.9   0
+20270102T010021Z-staging-users-normal-rollback002817-health  after   202      5034      0       0.00      3.7     90.3    174.2   0
+20270102T010822Z-staging-users-normal-rollback002817-canary  before  60       1492      0       0.00      3.6     90.9    164.6   0
+20270102T010822Z-staging-users-normal-rollback002817-canary  during  111      2775      0       0.00      3.3     91.1    504.0   0
+20270102T010822Z-staging-users-normal-rollback002817-canary  after   250      6233      0       0.00      3.6     90.0    192.9   0
+20270102T002817Z-staging-users-normal-rollback002817-health
+     0 s  start
+   114 s  Swarm detected it and is going back
+   159 s  recovered
+20270102T003618Z-staging-users-normal-rollback002817-canary
+     0 s  start
+    48 s  canary: 10% of the requests
+   105 s  the canary stopped
+   106 s  canary: it is not healthy any more
+   106 s  canary: no more requests
+   112 s  canary: removed
+   112 s  recovered
+20270102T004419Z-staging-users-normal-rollback002817-health
+     0 s  start
+   228 s  Swarm detected it and is going back
+   273 s  recovered
+20270102T005220Z-staging-users-normal-rollback002817-canary
+     0 s  start
+    48 s  canary: 10% of the requests
+   105 s  the canary stopped
+   106 s  canary: it is not healthy any more
+   106 s  canary: no more requests
+   111 s  canary: removed
+   111 s  recovered
+20270102T010021Z-staging-users-normal-rollback002817-health
+     0 s  start
+   114 s  Swarm detected it and is going back
+   159 s  recovered
+20270102T010822Z-staging-users-normal-rollback002817-canary
+     0 s  start
+    48 s  canary: 10% of the requests
+   105 s  the canary stopped
+   106 s  canary: it is not healthy any more
+   106 s  canary: no more requests
+   111 s  canary: removed
+   111 s  recovered

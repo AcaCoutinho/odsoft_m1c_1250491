@@ -1,0 +1,36 @@
+03:10:31 Updating service lms-staging_users-init (id: see4hnyxfy0g1owi316mr9ou9)
+03:10:31 Updating service lms-staging_gateway (id: vdfh3g8w58rfcvcw2i69wb2cw)
+03:10:31 Updating service lms-staging_users-db (id: mfkdj7cx3quj9z4rzwdjyo766)
+03:10:44 Creating service lms-staging_users-canary
+03:11:17 ok 200 http://127.0.0.1:8284/api-docs
+03:11:17 ok 401 http://127.0.0.1:8284/api/users/me
+03:11:18 ok login
+03:11:18 ok 200 http://127.0.0.1:8284/api/users/me
+03:11:18 ok 200 http://127.0.0.1:8280/api/books?title=a
+03:11:18 canary: 10% of the requests
+03:11:22 ok 200 http://127.0.0.1:8284/api-docs
+03:11:22 ok 401 http://127.0.0.1:8284/api/users/me
+03:11:22 ok login
+03:11:22 ok 200 http://127.0.0.1:8284/api/users/me
+03:11:22 ok 200 http://127.0.0.1:8280/api/books?title=a
+03:11:22 answers to 300 requests (000 is no answer):
+03:12:22     300 200
+03:12:22 canary at 10%: 187 requests, 0 errors, 4013 ms in total; current version: 1636 requests, 0 errors, 30438 ms
+03:12:22 canary: 50% of the requests
+03:12:26 ok 200 http://127.0.0.1:8284/api-docs
+03:12:26 ok 401 http://127.0.0.1:8284/api/users/me
+03:12:26 ok login
+03:12:26 ok 200 http://127.0.0.1:8284/api/users/me
+03:12:26 ok 200 http://127.0.0.1:8280/api/books?title=a
+03:12:26 answers to 300 requests (000 is no answer):
+03:13:26     300 200
+03:13:26 canary at 50%: 915 requests, 0 errors, 28312 ms in total; current version: 909 requests, 0 errors, 14637 ms
+03:13:26 Updating service lms-staging_users (id: a135q18ig1wyudprbohxka1nl)
+03:15:14 canary: removed
+03:15:16 ok 200 http://127.0.0.1:8284/api-docs
+03:15:16 ok 401 http://127.0.0.1:8284/api/users/me
+03:15:17 ok login
+03:15:17 ok 200 http://127.0.0.1:8284/api/users/me
+03:15:17 ok 200 http://127.0.0.1:8280/api/books?title=a
+03:15:17 users in staging now runs lms-campaign-users:same
+03:15:17 exit code: 0

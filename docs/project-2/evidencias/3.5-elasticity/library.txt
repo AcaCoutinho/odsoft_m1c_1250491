@@ -1,0 +1,23 @@
+# lms-load #13
+run                                                    result  requests/s  not sent  errors %  p50 ms  p95 ms  p99 ms  cpu  db cpu
+20270102T044823Z-staging-library-elastic-e044823-auto  FAIL    365.3       61400     0.31      761.4   3243.3  8102.7  169  252
+20270102T045400Z-staging-library-elastic-e044823-2     FAIL    401.4       50576     0.00      1041.9  2562.7  3110.0  123  271
+20270102T050009Z-staging-library-elastic-e044823-4     FAIL    339.1       69252     0.14      846.8   5290.5  7330.9  281  267
+20270102T050546Z-staging-library-elastic-e044823-auto  FAIL    366.9       60923     0.40      735.1   3166.3  7698.8  176  258
+20270102T051123Z-staging-library-elastic-e044823-2     FAIL    400.7       50790     0.00      1050.6  2573.6  3114.3  124  275
+20270102T051727Z-staging-library-elastic-e044823-4     FAIL    351.2       65633     0.00      600.8   4178.3  6148.3  212  255
+20270102T052304Z-staging-library-elastic-e044823-auto  FAIL    366.5       61048     0.27      1042.0  3113.8  6735.9  168  258
+20270102T052841Z-staging-library-elastic-e044823-2     FAIL    401.0       50702     0.00      1041.3  2577.1  3065.3  123  273
+20270102T053442Z-staging-library-elastic-e044823-4     FAIL    346.8       66936     0.02      438.7   5023.7  6987.8  219  254
+  04:49:34, 446 requests/s: up to 3
+  3 instances ready after 70 s
+  04:52:24, 312 requests/s: down to 2
+  on average 2.2 instances
+  05:06:57, 444 requests/s: up to 3
+  3 instances ready after 70 s
+  05:10:17, 306 requests/s: down to 2
+  on average 2.3 instances
+  05:24:15, 450 requests/s: up to 3
+  3 instances ready after 70 s
+  05:27:14, 275 requests/s: down to 2
+  on average 2.2 instances

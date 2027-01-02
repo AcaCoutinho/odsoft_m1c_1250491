@@ -1,0 +1,28 @@
+# lms-load #14
+run                                                  result  requests/s  not sent  errors %  p50 ms  p95 ms  p99 ms  cpu  db cpu
+20270102T054019Z-staging-users-elastic-e054019-auto  FAIL    47.1        122       0.09      3.9     771.7   2071.1  127  2
+20270102T054555Z-staging-users-elastic-e054019-2     FAIL    40.1        2221      0.00      90.0    2698.7  3629.6  106  2
+20270102T055212Z-staging-users-elastic-e054019-4     PASS    47.5        0         0.00      3.4     90.9    111.1   97   2
+20270102T055748Z-staging-users-elastic-e054019-auto  PASS    47.5        5         0.00      3.5     109.6   404.5   111  2
+20270102T060324Z-staging-users-elastic-e054019-2     FAIL    39.9        2272      0.00      78.8    2748.7  4091.0  103  2
+20270102T060937Z-staging-users-elastic-e054019-4     PASS    47.5        0         0.00      3.4     90.7    112.2   95   2
+20270102T061513Z-staging-users-elastic-e054019-auto  PASS    47.5        8         0.00      3.6     128.3   509.1   113  2
+20270102T062048Z-staging-users-elastic-e054019-2     FAIL    41.6        1768      0.00      34.7    2451.6  3572.2  102  2
+20270102T062649Z-staging-users-elastic-e054019-4     PASS    47.5        0         0.00      3.4     91.2    114.3   94   2
+  05:41:39, 69 requests/s: up to 4
+  4 instances ready after 40 s
+  05:44:39, 25 requests/s: down to 3
+  05:45:39, 25 requests/s: down to 2
+  on average 3.1 instances
+  05:58:58, 40 requests/s: up to 3
+  05:59:08, 71 requests/s: up to 4
+  4 instances ready after 30 s
+  06:02:08, 25 requests/s: down to 3
+  06:03:08, 25 requests/s: down to 2
+  on average 3.1 instances
+  06:16:23, 37 requests/s: up to 3
+  06:16:33, 71 requests/s: up to 4
+  4 instances ready after 30 s
+  06:19:33, 25 requests/s: down to 3
+  06:20:33, 25 requests/s: down to 2
+  on average 3.1 instances

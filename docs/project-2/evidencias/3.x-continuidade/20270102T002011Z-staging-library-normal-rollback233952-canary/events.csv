@@ -1,0 +1,7 @@
+1798849332,start
+1798849425,canary: 10% of the requests
+1798849459,the canary stopped
+1798849459,canary: it is not healthy any more
+1798849459,canary: no more requests
+1798849465,canary: removed
+1798849465,recovered

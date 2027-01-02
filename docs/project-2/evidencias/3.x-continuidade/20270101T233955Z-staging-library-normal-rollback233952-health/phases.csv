@@ -1,0 +1,4 @@
+phase,seconds,requests,failed,failed_pct,p50_ms,p95_ms,max_ms,seconds_with_failures
+before,60,11713,1,0.01,1476.7,3613.8,10000.8,1
+during,163,47892,0,0.00,148.7,2258.4,8505.7,0
+after,198,59192,0,0.00,7.7,25.2,185.0,0

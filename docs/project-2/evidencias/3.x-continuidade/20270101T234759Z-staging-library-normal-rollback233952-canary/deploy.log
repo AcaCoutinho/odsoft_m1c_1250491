@@ -1,0 +1,82 @@
+23:50:01 Updating service lms-staging_gateway (id: vdfh3g8w58rfcvcw2i69wb2cw)
+23:50:01 Updating service lms-staging_library-db (id: xy5o3z2dgp1co8ew6xk74fv9g)
+23:50:01 Updating service lms-staging_library-init (id: xj6gaoc010bp0ubfuzm8x8a9t)
+23:50:37 Creating service lms-staging_library-canary
+23:51:35 ok 200 http://127.0.0.1:8280/api-docs
+23:51:35 ok 401 http://127.0.0.1:8280/api/books?title=a
+23:51:35 ok login
+23:51:36 ok 200 http://127.0.0.1:8280/api/books?title=a
+23:51:36 canary: 10% of the requests
+23:51:41 ok 200 http://127.0.0.1:8280/api-docs
+23:51:41 ok 401 http://127.0.0.1:8280/api/books?title=a
+23:51:41 ok login
+23:51:42 ok 200 http://127.0.0.1:8280/api/books?title=a
+23:51:42 answers to 300 requests (000 is no answer):
+23:52:08 canary: it is not healthy any more
+23:52:09 canary: no more requests
+23:52:09 lms-staging_gateway.1 traefik:v3.6 Running 6 days ago 
+23:52:09 lms-staging_gateway.1 traefik:v3.6 Shutdown 6 days ago 
+23:52:09 lms-staging_gateway.1 traefik:v3.6 Shutdown 6 days ago 
+23:52:09 lms-staging_library-canary.1 lms-campaign-library:canary Failed less than a second ago "task: non-zero exit (137)"
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj lms-campaign-library:canary Complete about a minute ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Complete 23 minutes ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:7009932a79c6@sha256:1f4808a597a4ddf83f4dd2f0d7b5b1c8c87607795939a7eb42e42c087c5e3f59 Complete 7 hours ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:1cf766f51b2c@sha256:420e87e5ff7d125f19402b93a4efe658089f188d6acf96c726228e6947d866e3 Complete 5 days ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:b134bcd34b4b@sha256:a059a5be4d39532a5937ed9aa1ba13c7a9f48139b8ed240653349a755c2fc569 Complete 5 days ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:089eb214789f@sha256:09ebd123d89dfbf603ce5309b89f000ef8d1b76a67c2666cf625957963805c96 Complete 5 days ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:1a06dbea534e@sha256:8b19a5c8b39dd5d90243c3440f4857b978859f71e77ca87ec8563170c5b434fa Complete 6 days ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:45d1952dd722@sha256:bd8256d70ea368ae63705e2fffdd089d633451c106d76f9398f20b338006a8b8 Complete 6 days ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:caa9f255cf30@sha256:9cb76d779c349a07885dfb21a04b44c28fbc3e575c8dad606f4f08161a1dc428 Complete 6 days ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj lms-library:19bf3df4e378 Complete 6 days ago 
+23:52:09 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj lms-library:19bf3df4e378 Failed 6 days ago "task: non-zero exit (1)"
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Running 19 minutes ago 
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:7009932a79c6@sha256:1f4808a597a4ddf83f4dd2f0d7b5b1c8c87607795939a7eb42e42c087c5e3f59 Shutdown 19 minutes ago 
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:1cf766f51b2c@sha256:420e87e5ff7d125f19402b93a4efe658089f188d6acf96c726228e6947d866e3 Shutdown 7 hours ago 
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:b134bcd34b4b@sha256:a059a5be4d39532a5937ed9aa1ba13c7a9f48139b8ed240653349a755c2fc569 Shutdown 5 days ago 
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:089eb214789f@sha256:09ebd123d89dfbf603ce5309b89f000ef8d1b76a67c2666cf625957963805c96 Shutdown 5 days ago 
+23:52:09 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Shutdown 8 minutes ago 
+23:52:09 lms-staging_library.2 lms-campaign-library:health Failed 8 minutes ago "task: non-zero exit (143): dockerexec: unhealthy container"
+23:52:09 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Running 20 minutes ago 
+23:52:09 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:7009932a79c6@sha256:1f4808a597a4ddf83f4dd2f0d7b5b1c8c87607795939a7eb42e42c087c5e3f59 Shutdown 20 minutes ago 
+23:52:09 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:1cf766f51b2c@sha256:420e87e5ff7d125f19402b93a4efe658089f188d6acf96c726228e6947d866e3 Shutdown 7 hours ago 
+23:52:09 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+23:52:09 
+23:52:09   .   ____          _            __ _ _
+23:52:09  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+23:52:09 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+23:52:09  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+23:52:09   '  |____| .__|_| |_|_| |_\__, | / / / /
+23:52:09  =========|_|==============|___/=/_/_/_/
+23:52:09  :: Spring Boot ::                (v3.2.5)
+23:52:09 
+23:52:09 2027-01-01T23:50:43.407Z  INFO 7 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Starting PsoftG1Application v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 7 (/app/app.jar started by app in /app)
+23:52:09 2027-01-01T23:50:43.416Z  INFO 7 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : The following 1 profile is active: "prod"
+23:52:09 2027-01-01T23:50:49.722Z  INFO 7 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+23:52:09 2027-01-01T23:50:50.802Z  INFO 7 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1066 ms. Found 11 JPA repository interfaces.
+23:52:09 2027-01-01T23:50:54.797Z  INFO 7 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+23:52:09 2027-01-01T23:50:54.821Z  INFO 7 --- [psoft-g1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+23:52:09 2027-01-01T23:50:54.822Z  INFO 7 --- [psoft-g1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+23:52:09 2027-01-01T23:50:55.216Z  INFO 7 --- [psoft-g1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+23:52:09 2027-01-01T23:50:55.218Z  INFO 7 --- [psoft-g1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 11604 ms
+23:52:09 2027-01-01T23:50:57.830Z  INFO 7 --- [psoft-g1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+23:52:09 2027-01-01T23:50:58.031Z  INFO 7 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+23:52:09 2027-01-01T23:50:58.136Z  INFO 7 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+23:52:09 2027-01-01T23:50:59.103Z  INFO 7 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+23:52:09 2027-01-01T23:50:59.148Z  INFO 7 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+23:52:09 2027-01-01T23:50:59.908Z  INFO 7 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@554e9509
+23:52:09 2027-01-01T23:50:59.911Z  INFO 7 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+23:52:09 2027-01-01T23:51:06.257Z  INFO 7 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+23:52:09 2027-01-01T23:51:06.406Z  INFO 7 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+23:52:09 2027-01-01T23:51:07.821Z  INFO 7 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+23:52:09 2027-01-01T23:51:16.929Z  WARN 7 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+23:52:09 2027-01-01T23:51:18.846Z  INFO 7 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+23:52:09 2027-01-01T23:51:19.840Z  INFO 7 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@3576a4e2, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@6fedd1e1, org.springframework.security.web.context.SecurityContextHolderFilter@7c80bcd9, org.springframework.security.web.header.HeaderWriterFilter@260069b5, org.springframework.web.filter.CorsFilter@38e46765, org.springframework.security.web.authentication.logout.LogoutFilter@1a2f7e20, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@5777e443, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@13d1ca89, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@1dfda1c4, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@166eca8a, org.springframework.security.web.session.SessionManagementFilter@48d1ff1c, org.springframework.security.web.access.ExceptionTranslationFilter@3feb5c83, org.springframework.security.web.access.intercept.AuthorizationFilter@2554ce33]
+23:52:09 2027-01-01T23:51:22.604Z  INFO 7 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+23:52:09 2027-01-01T23:51:22.645Z  INFO 7 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 41.526 seconds (process running for 44.145)
+23:52:09 2027-01-01T23:51:24.643Z  INFO 7 --- [psoft-g1] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+23:52:09 2027-01-01T23:51:24.644Z  INFO 7 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+23:52:09 2027-01-01T23:51:24.648Z  INFO 7 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+23:52:09 2027-01-01T23:51:35.407Z  INFO 7 --- [psoft-g1] [nio-8080-exec-4] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 3648 ms
+23:52:09 Deploy failed: the canary was not accepted, library in staging stays on ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
+23:52:14 canary: removed
+23:52:14 exit code: 1
