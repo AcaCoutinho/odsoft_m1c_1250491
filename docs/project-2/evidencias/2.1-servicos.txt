@@ -1,27 +1,27 @@
-# illu, 2027-01-02T10:31:06Z
+# illu, 2027-01-02T14:42:08Z
 node illu Ready Leader
 NAME                       MODE             REPLICAS              PORTS
 lms-dev_gateway            replicated       1/1                   *:8180->8080/tcp, *:8184->8084/tcp
-lms-dev_library            replicated       1/1                   
 lms-dev_library-db         replicated       1/1                   
 lms-dev_library-init       replicated job   0/1 (1/1 completed)   
-lms-dev_users              replicated       1/1                   
+lms-dev_library            replicated       1/1                   
 lms-dev_users-db           replicated       1/1                   
 lms-dev_users-init         replicated job   0/1 (1/1 completed)   
+lms-dev_users              replicated       1/1                   
 lms-prod_gateway           replicated       1/1                   *:8380->8080/tcp, *:8384->8084/tcp
-lms-prod_library           replicated       2/2                   
 lms-prod_library-db        replicated       1/1                   
 lms-prod_library-init      replicated job   0/1 (1/1 completed)   
-lms-prod_users             replicated       2/2                   
+lms-prod_library           replicated       2/2                   
 lms-prod_users-db          replicated       1/1                   
 lms-prod_users-init        replicated job   0/1 (1/1 completed)   
+lms-prod_users             replicated       2/2                   
 lms-staging_gateway        replicated       1/1                   *:8280->8080/tcp, *:8284->8084/tcp
-lms-staging_library        replicated       2/2                   
 lms-staging_library-db     replicated       1/1                   
 lms-staging_library-init   replicated job   0/1 (1/1 completed)   
-lms-staging_users          replicated       2/2                   
+lms-staging_library        replicated       2/2                   
 lms-staging_users-db       replicated       1/1                   
 lms-staging_users-init     replicated job   0/1 (1/1 completed)   
+lms-staging_users          replicated       2/2                   
 
 NAME                  DRIVER    SCOPE
 lms-dev_default       overlay   swarm
