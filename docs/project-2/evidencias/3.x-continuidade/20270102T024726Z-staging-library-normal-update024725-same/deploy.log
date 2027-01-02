@@ -1,0 +1,427 @@
+02:49:27 Updating service lms-staging_gateway (id: vdfh3g8w58rfcvcw2i69wb2cw)
+02:49:27 Updating service lms-staging_library-db (id: xy5o3z2dgp1co8ew6xk74fv9g)
+02:49:27 Updating service lms-staging_library-init (id: xj6gaoc010bp0ubfuzm8x8a9t)
+02:49:58 Creating service lms-staging_library-canary
+02:50:52 ok 200 http://127.0.0.1:8280/api-docs
+02:50:52 ok 401 http://127.0.0.1:8280/api/books?title=a
+02:50:52 ok login
+02:50:53 ok 200 http://127.0.0.1:8280/api/books?title=a
+02:50:53 canary: 10% of the requests
+02:50:58 ok 200 http://127.0.0.1:8280/api-docs
+02:50:58 ok 401 http://127.0.0.1:8280/api/books?title=a
+02:50:58 ok login
+02:50:58 ok 200 http://127.0.0.1:8280/api/books?title=a
+02:50:58 answers to 300 requests (000 is no answer):
+02:51:59     300 200
+02:52:00 canary at 10%: 1952 requests, 0 errors, 110144 ms in total; current version: 17378 requests, 0 errors, 181849 ms
+02:52:00 canary: 50% of the requests
+02:52:04 ok 200 http://127.0.0.1:8280/api-docs
+02:52:04 ok 401 http://127.0.0.1:8280/api/books?title=a
+02:52:04 ok login
+02:52:05 ok 200 http://127.0.0.1:8280/api/books?title=a
+02:52:05 answers to 300 requests (000 is no answer):
+02:53:05     300 200
+02:53:06 canary at 50%: 9603 requests, 0 errors, 908286 ms in total; current version: 9563 requests, 0 errors, 115164 ms
+02:53:07 Updating service lms-staging_library (id: 1dvsk96aoxh4tf2ju7p9b2l2l)
+02:55:44 canary: removed
+02:55:56 SMOKE FAILED (staging, library): http://127.0.0.1:8280/api-docs answered 000 instead of 200
+02:57:49 lms-staging_gateway.1 traefik:v3.6 Running 6 days ago 
+02:57:49 lms-staging_gateway.1 traefik:v3.6 Shutdown 6 days ago 
+02:57:49 lms-staging_gateway.1 traefik:v3.6 Shutdown 6 days ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj lms-campaign-library:same Complete 7 minutes ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj lms-campaign-library:canary Complete 3 hours ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj lms-campaign-library:canary Complete 3 hours ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj lms-campaign-library:canary Complete 3 hours ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Complete 3 hours ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:7009932a79c6@sha256:1f4808a597a4ddf83f4dd2f0d7b5b1c8c87607795939a7eb42e42c087c5e3f59 Complete 10 hours ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:1cf766f51b2c@sha256:420e87e5ff7d125f19402b93a4efe658089f188d6acf96c726228e6947d866e3 Complete 5 days ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:b134bcd34b4b@sha256:a059a5be4d39532a5937ed9aa1ba13c7a9f48139b8ed240653349a755c2fc569 Complete 5 days ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:089eb214789f@sha256:09ebd123d89dfbf603ce5309b89f000ef8d1b76a67c2666cf625957963805c96 Complete 5 days ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:1a06dbea534e@sha256:8b19a5c8b39dd5d90243c3440f4857b978859f71e77ca87ec8563170c5b434fa Complete 6 days ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:45d1952dd722@sha256:bd8256d70ea368ae63705e2fffdd089d633451c106d76f9398f20b338006a8b8 Complete 6 days ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-library:caa9f255cf30@sha256:9cb76d779c349a07885dfb21a04b44c28fbc3e575c8dad606f4f08161a1dc428 Complete 6 days ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj lms-library:19bf3df4e378 Complete 6 days ago 
+02:57:49 lms-staging_library-init.ou8yu19w6e1brjv914hidkwkj lms-library:19bf3df4e378 Failed 6 days ago "task: non-zero exit (1)"
+02:57:49 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Running about a minute ago 
+02:57:49 lms-staging_library.1 lms-campaign-library:same Shutdown about a minute ago 
+02:57:49 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Shutdown 3 minutes ago 
+02:57:49 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Failed 55 minutes ago "task: non-zero exit (137): dockerexec: unhealthy container"
+02:57:49 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Failed about an hour ago "task: non-zero exit (137)"
+02:57:49 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Running 45 seconds ago 
+02:57:49 lms-staging_library.2 lms-campaign-library:same Shutdown 42 seconds ago 
+02:57:49 lms-staging_library.2 lms-campaign-library:health Shutdown 3 hours ago 
+02:57:49 lms-staging_library.2 lms-campaign-library:health Failed 3 hours ago "task: non-zero exit (143): dockerexec: unhealthy container"
+02:57:49 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a Shutdown 2 minutes ago 
+02:57:49 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+02:57:49 
+02:57:49   .   ____          _            __ _ _
+02:57:49  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+02:57:49 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+02:57:49  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+02:57:49   '  |____| .__|_| |_|_| |_\__, | / / / /
+02:57:49  =========|_|==============|___/=/_/_/_/
+02:57:49  :: Spring Boot ::                (v3.2.5)
+02:57:49 
+02:57:49 2027-01-02T02:54:04.931Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Starting PsoftG1Application v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+02:57:49 2027-01-02T02:54:04.935Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : The following 1 profile is active: "prod"
+02:57:49 2027-01-02T02:54:11.607Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+02:57:49 2027-01-02T02:54:12.415Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 793 ms. Found 11 JPA repository interfaces.
+02:57:49 2027-01-02T02:54:17.196Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+02:57:49 2027-01-02T02:54:17.295Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+02:57:49 2027-01-02T02:54:17.296Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+02:57:49 2027-01-02T02:54:17.800Z  INFO 1 --- [psoft-g1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+02:57:49 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+02:57:49 2027-01-02T02:54:17.802Z  INFO 1 --- [psoft-g1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 12593 ms
+02:57:49 2027-01-02T02:54:20.414Z  INFO 1 --- [psoft-g1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+02:57:49 
+02:57:49   .   ____          _            __ _ _
+02:57:49  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+02:57:49 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+02:57:49 2027-01-02T02:54:20.642Z  INFO 1 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+02:57:49 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+02:57:49 2027-01-02T02:54:20.916Z  INFO 1 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+02:57:49 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+02:57:49 2027-01-02T02:54:21.924Z  INFO 1 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+02:57:49 
+02:57:49 
+02:57:49 2027-01-02T02:54:22.059Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+02:57:49   .   ____          _            __ _ _
+02:57:49 2027-01-02T02:54:22.934Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@554e9509
+02:57:49 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+02:57:49 2027-01-02T02:54:22.943Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+02:57:49   .   ____          _            __ _ _
+02:57:49 2027-01-02T02:54:30.108Z  INFO 1 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+02:57:49  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+02:57:49 2027-01-02T02:54:30.242Z  INFO 1 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 
+02:57:49 2027-01-02T02:54:31.618Z  INFO 1 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+02:57:49  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+02:57:49 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+02:57:49   .   ____          _            __ _ _
+02:57:49  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+02:57:49 2027-01-02T02:54:41.325Z  WARN 1 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+02:57:49  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+02:57:49  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+02:57:49 2027-01-02T02:54:43.109Z  INFO 1 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+02:57:49   '  |____| .__|_| |_|_| |_\__, | / / / /
+02:57:49 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+02:57:49  =========|_|==============|___/=/_/_/_/
+02:57:49 2027-01-02T02:54:43.720Z  INFO 1 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@1c8f1c73, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@5f02432e, org.springframework.security.web.context.SecurityContextHolderFilter@17416a79, org.springframework.security.web.header.HeaderWriterFilter@3feb5c83, org.springframework.web.filter.CorsFilter@38e46765, org.springframework.security.web.authentication.logout.LogoutFilter@42ea0c1, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@2387b2a, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@620572f1, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@5cc45237, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@5777e443, org.springframework.security.web.session.SessionManagementFilter@74c7ba2a, org.springframework.security.web.access.ExceptionTranslationFilter@251f9216, org.springframework.security.web.access.intercept.AuthorizationFilter@76fa054d]
+02:57:49  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+02:57:49  :: Spring Boot ::                (v3.2.5)
+02:57:49 2027-01-02T02:54:46.232Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+02:57:49   '  |____| .__|_| |_|_| |_\__, | / / / /
+02:57:49 2027-01-02T02:54:46.320Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 44.007 seconds (process running for 47.01)
+02:57:49 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+02:57:49 
+02:57:49 2027-01-02T02:54:48.332Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+02:57:49  =========|_|==============|___/=/_/_/_/
+02:57:49   '  |____| .__|_| |_|_| |_\__, | / / / /
+02:57:49 2027-01-02T02:56:39.851Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Starting PsoftG1Application v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+02:57:49  :: Spring Boot ::                (v3.2.5)
+02:57:49  =========|_|==============|___/=/_/_/_/
+02:57:49 2027-01-02T02:56:39.852Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : The following 1 profile is active: "prod"
+02:57:49  :: Spring Boot ::                (v3.2.5)
+02:57:49 
+02:57:49  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+02:57:49 2027-01-02T02:56:43.456Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+02:57:49 2027-01-02T02:54:48.333Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+02:57:49   '  |____| .__|_| |_|_| |_\__, | / / / /
+02:57:49 2027-01-02T02:53:13.637Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Starting PsoftG1Application v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+02:57:49  =========|_|==============|___/=/_/_/_/
+02:57:49 2027-01-02T02:56:43.952Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 490 ms. Found 11 JPA repository interfaces.
+02:57:49 2027-01-02T02:54:48.341Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 8 ms
+02:57:49 2027-01-02T02:53:13.640Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : The following 1 profile is active: "prod"
+02:57:49 2027-01-02T02:56:46.167Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+02:57:49  :: Spring Boot ::                (v3.2.5)
+02:57:49 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+02:57:49 2027-01-02T02:57:06.491Z  INFO 1 --- [psoft-g1] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+02:57:49 
+02:57:49 2027-01-02T02:53:20.242Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+02:57:49 2027-01-02T00:14:15.932Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Starting PsoftG1Application v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+02:57:49 2027-01-02T02:57:06.493Z  INFO 1 --- [psoft-g1] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+02:57:49 2027-01-02T02:56:46.242Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+02:57:49 
+02:57:49 2027-01-02T02:53:21.237Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 974 ms. Found 11 JPA repository interfaces.
+02:57:49 2027-01-02T00:14:15.935Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : The following 1 profile is active: "prod"
+02:57:49 2027-01-02T02:57:06.512Z  INFO 1 --- [psoft-g1] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T02:56:46.242Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+02:57:49 2027-01-02T02:53:25.588Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+02:57:49 2027-01-02T00:14:22.125Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+02:57:49   .   ____          _            __ _ _
+02:57:49 2027-01-02T02:56:46.531Z  INFO 1 --- [psoft-g1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+02:57:49 2027-01-02T00:14:22.843Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 706 ms. Found 11 JPA repository interfaces.
+02:57:49 2027-01-02T02:53:25.649Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+02:57:49 2027-01-02T00:14:27.129Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+02:57:49  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+02:57:49 2027-01-02T00:14:27.155Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+02:57:49 2027-01-02T02:57:06.514Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+02:57:49 2027-01-02T02:53:25.651Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+02:57:49 2027-01-02T00:14:27.155Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+02:57:49 2027-01-02T02:56:46.532Z  INFO 1 --- [psoft-g1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 6576 ms
+02:57:49 2027-01-01T23:31:36.680Z  INFO 1 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+02:57:49 2027-01-02T02:57:06.519Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+02:57:49 2027-01-02T02:53:26.235Z  INFO 1 --- [psoft-g1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+02:57:49 2027-01-02T00:14:27.648Z  INFO 1 --- [psoft-g1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+02:57:49 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+02:57:49 2027-01-02T02:56:48.069Z  INFO 1 --- [psoft-g1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+02:57:49 2027-01-01T23:31:36.838Z  INFO 1 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+02:57:49 2027-01-02T00:14:27.650Z  INFO 1 --- [psoft-g1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 11524 ms
+02:57:49  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+02:57:49 2027-01-02T00:14:30.359Z  INFO 1 --- [psoft-g1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+02:57:49 2027-01-01T23:31:37.365Z  INFO 1 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+02:57:49 2027-01-02T02:53:26.237Z  INFO 1 --- [psoft-g1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 12383 ms
+02:57:49 
+02:57:49 2027-01-02T00:14:30.623Z  INFO 1 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+02:57:49 2027-01-02T02:53:28.980Z  INFO 1 --- [psoft-g1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+02:57:49 2027-01-02T00:14:30.750Z  INFO 1 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+02:57:49 2027-01-02T02:56:00.886Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Starting PsoftG1Application v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+02:57:49 2027-01-02T00:14:31.724Z  INFO 1 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+02:57:49 2027-01-02T02:53:29.471Z  INFO 1 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+02:57:49 2027-01-01T23:31:37.449Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+02:57:49 2027-01-02T00:14:31.772Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+02:57:49 2027-01-02T00:14:32.532Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@42a7e7e1
+02:57:49 2027-01-02T02:53:29.640Z  INFO 1 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+02:57:49 2027-01-02T00:14:32.536Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+02:57:49 2027-01-01T23:31:37.860Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@42a7e7e1
+02:57:49 2027-01-02T02:53:30.575Z  INFO 1 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+02:57:49 2027-01-01T23:31:37.862Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+02:57:49 2027-01-02T02:53:30.737Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+02:57:49 2027-01-02T00:14:39.046Z  INFO 1 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+02:57:49 2027-01-01T23:31:42.580Z  INFO 1 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+02:57:49 2027-01-02T02:53:31.619Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@772bc4c9
+02:57:49 2027-01-02T00:14:39.167Z  INFO 1 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-01T23:31:42.673Z  INFO 1 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T02:53:31.623Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+02:57:49 2027-01-01T23:31:43.462Z  INFO 1 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+02:57:49 2027-01-02T00:14:40.632Z  INFO 1 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+02:57:49 2027-01-02T02:53:39.096Z  INFO 1 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+02:57:49 2027-01-01T23:31:48.948Z  WARN 1 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+02:57:49 2027-01-02T00:14:50.122Z  WARN 1 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+02:57:49 2027-01-01T23:31:50.268Z  INFO 1 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+02:57:49 2027-01-02T00:14:51.722Z  INFO 1 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+02:57:49 2027-01-02T02:53:39.399Z  INFO 1 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-01T23:31:50.655Z  INFO 1 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@1573b1dc, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@5dafcdc7, org.springframework.security.web.context.SecurityContextHolderFilter@55ba69f3, org.springframework.security.web.header.HeaderWriterFilter@5daf45c, org.springframework.web.filter.CorsFilter@5891b7c5, org.springframework.security.web.authentication.logout.LogoutFilter@647aa680, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@32f0fd44, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@4e22e204, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@256b48b2, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@1c8f1c73, org.springframework.security.web.session.SessionManagementFilter@161722eb, org.springframework.security.web.access.ExceptionTranslationFilter@59bc3a80, org.springframework.security.web.access.intercept.AuthorizationFilter@746d6275]
+02:57:49 2027-01-02T00:14:52.245Z  INFO 1 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@1c8f1c73, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@5f02432e, org.springframework.security.web.context.SecurityContextHolderFilter@17416a79, org.springframework.security.web.header.HeaderWriterFilter@3feb5c83, org.springframework.web.filter.CorsFilter@5891b7c5, org.springframework.security.web.authentication.logout.LogoutFilter@42ea0c1, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@2387b2a, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@620572f1, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@5cc45237, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@5777e443, org.springframework.security.web.session.SessionManagementFilter@74c7ba2a, org.springframework.security.web.access.ExceptionTranslationFilter@251f9216, org.springframework.security.web.access.intercept.AuthorizationFilter@76fa054d]
+02:57:49 2027-01-02T02:53:40.751Z  INFO 1 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+02:57:49 2027-01-01T23:31:52.064Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+02:57:49 2027-01-02T00:14:55.036Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+02:57:49 2027-01-02T00:14:55.066Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 41.503 seconds (process running for 44.051)
+02:57:49 2027-01-02T02:53:50.837Z  WARN 1 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+02:57:49 2027-01-01T23:31:52.137Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 26.389 seconds (process running for 28.085)
+02:57:49 2027-01-02T00:16:02.898Z  INFO 1 --- [psoft-g1] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+02:57:49 2027-01-01T23:31:52.553Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+02:57:49 2027-01-02T00:16:02.901Z  INFO 1 --- [psoft-g1] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+02:57:49 2027-01-02T02:53:52.944Z  INFO 1 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+02:57:49 2027-01-02T00:16:02.927Z  INFO 1 --- [psoft-g1] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-01T23:31:52.553Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+02:57:49 2027-01-01T23:31:52.556Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+02:57:49 2027-01-02T00:16:02.931Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+02:57:49 2027-01-01T23:40:45.266Z  WARN 1 --- [psoft-g1] [o-8080-exec-105] o.s.b.a.health.HealthEndpointSupport     : Health contributor org.springframework.boot.actuate.jdbc.DataSourceHealthIndicator (db) took 10606ms to respond
+02:57:49 2027-01-02T01:00:15.050Z  WARN 1 --- [psoft-g1] [o-8080-exec-172] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@4aec1c35 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:53:53.563Z  INFO 1 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@5d4b06f4, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@3576a4e2, org.springframework.security.web.context.SecurityContextHolderFilter@256b48b2, org.springframework.security.web.header.HeaderWriterFilter@54a5728b, org.springframework.web.filter.CorsFilter@5891b7c5, org.springframework.security.web.authentication.logout.LogoutFilter@7e7e5302, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@5f02432e, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@6a4ec56d, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@1047924, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@6fedd1e1, org.springframework.security.web.session.SessionManagementFilter@17416a79, org.springframework.security.web.access.ExceptionTranslationFilter@5c282bc, org.springframework.security.web.access.intercept.AuthorizationFilter@5915534a]
+02:57:49 2027-01-02T00:16:02.941Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+02:57:49 2027-01-02T01:00:15.051Z  WARN 1 --- [psoft-g1] [o-8080-exec-172] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@473fea05 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:53:56.454Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+02:57:49 2027-01-02T01:00:15.051Z  WARN 1 --- [psoft-g1] [o-8080-exec-172] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@6dc9d5c2 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49   '  |____| .__|_| |_|_| |_\__, | / / / /
+02:57:49  =========|_|==============|___/=/_/_/_/
+02:57:49 2027-01-02T02:56:00.888Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : The following 1 profile is active: "prod"
+02:57:49  :: Spring Boot ::                (v3.2.5)
+02:57:49 2027-01-02T02:56:48.285Z  INFO 1 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+02:57:49 2027-01-02T01:00:15.052Z  WARN 1 --- [psoft-g1] [o-8080-exec-172] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@3485cdf6 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:48.339Z  INFO 1 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+02:57:49 2027-01-02T01:00:15.052Z  WARN 1 --- [psoft-g1] [o-8080-exec-172] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@1ea272e7 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 
+02:57:49 2027-01-02T01:00:15.053Z  WARN 1 --- [psoft-g1] [o-8080-exec-172] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@26f5dcf4 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:48.757Z  INFO 1 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+02:57:49 2027-01-02T02:02:36.437Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Starting PsoftG1Application v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+02:57:49 2027-01-02T02:02:36.441Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : The following 1 profile is active: "prod"
+02:57:49 2027-01-02T02:53:56.544Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 45.498 seconds (process running for 48.095)
+02:57:49 2027-01-02T01:00:15.053Z  WARN 1 --- [psoft-g1] [o-8080-exec-172] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@5b17a2d (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:06.787Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+02:57:49 2027-01-02T02:53:57.139Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+02:57:49 2027-01-02T02:02:42.447Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+02:57:49 2027-01-02T01:00:15.053Z  WARN 1 --- [psoft-g1] [o-8080-exec-172] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@1f41ed10 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:02:43.238Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 722 ms. Found 11 JPA repository interfaces.
+02:57:49 2027-01-02T02:53:57.139Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+02:57:49 2027-01-02T02:56:07.690Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 888 ms. Found 11 JPA repository interfaces.
+02:57:49 2027-01-02T02:02:47.314Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+02:57:49 2027-01-02T01:00:15.054Z  WARN 1 --- [psoft-g1] [o-8080-exec-172] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@12799155 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:12.013Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+02:57:49 2027-01-02T02:02:47.333Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+02:57:49 2027-01-02T01:16:37.031Z  WARN 1 --- [psoft-g1] [pool-2-thread-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@3847a491 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:02:47.333Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+02:57:49 2027-01-02T02:56:12.086Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+02:57:49 2027-01-02T01:16:37.031Z  WARN 1 --- [psoft-g1] [o-8080-exec-117] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@65d95c67 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:53:57.143Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+02:57:49 2027-01-02T02:02:47.730Z  INFO 1 --- [psoft-g1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+02:57:49 2027-01-02T02:56:12.087Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+02:57:49 2027-01-02T01:16:37.032Z  WARN 1 --- [psoft-g1] [o-8080-exec-117] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@5b5d7913 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:12.587Z  INFO 1 --- [psoft-g1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+02:57:49 2027-01-02T02:56:06.240Z  INFO 1 --- [psoft-g1] [o-8080-exec-136] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 19605 ms
+02:57:49 2027-01-02T01:16:37.033Z  WARN 1 --- [psoft-g1] [o-8080-exec-117] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@7430771e (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:02:47.733Z  INFO 1 --- [psoft-g1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 11091 ms
+02:57:49 2027-01-02T02:56:12.588Z  INFO 1 --- [psoft-g1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 11568 ms
+02:57:49 2027-01-02T02:56:39.983Z  INFO 1 --- [psoft-g1] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+02:57:49 2027-01-02T01:16:37.033Z  WARN 1 --- [psoft-g1] [o-8080-exec-117] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@6d6f320e (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:02:50.258Z  INFO 1 --- [psoft-g1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+02:57:49 2027-01-02T01:16:37.034Z  WARN 1 --- [psoft-g1] [o-8080-exec-117] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@42fa61a0 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:15.489Z  INFO 1 --- [psoft-g1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+02:57:49 2027-01-02T02:02:50.521Z  INFO 1 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+02:57:49 2027-01-02T01:16:37.035Z  WARN 1 --- [psoft-g1] [io-8080-exec-22] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@7a7a94cc (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:39.985Z  INFO 1 --- [psoft-g1] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+02:57:49 2027-01-02T01:16:37.035Z  WARN 1 --- [psoft-g1] [pool-2-thread-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@55945337 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:48.845Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+02:57:49 2027-01-02T01:16:37.036Z  WARN 1 --- [psoft-g1] [io-8080-exec-22] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@16dc27cf (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:40.005Z  INFO 1 --- [psoft-g1] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T02:02:50.747Z  INFO 1 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+02:57:49 2027-01-02T02:56:49.364Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@772bc4c9
+02:57:49 2027-01-02T02:44:47.980Z  WARN 1 --- [psoft-g1] [o-8080-exec-205] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@763ad7b6 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:49.366Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+02:57:49 2027-01-02T02:56:40.007Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+02:57:49 2027-01-02T02:44:47.980Z  WARN 1 --- [psoft-g1] [o-8080-exec-205] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@2011e7e2 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:02:51.543Z  INFO 1 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+02:57:49 2027-01-02T02:56:15.947Z  INFO 1 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+02:57:49 2027-01-02T02:02:51.635Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+02:57:49 2027-01-02T02:56:16.105Z  INFO 1 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+02:57:49 2027-01-02T02:02:52.333Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@34ea86ff
+02:57:49 2027-01-02T02:56:17.088Z  INFO 1 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+02:57:49 2027-01-02T02:02:52.336Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+02:57:49 2027-01-02T02:56:17.187Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+02:57:49 2027-01-02T02:02:58.632Z  INFO 1 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+02:57:49 2027-01-02T02:56:40.012Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+02:57:49 2027-01-02T02:56:17.973Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@772bc4c9
+02:57:49 2027-01-02T02:02:58.765Z  INFO 1 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T02:56:17.987Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+02:57:49 2027-01-02T02:03:00.122Z  INFO 1 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+02:57:49 2027-01-02T02:56:25.550Z  INFO 1 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+02:57:49 2027-01-02T02:44:47.980Z  WARN 1 --- [psoft-g1] [o-8080-exec-205] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@1e84ee8b (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:25.687Z  INFO 1 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T02:56:26.989Z  INFO 1 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+02:57:49 2027-01-02T02:03:08.530Z  WARN 1 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+02:57:49 2027-01-02T02:44:47.981Z  WARN 1 --- [psoft-g1] [o-8080-exec-205] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@54f80625 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:33.133Z  WARN 1 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+02:57:49 2027-01-02T02:56:53.346Z  INFO 1 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+02:57:49 2027-01-02T02:44:47.981Z  WARN 1 --- [psoft-g1] [o-8080-exec-205] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@74dfec6b (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:34.205Z  INFO 1 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+02:57:49 2027-01-02T02:56:53.482Z  INFO 1 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T02:56:34.519Z  INFO 1 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@7d984423, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@4566d9a5, org.springframework.security.web.context.SecurityContextHolderFilter@e5a570, org.springframework.security.web.header.HeaderWriterFilter@161722eb, org.springframework.web.filter.CorsFilter@5891b7c5, org.springframework.security.web.authentication.logout.LogoutFilter@12cad0bf, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@13c6f521, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@411775eb, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@579e065f, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@4865096a, org.springframework.security.web.session.SessionManagementFilter@6a4ec56d, org.springframework.security.web.access.ExceptionTranslationFilter@1141ce2a, org.springframework.security.web.access.intercept.AuthorizationFilter@2387b2a]
+02:57:49 2027-01-02T02:44:47.981Z  WARN 1 --- [psoft-g1] [o-8080-exec-205] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@5b5e2be5 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:54.125Z  INFO 1 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+02:57:49 2027-01-02T02:56:36.009Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+02:57:49 2027-01-02T02:44:47.981Z  WARN 1 --- [psoft-g1] [o-8080-exec-205] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@621766b3 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:56:36.023Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 37.027 seconds (process running for 39.054)
+02:57:49 2027-01-02T02:56:36.413Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+02:57:49 2027-01-02T02:44:47.982Z  WARN 1 --- [psoft-g1] [o-8080-exec-205] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@764a9dfa (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:03:10.320Z  INFO 1 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+02:57:49 2027-01-02T02:56:59.458Z  WARN 1 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+02:57:49 2027-01-02T02:56:36.414Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+02:57:49 2027-01-02T02:57:00.355Z  INFO 1 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+02:57:49 2027-01-02T02:56:36.415Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+02:57:49 2027-01-02T02:03:10.916Z  INFO 1 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@166eca8a, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@13171215, org.springframework.security.web.context.SecurityContextHolderFilter@151f21a4, org.springframework.security.web.header.HeaderWriterFilter@1141ce2a, org.springframework.web.filter.CorsFilter@3221588e, org.springframework.security.web.authentication.logout.LogoutFilter@276decea, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@101d2cea, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@1047924, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@3e187145, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@13c6f521, org.springframework.security.web.session.SessionManagementFilter@7e0bcdeb, org.springframework.security.web.access.ExceptionTranslationFilter@5364367c, org.springframework.security.web.access.intercept.AuthorizationFilter@36c9ffa0]
+02:57:49 2027-01-02T02:03:13.463Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+02:57:49 2027-01-02T02:57:00.738Z  INFO 1 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@7415ca9f, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@101d2cea, org.springframework.security.web.context.SecurityContextHolderFilter@7e0bcdeb, org.springframework.security.web.header.HeaderWriterFilter@42a289ce, org.springframework.web.filter.CorsFilter@5891b7c5, org.springframework.security.web.authentication.logout.LogoutFilter@25254ec9, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@5dafcdc7, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@5cc45237, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@13d1ca89, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@5d4b06f4, org.springframework.security.web.session.SessionManagementFilter@55ba69f3, org.springframework.security.web.access.ExceptionTranslationFilter@5c8c42f9, org.springframework.security.web.access.intercept.AuthorizationFilter@11828cc2]
+02:57:49 2027-01-02T02:03:13.561Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 39.437 seconds (process running for 41.919)
+02:57:49 2027-01-02T02:57:02.335Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+02:57:49 2027-01-02T02:03:15.621Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+02:57:49 2027-01-02T02:57:02.350Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 23.899 seconds (process running for 25.186)
+02:57:49 2027-01-02T02:03:15.622Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+02:57:49 2027-01-02T02:57:03.007Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+02:57:49 2027-01-02T02:03:15.626Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+02:57:49 2027-01-02T02:32:41.494Z  WARN 1 --- [psoft-g1] [o-8080-exec-141] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@35fdaa60 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:57:03.008Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+02:57:49 2027-01-02T02:32:41.494Z  WARN 1 --- [psoft-g1] [o-8080-exec-141] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@7cb6cc63 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:57:03.009Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+02:57:49 2027-01-02T02:49:28.525Z  WARN 1 --- [psoft-g1] [o-8080-exec-196] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@22c11912 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:49:28.536Z  WARN 1 --- [psoft-g1] [o-8080-exec-196] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@20cbfb2e (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:44:47.982Z  WARN 1 --- [psoft-g1] [o-8080-exec-205] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@7dfd9bec (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:49:28.541Z  WARN 1 --- [psoft-g1] [pool-2-thread-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@51fb6bd8 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:54:52.079Z  INFO 1 --- [psoft-g1] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+02:57:49 2027-01-02T02:54:52.081Z  INFO 1 --- [psoft-g1] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+02:57:49 2027-01-02T02:49:28.545Z  WARN 1 --- [psoft-g1] [o-8080-exec-174] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@6eba0c73 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:49:28.575Z  WARN 1 --- [psoft-g1] [o-8080-exec-196] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@4f267d1d (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+02:57:49 2027-01-02T02:54:52.109Z  INFO 1 --- [psoft-g1] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T02:54:01.013Z  INFO 1 --- [psoft-g1] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+02:57:49 2027-01-02T02:54:52.114Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+02:57:49 2027-01-02T02:54:01.017Z  INFO 1 --- [psoft-g1] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+02:57:49 2027-01-02T02:54:52.123Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+02:57:49 2027-01-02T02:54:01.080Z  INFO 1 --- [psoft-g1] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T02:54:01.115Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+02:57:49 2027-01-02T02:54:01.121Z  INFO 1 --- [psoft-g1] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+02:57:49 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+02:57:49 
+02:57:49   .   ____          _            __ _ _
+02:57:49  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+02:57:49 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+02:57:49  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+02:57:49   '  |____| .__|_| |_|_| |_\__, | / / / /
+02:57:49  =========|_|==============|___/=/_/_/_/
+02:57:49  :: Spring Boot ::                (v3.2.5)
+02:57:49 
+02:57:49 2027-01-02T01:44:23.351Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Starting PsoftG1Application v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+02:57:49 2027-01-02T01:44:23.356Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : The following 1 profile is active: "prod"
+02:57:49 2027-01-02T01:44:29.153Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+02:57:49 2027-01-02T01:44:30.044Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 880 ms. Found 11 JPA repository interfaces.
+02:57:49 2027-01-02T01:44:34.176Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+02:57:49 2027-01-02T01:44:34.254Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+02:57:49 2027-01-02T01:44:34.254Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+02:57:49 2027-01-02T01:44:34.666Z  INFO 1 --- [psoft-g1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+02:57:49 2027-01-02T01:44:34.671Z  INFO 1 --- [psoft-g1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 11124 ms
+02:57:49 2027-01-02T01:44:37.549Z  INFO 1 --- [psoft-g1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+02:57:49 2027-01-02T01:44:37.758Z  INFO 1 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+02:57:49 2027-01-02T01:44:37.952Z  INFO 1 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+02:57:49 2027-01-02T01:44:38.788Z  INFO 1 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+02:57:49 2027-01-02T01:44:38.943Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+02:57:49 2027-01-02T01:44:39.657Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@554e9509
+02:57:49 2027-01-02T01:44:39.660Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+02:57:49 2027-01-02T01:44:46.053Z  INFO 1 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+02:57:49 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+02:57:49 2027-01-02T01:44:46.145Z  INFO 1 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T01:44:47.557Z  INFO 1 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+02:57:49 
+02:57:49   .   ____          _            __ _ _
+02:57:49 2027-01-02T01:44:56.770Z  WARN 1 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+02:57:49 2027-01-02T01:44:58.480Z  INFO 1 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+02:57:49  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+02:57:49 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+02:57:49 2027-01-02T01:44:59.186Z  INFO 1 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@3576a4e2, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@6fedd1e1, org.springframework.security.web.context.SecurityContextHolderFilter@7c80bcd9, org.springframework.security.web.header.HeaderWriterFilter@260069b5, org.springframework.web.filter.CorsFilter@38e46765, org.springframework.security.web.authentication.logout.LogoutFilter@1a2f7e20, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@5777e443, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@13d1ca89, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@1dfda1c4, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@166eca8a, org.springframework.security.web.session.SessionManagementFilter@48d1ff1c, org.springframework.security.web.access.ExceptionTranslationFilter@3feb5c83, org.springframework.security.web.access.intercept.AuthorizationFilter@2554ce33]
+02:57:49  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+02:57:49   '  |____| .__|_| |_|_| |_\__, | / / / /
+02:57:49  =========|_|==============|___/=/_/_/_/
+02:57:49  :: Spring Boot ::                (v3.2.5)
+02:57:49 
+02:57:49 2027-01-02T01:55:06.942Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Starting PsoftG1Application v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+02:57:49 2027-01-02T01:55:06.945Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : The following 1 profile is active: "prod"
+02:57:49 2027-01-02T01:55:12.837Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+02:57:49 2027-01-02T01:55:13.710Z  INFO 1 --- [psoft-g1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 791 ms. Found 11 JPA repository interfaces.
+02:57:49 2027-01-02T01:45:02.059Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+02:57:49 2027-01-02T01:55:17.717Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+02:57:49 2027-01-02T01:55:17.736Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+02:57:49 2027-01-02T01:55:17.736Z  INFO 1 --- [psoft-g1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+02:57:49 2027-01-02T01:45:02.141Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 41.165 seconds (process running for 43.595)
+02:57:49 2027-01-02T01:55:18.118Z  INFO 1 --- [psoft-g1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+02:57:49 2027-01-02T01:45:02.691Z  INFO 1 --- [psoft-g1] [nio-8080-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+02:57:49 2027-01-02T01:55:18.119Z  INFO 1 --- [psoft-g1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 10985 ms
+02:57:49 2027-01-02T01:55:20.637Z  INFO 1 --- [psoft-g1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+02:57:49 2027-01-02T01:55:20.842Z  INFO 1 --- [psoft-g1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+02:57:49 2027-01-02T01:45:02.691Z  INFO 1 --- [psoft-g1] [nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+02:57:49 2027-01-02T01:55:20.945Z  INFO 1 --- [psoft-g1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+02:57:49 2027-01-02T01:45:02.695Z  INFO 1 --- [psoft-g1] [nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+02:57:49 2027-01-02T01:55:21.934Z  INFO 1 --- [psoft-g1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+02:57:49 2027-01-02T01:55:22.054Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+02:57:49 2027-01-02T01:55:22.750Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@772bc4c9
+02:57:49 2027-01-02T01:55:22.752Z  INFO 1 --- [psoft-g1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+02:57:49 2027-01-02T01:55:29.035Z  INFO 1 --- [psoft-g1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+02:57:49 2027-01-02T01:55:29.151Z  INFO 1 --- [psoft-g1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+02:57:49 2027-01-02T01:55:30.527Z  INFO 1 --- [psoft-g1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+02:57:49 2027-01-02T01:55:39.638Z  WARN 1 --- [psoft-g1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+02:57:49 2027-01-02T01:55:41.445Z  INFO 1 --- [psoft-g1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+02:57:49 2027-01-02T01:55:42.245Z  INFO 1 --- [psoft-g1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@3019bc4a, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@43c1e01d, org.springframework.security.web.context.SecurityContextHolderFilter@411775eb, org.springframework.security.web.header.HeaderWriterFilter@34cd7055, org.springframework.web.filter.CorsFilter@4cd5fc46, org.springframework.security.web.authentication.logout.LogoutFilter@746d6275, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@7d984423, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@2ddc896a, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@37c34207, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@230f9f56, org.springframework.security.web.session.SessionManagementFilter@1dfda1c4, org.springframework.security.web.access.ExceptionTranslationFilter@77136cf3, org.springframework.security.web.access.intercept.AuthorizationFilter@1c8f1c73]
+02:57:49 2027-01-02T01:55:44.931Z  INFO 1 --- [psoft-g1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+02:57:49 2027-01-02T01:55:45.015Z  INFO 1 --- [psoft-g1] [           main] pt.psoft.g1.psoftg1.PsoftG1Application   : Started PsoftG1Application in 40.294 seconds (process running for 42.671)
+02:57:49 2027-01-02T01:55:46.123Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+02:57:49 2027-01-02T01:55:46.123Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+02:57:49 2027-01-02T01:55:46.127Z  INFO 1 --- [psoft-g1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+02:57:49 Deploy failed: library in staging is back on ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
+02:57:49 exit code: 1

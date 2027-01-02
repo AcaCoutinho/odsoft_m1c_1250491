@@ -1,0 +1,98 @@
+01:10:23 Updating service lms-staging_gateway (id: vdfh3g8w58rfcvcw2i69wb2cw)
+01:10:23 Updating service lms-staging_users-db (id: mfkdj7cx3quj9z4rzwdjyo766)
+01:10:23 Updating service lms-staging_users-init (id: see4hnyxfy0g1owi316mr9ou9)
+01:10:37 Creating service lms-staging_users-canary
+01:11:09 ok 200 http://127.0.0.1:8284/api-docs
+01:11:09 ok 401 http://127.0.0.1:8284/api/users/me
+01:11:11 ok login
+01:11:11 ok 200 http://127.0.0.1:8284/api/users/me
+01:11:11 ok 200 http://127.0.0.1:8280/api/books?title=a
+01:11:11 canary: 10% of the requests
+01:11:14 ok 200 http://127.0.0.1:8284/api-docs
+01:11:14 ok 401 http://127.0.0.1:8284/api/users/me
+01:11:14 ok login
+01:11:14 ok 200 http://127.0.0.1:8284/api/users/me
+01:11:14 ok 200 http://127.0.0.1:8280/api/books?title=a
+01:11:14 answers to 300 requests (000 is no answer):
+01:12:09 canary: it is not healthy any more
+01:12:09 canary: no more requests
+01:12:09 Terminated
+01:12:09 lms-staging_gateway.1 traefik:v3.6 Running 6 days ago 
+01:12:09 lms-staging_gateway.1 traefik:v3.6 Shutdown 6 days ago 
+01:12:09 lms-staging_gateway.1 traefik:v3.6 Shutdown 6 days ago 
+01:12:09 lms-staging_users-canary.1 lms-campaign-users:canary Failed 1 second ago "task: non-zero exit (137)"
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj lms-campaign-users:canary Complete about a minute ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj lms-campaign-users:canary Complete 17 minutes ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj lms-campaign-users:canary Complete 33 minutes ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401 Complete 2 hours ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3 Complete 8 hours ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-users:7009932a79c6@sha256:f03ec71cb2471255b80c6bf781cfecdc807891addb4d8470baaa0209fccbac0f Complete 9 hours ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-users:1cf766f51b2c@sha256:66b948404882edb810adbdb5d82d866d5cd366233eaa11af4bc1da7f6597d027 Complete 5 days ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-users:b134bcd34b4b@sha256:dd5541f7a5fe9d1f0bb3855532e391d73cd5c3910858e48123a1b315b63ac891 Complete 5 days ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-users:1a06dbea534e@sha256:ffc4233ac1fb594e477de9417c9f4c84b43bc5cceb2bc318a9bcec1cc28f1bd4 Complete 6 days ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-users:45d1952dd722@sha256:d59c94b070e0fd4f5f978bc423bb68c24acfb4bb78b2fa086f5b4d186dc6bbb3 Complete 6 days ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj ghcr.io/acacoutinho/lms-users:caa9f255cf30@sha256:aa165651a7d2a21c928f37607b3a4bd98b683564151dbdfa527e2b37fc74f41c Complete 6 days ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj lms-users:19bf3df4e378 Complete 6 days ago 
+01:12:09 lms-staging_users-init.ou8yu19w6e1brjv914hidkwkj lms-users:19bf3df4e378 Failed 6 days ago "task: non-zero exit (1)"
+01:12:09 lms-staging_users.1 ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401 Shutdown 7 minutes ago 
+01:12:09 lms-staging_users.1 lms-campaign-users:health Failed 7 minutes ago "task: non-zero exit (143): dockerexec: unhealthy container"
+01:12:09 lms-staging_users.1 lms-campaign-users:health Shutdown 21 minutes ago 
+01:12:09 lms-staging_users.1 lms-campaign-users:health Failed 22 minutes ago "task: non-zero exit (143): dockerexec: unhealthy container"
+01:12:09 lms-staging_users.1 ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401 Running 2 hours ago 
+01:12:09 lms-staging_users.2 lms-campaign-users:health Shutdown 21 minutes ago 
+01:12:09 lms-staging_users.2 lms-campaign-users:health Failed 23 minutes ago "task: non-zero exit (143): dockerexec: unhealthy container"
+01:12:09 lms-staging_users.2 ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401 Shutdown 39 minutes ago 
+01:12:09 lms-staging_users.2 lms-campaign-users:health Failed 39 minutes ago "task: non-zero exit (143): dockerexec: unhealthy container"
+01:12:09 lms-staging_users.2 ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401 Running 2 hours ago 
+01:12:09 Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+01:12:09 
+01:12:09   .   ____          _            __ _ _
+01:12:09  /\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+01:12:09 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+01:12:09  \/  ___)| |_)| | | | | || (_| |  ) ) ) )
+01:12:09   '  |____| .__|_| |_|_| |_\__, | / / / /
+01:12:09  =========|_|==============|___/=/_/_/_/
+01:12:09  :: Spring Boot ::                (v3.2.5)
+01:12:09 
+01:12:09 2027-01-02T01:10:44.114Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+01:12:09 2027-01-02T01:10:44.410Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 287 ms. Found 3 JPA repository interfaces.
+01:12:09 2027-01-02T01:10:46.549Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+01:12:09 2027-01-02T01:10:46.617Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+01:12:09 2027-01-02T01:10:46.617Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+01:12:09 2027-01-02T01:10:46.914Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+01:12:09 2027-01-02T01:10:46.915Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 5903 ms
+01:12:09 2027-01-02T01:10:47.643Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+01:12:09 2027-01-02T01:10:47.818Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+01:12:09 2027-01-02T01:10:47.914Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+01:12:09 2027-01-02T01:10:48.521Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+01:12:09 2027-01-02T01:10:48.547Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+01:12:09 2027-01-02T01:10:49.036Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@433b546f
+01:12:09 2027-01-02T01:10:49.037Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+01:12:09 2027-01-02T01:10:52.937Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+01:12:09 2027-01-02T01:10:53.018Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+01:12:09 2027-01-02T01:10:54.013Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'jwt.public.key' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:54.016Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'jwt.private.key' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:54.017Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.api-docs.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:54.018Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.swagger-ui.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:54.242Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'my.ninjas-key' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:54.433Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+01:12:09 2027-01-02T01:10:56.528Z  WARN 7 --- [LMS-AuthN and Users 1] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+01:12:09 2027-01-02T01:10:57.025Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.api-docs.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:57.026Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.api-docs.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:57.026Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.api-docs.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:57.026Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.api-docs.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:57.028Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.swagger-ui.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:57.028Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.swagger-ui.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:57.029Z DEBUG 7 --- [LMS-AuthN and Users 1] [           main] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.api-docs.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:10:57.912Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+01:12:09 2027-01-02T01:10:58.213Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@22457838, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@7a9794bd, org.springframework.security.web.context.SecurityContextHolderFilter@4c499190, org.springframework.security.web.header.HeaderWriterFilter@6324186b, org.springframework.web.filter.CorsFilter@84180e2, org.springframework.security.web.authentication.logout.LogoutFilter@13aed9e0, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter@1492c9d, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@42eeb996, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@438bcdde, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@5f0369af, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@297727ab, org.springframework.security.web.session.SessionManagementFilter@20a46430, org.springframework.security.web.access.ExceptionTranslationFilter@6571c72e, org.springframework.security.web.access.intercept.AuthorizationFilter@76d448e6]
+01:12:09 2027-01-02T01:10:59.945Z  INFO 7 --- [LMS-AuthN and Users 1] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+01:12:09 2027-01-02T01:11:01.910Z  INFO 7 --- [LMS-AuthN and Users 1] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+01:12:09 2027-01-02T01:11:01.911Z  INFO 7 --- [LMS-AuthN and Users 1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+01:12:09 2027-01-02T01:11:01.912Z  INFO 7 --- [LMS-AuthN and Users 1] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+01:12:09 2027-01-02T01:11:08.844Z DEBUG 7 --- [LMS-AuthN and Users 1] [nio-8080-exec-4] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.api-docs.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 2027-01-02T01:11:09.825Z  INFO 7 --- [LMS-AuthN and Users 1] [nio-8080-exec-4] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 972 ms
+01:12:09 2027-01-02T01:11:14.443Z DEBUG 7 --- [LMS-AuthN and Users 1] [nio-8080-exec-2] o.s.c.e.PropertySourcesPropertyResolver  : Found key 'springdoc.api-docs.path' in PropertySource 'environmentProperties' with value of type String
+01:12:09 Deploy failed: the canary was not accepted, users in staging stays on ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401
+01:12:14 canary: removed
+01:12:14 exit code: 1

@@ -1,0 +1,2 @@
+requests,per_second,not_sent,errors_pct,p50_ms,p95_ms,p99_ms,max_ms
+87474,486.0,74527,0.00,1791.9,3862.4,4592.7,10000.2

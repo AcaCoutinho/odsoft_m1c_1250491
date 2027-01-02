@@ -9,6 +9,7 @@ import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
 import pt.psoft.g1.psoftg1.usermanagement.model.Reader;
 import org.hibernate.StaleObjectStateException;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -71,6 +72,14 @@ class LendingTest {
         Lending lending = new Lending(book, readerDetails, 1, lendingDurationInDays, fineValuePerDayInCents);
         lending.setReturned(0,null);
         assertEquals(LocalDate.now(), lending.getReturnedDate());
+    }
+
+    @Test
+    void ensureCommentaryIsKeptWhenReturned(){
+        Lending lending = new Lending(book, readerDetails, 1, lendingDurationInDays, fineValuePerDayInCents);
+        lending.setReturned(0, "Gostei muito");
+        // Nothing reads the commentary yet, so it has no getter
+        assertEquals("Gostei muito", ReflectionTestUtils.getField(lending, "commentary"));
     }
 
     @Test

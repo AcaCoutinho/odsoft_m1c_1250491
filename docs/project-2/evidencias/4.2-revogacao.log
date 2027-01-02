@@ -1,0 +1,41 @@
+# 20270101T234759Z-staging-library-normal-rollback233952-canary: a version that stops 90 s after it starts, while the library in staging gets 300 requests/s (lms-load #5)
+## seconds from the start
+   0 s  start
+  96 s  canary: 10% of the requests
+ 128 s  the canary stopped
+ 128 s  canary: it is not healthy any more
+ 129 s  canary: no more requests
+ 134 s  canary: removed
+ 134 s  recovered
+## output of deploy.sh
+23:50:37 Creating service lms-staging_library-canary
+23:51:35 ok 200 http://127.0.0.1:8280/api-docs
+23:51:35 ok 401 http://127.0.0.1:8280/api/books?title=a
+23:51:35 ok login
+23:51:36 ok 200 http://127.0.0.1:8280/api/books?title=a
+23:51:36 canary: 10% of the requests
+23:51:41 ok 200 http://127.0.0.1:8280/api-docs
+23:51:41 ok 401 http://127.0.0.1:8280/api/books?title=a
+23:51:41 ok login
+23:51:42 ok 200 http://127.0.0.1:8280/api/books?title=a
+23:52:08 canary: it is not healthy any more
+23:52:09 canary: no more requests
+23:52:09 lms-staging_library-canary.1 lms-campaign-library:canary Failed less than a second ago "task: non-zero exit (137)"
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb Running 19 minutes ago 
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:7009932a79c6@sha256:1f4808a5 Shutdown 19 minutes ago 
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:1cf766f51b2c@sha256:420e87e5 Shutdown 7 hours ago 
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:b134bcd34b4b@sha256:a059a5be Shutdown 5 days ago 
+23:52:09 lms-staging_library.1 ghcr.io/acacoutinho/lms-library:089eb214789f@sha256:09ebd123 Shutdown 5 days ago 
+23:52:09 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb Shutdown 8 minutes ago 
+23:52:09 lms-staging_library.2 lms-campaign-library:health Failed 8 minutes ago "task: non-zero exit (143): dockerexec: unhealthy container"
+23:52:09 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb Running 20 minutes ago 
+23:52:09 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:7009932a79c6@sha256:1f4808a5 Shutdown 20 minutes ago 
+23:52:09 lms-staging_library.2 ghcr.io/acacoutinho/lms-library:1cf766f51b2c@sha256:420e87e5 Shutdown 7 hours ago 
+23:52:09 Deploy failed: the canary was not accepted, library in staging stays on ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb
+23:52:14 canary: removed
+23:52:14 exit code: 1
+## requests
+phase,seconds,requests,failed,failed_pct,p50_ms,p95_ms,max_ms,seconds_with_failures
+before,59,17524,0,0.00,7.0,19.2,70.0,0
+during,134,40200,3,0.01,11.6,64.1,2566.5,1
+after,228,68277,0,0.00,7.0,19.3,59.8,0

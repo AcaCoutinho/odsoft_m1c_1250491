@@ -1,0 +1,6 @@
+time="2027-01-02T02:11:21Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8284/api/public/login\": request timeout"
+time="2027-01-02T02:11:22Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8284/api/public/login\": request timeout"
+time="2027-01-02T02:11:22Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8284/api/public/login\": request timeout"
+time="2027-01-02T02:11:22Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8284/api/public/login\": request timeout"
+time="2027-01-02T02:13:23Z" level=warning msg="Insufficient VUs, reached 25 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=main
+time="2027-01-02T02:17:11Z" level=error msg="thresholds on metrics 'dropped_iterations{scenario:main}' have been crossed"

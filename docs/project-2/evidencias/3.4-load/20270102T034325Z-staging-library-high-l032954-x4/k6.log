@@ -1,0 +1,3 @@
+time="2027-01-02T03:44:31Z" level=warning msg="Insufficient VUs, reached 900 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=main
+time="2027-01-02T03:47:16Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8280/api/authors/1000404/books\": request timeout"
+time="2027-01-02T03:47:27Z" level=error msg="thresholds on metrics 'dropped_iterations{scenario:main}, http_req_duration{scenario:main}' have been crossed"

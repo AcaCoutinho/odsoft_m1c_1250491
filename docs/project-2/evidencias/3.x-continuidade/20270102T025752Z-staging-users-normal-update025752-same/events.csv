@@ -1,0 +1,7 @@
+1798858793,start
+1798858841,canary: 10% of the requests
+1798858905,canary at 10%: 187 requests, 0 errors, 5283 ms in total; current version: 1634 requests, 0 errors, 26315 ms
+1798858905,canary: 50% of the requests
+1798858970,canary at 50%: 928 requests, 0 errors, 17667 ms in total; current version: 923 requests, 0 errors, 15229 ms
+1798859074,canary: removed
+1798859076,recovered

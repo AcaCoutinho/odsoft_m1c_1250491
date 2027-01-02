@@ -22,23 +22,23 @@ grep -n -e '- \[ \]' -e '_por ' docs/project-2/relatorio.md
 
 | # | Subcritério | Peso | Provado em `illu` | Só no Mac | Falta |
 |---|---|---:|---|---|---|
-| [1.1](#11-análise-estática) | Análise estática | 0,17% | Corre nos dois pipelines | | Regras versionadas; falha do gate |
-| [1.2](#12-testes-unitários) | Testes unitários | 0,17% | Corre nos dois pipelines | | Falha de uma asserção |
-| [1.3](#13-testes-de-mutação) | Mutação | 0,17% | Corre nos dois pipelines | | Análise dos sobreviventes |
-| [1.4](#14-contratos) | Contratos | 6% | Verificação compatível nos três ambientes | Incompatibilidades | Bloqueio no Jenkins |
-| [1.5](#15-imagem-versionada) | Imagem versionada | 3,5% | Commit visível na versão em execução | | Log do build; tamanho |
+| [1.1](#11-análise-estática) | Análise estática | 0,17% | Regras versionadas; o gate bloqueia um problema novo | | |
+| [1.2](#12-testes-unitários) | Testes unitários | 0,17% | Uma asserção falhada para o build | | |
+| [1.3](#13-testes-de-mutação) | Mutação | 0,17% | 85% e 60% dos mutantes do domínio; sobreviventes analisados | | |
+| [1.4](#14-contratos) | Contratos | 6% | Compatível nos três ambientes; incompatível bloqueado | Outras incompatibilidades | |
+| [1.5](#15-imagem-versionada) | Imagem versionada | 3,5% | Tag, digest e tamanho | | |
 | [2.1](#21-ambiente-como-código) | Ambiente como código | 14% | Três ambientes a correr | Destruição e recriação | Repetir em `illu` |
-| [2.2](#22-registo-de-imagens) | Registo de imagens | 6% | Versões implantadas pelos pipelines que publicam | Falhas do registo | Logs de push e pull, digest |
-| [3.1](#31-deploy-automático-do-serviço-a) | Deploy automático de A | 3% | Chega a prod sem aprovação | Falhas e reposição | Falha em `illu` |
-| [3.2](#32-deploy-do-serviço-b-com-aprovação) | Deploy de B com aprovação | 7,5% | Notificação e aprovação | | Rejeição e expiração |
-| [3.3](#33-servidor-docker-remoto) | Servidor remoto | 7,5% | Seis endereços acessíveis | | Capturas |
-| [3.4](#34-testes-de-carga) | Testes de carga | 9% | | Scripts testados | Todas as campanhas |
-| [3.5](#35-escala-por-script) | Escala por script | 6% | | Scripts testados | Capacidade e nova medição |
-| [3.6](#36-smoke-tests) | Smoke tests | 1,5% | Passam em dev e staging | Falhas | Falha em `illu` |
+| [2.2](#22-registo-de-imagens) | Registo de imagens | 6% | O digest publicado é o que corre | Falhas do registo | |
+| [3.1](#31-deploy-automático-do-serviço-a) | Deploy automático de A | 3% | Chega a prod sem aprovação; falha em dev reposta | | |
+| [3.2](#32-deploy-do-serviço-b-com-aprovação) | Deploy de B com aprovação | 7,5% | Notificação, aprovação e rejeição | | Expiração, não testada |
+| [3.3](#33-servidor-docker-remoto) | Servidor remoto | 7,5% | Seis endereços acessíveis | | |
+| [3.4](#34-testes-de-carga) | Testes de carga | 9% | Três campanhas; cumpre nos utilizadores, não na biblioteca | | Base de dados da biblioteca |
+| [3.5](#35-escala-por-script) | Escala por script | 6% | Sobe e desce; menos 22% de recursos nos utilizadores | | Sem efeito na biblioteca |
+| [3.6](#36-smoke-tests) | Smoke tests | 1,5% | Passam, e travam uma promoção | Outras falhas | |
 | [3.7](#37-health-checks) | Health checks | 1,5% | Estado saudável em prod | Estado não saudável | Estado não saudável em prod |
-| [3.8](#38-canary) | Canary | 9% | Promoção, 0 falhas | Revogação | Recuperação em `illu` |
-| [4.1](#41-exposição-gradual) | Exposição gradual | 9% | 0 falhas em 2 416 pedidos por porta | | Dados em bruto |
-| [4.2](#42-revogação-automática) | Revogação automática | 13,5% | | Cinco falhas provocadas | Demonstrar em `illu` |
+| [3.8](#38-canary) | Canary | 9% | Promoção e recuperação | Outras falhas | |
+| [4.1](#41-exposição-gradual) | Exposição gradual | 9% | 0 falhas em 14 636 pedidos, com dados em bruto | | |
+| [4.2](#42-revogação-automática) | Revogação automática | 13,5% | 6 revogações em 6, com carga | Outras falhas | |
 | [4.3](#43-dark-launch-e-kill-switch) | Dark launch e kill switch | 9% | Versão com a flag em prod | Todos os estados | Percorrer os estados em prod |
 | [4.4](#44-release-beta) | Release beta | 13,5% | | Inclusão e exclusão | Usar em prod e interpretar |
 
@@ -46,8 +46,8 @@ grep -n -e '- \[ \]' -e '_por ' docs/project-2/relatorio.md
 
 | Requisito do enunciado | Resposta | Secção |
 |---|---|---|
-| NFR 1: mais 25% de desempenho em alta procura | Mais instâncias; _por medir_ em `illu` | [3.4](#34-testes-de-carga) |
-| NFR 2: usar os recursos com parcimónia | `scale.sh` aumenta e reduz; _por medir_ em `illu` | [3.5](#35-escala-por-script) |
+| NFR 1: mais 25% de desempenho em alta procura | Utilizadores: mais 50% com 3 instâncias. Biblioteca: não cumpre, limitada pela base de dados | [3.4](#34-testes-de-carga) |
+| NFR 2: usar os recursos com parcimónia | `scale.sh` aumenta e reduz: menos 22% de instâncias nos utilizadores | [3.5](#35-escala-por-script) |
 | NFR 3: implantar e lançar sem interrupção | Canary e troca gradual | [3.8](#38-canary), [4.1](#41-exposição-gradual) |
 | NFR 4: implantar cada serviço sozinho | Um pipeline por serviço; contratos | [1.4](#14-contratos), [3.1](#31-deploy-automático-do-serviço-a) |
 | NFR 5: dev, staging e prod | Três stacks de Swarm | [2.1](#21-ambiente-como-código) |
@@ -81,14 +81,16 @@ Valores do Jenkins em 2027-01-01, iguais em todos os builds anteriores, que serv
 
 - [x] Versionar as regras do PMD e justificar as escolhidas.
 - [x] Build com um problema novo, `UNSTABLE` e sem deploy: `lms-library/dev` #18, com a mesma variável por usar, depois da correção. O PMD chegou a 59 e o SpotBugs a 189; não houve imagem publicada e dev manteve a versão anterior ([log](evidencias/1.1-gate-falhado.log)).
-- [ ] Um falso positivo analisado: regra, código e decisão.
+- [x] Falso positivo analisado: o PMD (`UnusedLocalVariable`) acusa `Password passwordCheck = new Password(password)`, em `User.setPassword`, nos utilizadores. A variável não é lida, mas o construtor valida a password e lança uma exceção se for fraca. Apagar a linha retirava a validação, por isso fica, e conta para a base de 23.
 
 ### 1.2 Testes unitários
 
 | Serviço | Unitários | Integração e sistema | Linhas | Ramos |
 |---|---:|---:|---:|---:|
-| Biblioteca | 314 (5 ignorados) | 122 (4 ignorados) | 76% | 22% |
-| Utilizadores | 44 (1 ignorado) | 30 (1 ignorado) | 64% | 19% |
+| Biblioteca | 314 (5 ignorados) | 122 (4 ignorados) | 77% | 23% |
+| Utilizadores | 44 (1 ignorado) | 30 (1 ignorado) | 65% | 20% |
+
+Valores de `lms-library/main` #12 e `lms-users/main` #13, de 2027-01-01.
 
 - **Classes testadas:** por exemplo, `Title`, `Isbn`, `FeatureFlag` e `RelatedBooksService` na biblioteca; `User`, `Password` e `UserService` nos utilizadores.
 - **Isolamento:** os colaboradores são substituídos por Mockito, sem Spring nem base de dados. Os testes que arrancam o Spring correm à parte, no Failsafe.
@@ -96,23 +98,28 @@ Valores do Jenkins em 2027-01-01, iguais em todos os builds anteriores, que serv
 
 **Limite:** a cobertura de ramos é baixa. Os mínimos do gate estão logo abaixo dos valores atuais, para impedir que desçam.
 
-- [ ] Atualizar as contagens com o último build da `main`: `1.2-testes.png`.
 - [x] Build com uma asserção falhada, sem deploy: `lms-users/dev` #16, em que as passwords de 8 caracteres passaram a ser recusadas ([log](evidencias/1.2-assercao-falhada.log)).
 
 ### 1.3 Testes de mutação
 
 PIT corre nos dois pipelines, só com os testes unitários, porque repetir testes que arrancam o Spring para cada mutante demoraria demasiado.
 
-| Serviço | Mutantes mortos | Mínimo do gate |
-|---|---:|---:|
-| Biblioteca | 15% | 14% |
-| Utilizadores | 13% | 12% |
+| Serviço | Todas as classes | Mínimo do gate | Só o domínio (`*.model`) |
+|---|---:|---:|---:|
+| Biblioteca | 16% (451 de 2 889) | 14% | 85% (232 de 274) |
+| Utilizadores | 13% (73 de 551) | 12% | 60% (39 de 65) |
 
-**Limite:** a mutação abrange todas as classes, incluindo controladores e configuração, que os testes unitários não exercitam. O valor global diz pouco sobre o domínio.
+**Âmbito:** a mutação abrange todas as classes, incluindo controladores, código gerado e configuração, que os testes unitários não exercitam: 2 387 dos 2 438 mutantes vivos da biblioteca não têm cobertura unitária. O valor do domínio, onde estão as regras de negócio, é o que mede estes testes. O gate fica no global, para não descer.
 
-- [ ] Valor só das classes de domínio, e justificação do âmbito.
-- [ ] Dois ou três sobreviventes analisados: relevante, equivalente ou não exercitado.
-- [ ] Medição depois de melhorar um teste: `1.3-mutacao-antes.png` e `1.3-mutacao-depois.png`.
+**Sobreviventes analisados** ([dados](evidencias/1.3-mutacao.txt)):
+
+| Mutante | Classificação | Decisão |
+|---|---|---|
+| `Lending`, linha 166: trocar a condição que guarda o comentário | Relevante: nenhum teste via se o comentário ficava guardado | Teste novo, `ensureCommentaryIsKeptWhenReturned` |
+| `Lending`, linhas 144 e 145: retirar `setDaysUntilReturn()` e `setDaysOverdue()` do construtor | Equivalente: os getters voltam a calcular os valores | Nenhum teste o pode matar |
+| `Role`, linha 34 (utilizadores): `equals` e `hashCode` | Código gerado pelo Lombok | Não se testa |
+
+Com o teste novo, `Lending` passou de 26 para 27 mutantes mortos em 31, e só restam os dois equivalentes e dois sem cobertura.
 
 ### 1.4 Contratos
 
@@ -181,7 +188,7 @@ Os três ambientes nascem dos mesmos ficheiros, em [stack/](../../project-2-sour
 **Limites:** um só nó, uma instância de cada base de dados e do proxy. A chave da API Ninjas continua no git.
 
 - [ ] Destruir e recriar staging em `illu`, com tempo e smoke tests: `2.1-recriar-staging.log`.
-- [ ] Serviços, redes e volumes dos três ambientes: `2.1-servicos.txt`.
+- [x] Serviços, redes, volumes e nomes dos segredos dos três ambientes: [2.1-servicos.txt](evidencias/2.1-servicos.txt).
 
 ### 2.2 Registo de imagens
 
@@ -201,7 +208,7 @@ Os três ambientes nascem dos mesmos ficheiros, em [stack/](../../project-2-sour
 | Não reconstruir uma tag existente | Substituir | Um commit corresponde sempre à mesma imagem | É uma regra do script, não do registo |
 
 - [x] Log do pipeline com login sem segredos, push, tag e digest: [2.2-publicar.log](evidencias/2.2-publicar.log).
-- [ ] O mesmo digest no registo e nos três ambientes: `2.2-digests.txt`.
+- [x] O digest publicado é o que corre em todas as instâncias ([2.2-digests.txt](evidencias/2.2-digests.txt)). Na biblioteca é o mesmo nos três ambientes. Nos utilizadores, prod tem a versão anterior, porque a nova foi [rejeitada](#32-deploy-do-serviço-b-com-aprovação).
 
 ## 3. Deploy
 
@@ -220,7 +227,7 @@ O build #2 é uma falha real: a progressão parou e prod não mudou. [`deploy.sh
 **Risco:** sem aprovação, um erro que os testes não apanhem chega a prod. O canary limita a parte dos pedidos afetada.
 
 - [x] Log de uma promoção, da imagem até prod: `lms-library/main` #10. O build completo demorou 24 min 41 s, incluindo a espera pelos deploys dos utilizadores ([log](evidencias/3.1-promocao.log)).
-- [ ] Versão que falha depois de implantada, e a reposição: `3.1-falha-reposicao.log`.
+- [x] Versão que falha depois de implantada, e a reposição: `lms-library/main` #11, em dev, com a mesma prova dos [smoke tests](#36-smoke-tests).
 
 ### 3.2 Deploy do serviço B com aprovação
 
@@ -229,8 +236,8 @@ Os utilizadores param antes de prod. O pipeline envia um email com o link para o
 | Resposta | Comportamento configurado | Provado em `illu` |
 |---|---|---|
 | Aprovar | Implanta; o nome de quem aprovou fica no build | `lms-users/main` #11 e #12, entre outros |
-| Rejeitar | Build `ABORTED`; prod não muda | _por demonstrar_ |
-| Sem resposta | Igual, ao fim de um dia | _por demonstrar_ |
+| Rejeitar | Build `ABORTED`; prod não muda | `lms-users/main` #13 |
+| Sem resposta | Igual, ao fim de um dia | Não testado: só configurado |
 
 | Decisão | Alternativa | Porquê | Custo |
 |---|---|---|---|
@@ -241,21 +248,20 @@ Os utilizadores param antes de prod. O pipeline envia um email com o link para o
 **Limite:** o pipeline não restringe quem aprova (`submitter`).
 
 - [x] Build à espera, com a versão nova em staging e a anterior em prod: `lms-users/main` #12 ([log](evidencias/3.2-espera.log)).
-- [ ] Email recebido: `3.2-email.png`.
-- [ ] Rejeição, com a versão de prod antes e depois: `3.2-rejeicao.log`.
-- [ ] Expiração, que demora um dia: `3.2-expiracao.log`.
+- [x] Email recebido, do mesmo build ([imagem](evidencias/3.2-email.png)). O prazo foi de 10 minutos só nesse dia, para os ensaios; o normal é um dia.
+- [x] Rejeição: staging ficou com `1e88f94` e prod manteve `c8a8009` ([log](evidencias/3.2-rejeicao.log)).
 
 ### 3.3 Servidor Docker remoto
 
 O destino é `illu`: Ubuntu 24.04, 8 núcleos, 15 GB, acessível por Tailscale. O Jenkins corre na mesma máquina.
 
-Consulta feita de outra máquina em 2026-12-27, às 20:45, aos endereços `/actuator/health` e `/api/public/environment`:
+Consulta feita de outra máquina em 2027-01-02, aos endereços `/actuator/health` e `/api/public/environment` ([3.3-servicos.txt](evidencias/3.3-servicos.txt)):
 
 | Ambiente | Biblioteca | Utilizadores | Saúde |
 |---|---|---|---|
-| dev | `1cf766f` | `1cf766f` | `UP` nos dois |
-| staging | `b134bcd` | `b134bcd` | `UP` nos dois |
-| prod | `b134bcd` | `b134bcd` | `UP` nos dois |
+| dev | `1e88f94` | `1e88f94` | `UP` nos dois |
+| staging | `1e88f94` | `1e88f94` | `UP` nos dois |
+| prod | `1e88f94` | `c8a8009` | `UP` nos dois |
 
 | Alternativa | Porque não |
 |---|---|
@@ -264,8 +270,6 @@ Consulta feita de outra máquina em 2026-12-27, às 20:45, aos endereços `/actu
 
 **Limites:** o tráfego não usa HTTPS, só está protegido pelo Tailscale. A máquina é um ponto único de falha.
 
-- [ ] Serviços e instâncias em `illu`: `3.3-servicos.txt`.
-- [ ] Confirmar que o avaliador consegue abrir os endereços.
 
 ### 3.4 Testes de carga
 
@@ -284,18 +288,23 @@ Medido em `illu` em 2027-01-01 (`lms-load` #3 e #4). A biblioteca falhou duas ve
 
 | Serviço | Instâncias | Pedidos/s servidos | Face a 2 | p95 | Erros |
 |---|---:|---:|---:|---:|---:|
-| Biblioteca | 2 | _por medir_ | | | |
-| Biblioteca | 3 | _por medir_ | | | |
-| Biblioteca | 4 | _por medir_ | | | |
-| Utilizadores | 2 | _por medir_ | | | |
-| Utilizadores | 3 | _por medir_ | | | |
-| Utilizadores | 4 | _por medir_ | | | |
+| Biblioteca | 2 | 508 (98 a 509) | | 2 664 ms (2 662 a 6 392) | 0,00% (0,00 a 77,66) |
+| Biblioteca | 3 | 439 (335 a 498) | −14% | 4 317 ms (3 237 a 6 232) | 0,37% (0,00 a 0,70) |
+| Biblioteca | 4 | 415 (405 a 486) | −18% | 4 630 ms (3 862 a 5 770) | 0,01% (0,00 a 0,03) |
+| Utilizadores | 2 | 49,9 (45,2 a 53,0) | | 3 421 ms (3 268 a 4 071) | 0,00% |
+| Utilizadores | 3 | 75,0 (75,0 a 75,0) | +50% | 102 ms (95 a 115) | 0,00% |
+| Utilizadores | 4 | 75,0 (75,0 a 75,0) | +50% | 91 ms (91 a 92) | 0,00% |
 
-Os [ensaios no Mac](implementacao.md#resultados-no-mac) serviram para testar os scripts e não contam como resultado. Sugerem duas hipóteses a confirmar: nos utilizadores limita o custo do login; na biblioteca, a base de dados, por falta de um índice em `book_authors`.
+Medido em `illu` em 2027-01-02 (`lms-load` #11 e #12). O pico foi de 900 pedidos/s na biblioteca e 75 nos utilizadores. "Servidos" só conta respostas com sucesso. Dados em bruto em [3.4-capacity](evidencias/3.4-capacity) e [3.4-load](evidencias/3.4-load).
 
-- [ ] `capacity` nos dois serviços: `3.4-capacity/`.
-- [ ] `load`, 3 repetições, nos dois serviços: `3.4-load/`.
-- [ ] Interpretação: resposta aos 25%, gargalo, variabilidade e limites.
+**Resposta a P2:**
+
+- **Utilizadores: sim.** Com 3 instâncias servem o pico todo, mais 50% do que com 2, e os intervalos não se sobrepõem. A quarta não acrescenta débito. O CPU da instância é o limite, por causa do login: a base de dados fica em 3%.
+- **Biblioteca: não.** Nenhuma configuração serve os 900 pedidos/s, e mais instâncias não melhoram. A base de dados, que é só uma, chega a gastar 3,6 dos 8 núcleos. Na segunda repetição, com as instâncias já quentes, cada uma usou 78% de um CPU com 2 instâncias e 45% com 4: o que falta não são instâncias.
+
+**Causa na biblioteca:** a tabela `book_authors` não tem nenhum índice. Cada consulta aos autores de um livro percorre as 5 014 linhas: em staging, desde que a base foi criada, 24 milhões de leituras completas e 120 mil milhões de linhas.
+
+**Variabilidade:** a primeira repetição com 2 instâncias teve 77,66% de erros. Começou com as instâncias acabadas de arrancar, ainda lentas. Com a sobrecarga, os health checks falharam, o Swarm reiniciou as duas e quase todos os pedidos falharam durante perto de 2 minutos. O ensaio conta, porque é um risco real: o health check não distingue uma instância avariada de uma sobrecarregada.
 
 ### 3.5 Escala por script
 
@@ -314,18 +323,23 @@ Os [ensaios no Mac](implementacao.md#resultados-no-mac) serviram para testar os 
 
 | Serviço | Configuração | Instâncias antes, no pico e depois | Tempo até ficarem prontas | Instâncias em média | p95 | Erros |
 |---|---|---|---:|---:|---:|---:|
-| Biblioteca | `scale.sh` | _por medir_ | | | | |
-| Biblioteca | 2 fixas | _por medir_ | | | | |
-| Biblioteca | 4 fixas | _por medir_ | | | | |
-| Utilizadores | `scale.sh` | _por medir_ | | | | |
-| Utilizadores | 2 fixas | _por medir_ | | | | |
-| Utilizadores | 4 fixas | _por medir_ | | | | |
+| Biblioteca | `scale.sh` | 2, 3 e 2 | 70 s | 2,2 | 3 166 ms (3 114 a 3 243) | 0,31% |
+| Biblioteca | 2 fixas | 2 | | 2 | 2 574 ms (2 563 a 2 577) | 0,00% |
+| Biblioteca | 4 fixas | 4 | | 4 | 5 024 ms (4 178 a 5 290) | 0,02% |
+| Utilizadores | `scale.sh` | 2, 4 e 2 | 30 s (30 a 40) | 3,1 | 128 ms (110 a 772) | 0,00% (0,00 a 0,09) |
+| Utilizadores | 2 fixas | 2 | | 2 | 2 699 ms (2 452 a 2 749) | 0,00% |
+| Utilizadores | 4 fixas | 4 | | 4 | 91 ms (91 a 91) | 0,00% |
+
+Medido em `illu` em 2027-01-02 (`lms-load` #13 e #14, [dados](evidencias/3.5-elasticity)).
+
+**Resposta a P3:**
+
+- **Utilizadores: sim.** O número de instâncias subiu de 2 para 4 no pico e voltou a 2. Serviu o mesmo que 4 fixas, com 3,1 instâncias em média: menos 22% de recursos. Cumpriu os critérios em 2 de 3 repetições; na primeira, o p95 foi de 772 ms, porque a procura subiu mais depressa do que o arranque.
+- **Biblioteca: o mecanismo funciona, mas não resolve.** Subiu para 3 e voltou a 2, sem melhorar nada, porque o limite é a base de dados. A instância nova, ainda lenta, até piorou o p95 face a 2 fixas.
 
 **Limite:** o script reage, não prevê. No ensaio do Mac, um pico brusco falhou o critério de latência (p95 de 1 665 ms), porque a subida foi mais rápida do que o arranque das instâncias.
 
 - [x] Capacidades de `illu` em `environments/*.env`, com commit.
-- [ ] `elasticity`, 3 repetições, nos dois serviços: `3.5-elasticity/`.
-- [ ] Interpretação: recursos poupados face a 4 fixas, e efeitos adversos.
 
 ### 3.6 Smoke tests
 
@@ -363,7 +377,9 @@ Cada contentor consulta o seu `/actuator/health`, que inclui a ligação à base
 
 **Não deteta:** erros de lógica com resposta 200, e lentidão abaixo dos 5 s. O rollback só atua durante a atualização. Se a base de dados falhar, todas as instâncias ficam não saudáveis.
 
-- [ ] Instância não saudável em prod e a sua substituição: `3.7-nao-saudavel.log`.
+**Em prod, em 2027-01-02:**
+
+- [x] Instância da biblioteca bloqueada com SIGSTOP: dada como não saudável ao fim de 37 s e substituída aos 113 s. Falharam 16 de 731 pedidos, todos antes da deteção; a partir daí, nenhum ([log](evidencias/3.7-nao-saudavel.log)).
 - [ ] Rollback automático em prod, com a versão antes e depois: `3.7-rollback.log`.
 
 ### 3.8 Canary
@@ -378,7 +394,7 @@ Estratégia de rollout escolhida. Uma instância da versão nova passa os smoke 
 | | Prova |
 |---|---|
 | Promoção em `illu` | Commits `45d1952` e `1a06dbe`, em staging e prod; medições em [4.1](#41-exposição-gradual) |
-| Recuperação | Provocada no Mac; casos em [4.2](#42-revogação-automática) |
+| Recuperação em `illu` | 6 em 6 revogações automáticas, com carga; [4.2](#42-revogação-automática) |
 
 **Riscos:** duas versões usam o mesmo esquema ao mesmo tempo, por isso só se podem fazer alterações compatíveis com a anterior. Revogar o canary não desfaz o esquema. É preciso memória para mais uma instância.
 
@@ -391,7 +407,7 @@ Promoção do commit `7009932`, em 2027-01-01 ([log](evidencias/3.8-promocao.log
 | Utilizadores, staging | 45 / 360 | 204 / 200 |
 | Utilizadores, prod | 44 / 358 | 204 / 199 |
 
-- [ ] Recuperação em `illu`: a mesma prova de [4.2](#42-revogação-automática).
+Recuperação em `illu`: a mesma prova de [4.2](#42-revogação-automática).
 
 ### Continuidade em falhas e atualizações
 
@@ -399,20 +415,29 @@ Resposta a P4 e ao NFR 7, em staging e com a procura normal. Mediana de 3 repeti
 
 | Serviço | Caso | Deteção | Reposição | Falhas durante | p95 antes e durante |
 |---|---|---:|---:|---:|---:|
-| Biblioteca | `crash`: uma instância termina | _por medir_ | | | |
-| Biblioteca | `hang`: uma instância deixa de responder | _por medir_ | | | |
-| Biblioteca | `dependency`: utilizadores em baixo 1 minuto | _por medir_ | | | |
-| Biblioteca | `same`: atualização | _por medir_ | | | |
-| Biblioteca | `health`: versão que nunca fica saudável | _por medir_ | | | |
-| Biblioteca | `canary`: versão que avaria com tráfego | _por medir_ | | | |
-| Utilizadores | `crash` | _por medir_ | | | |
-| Utilizadores | `hang` | _por medir_ | | | |
-| Utilizadores | `same` | _por medir_ | | | |
-| Utilizadores | `health` | _por medir_ | | | |
-| Utilizadores | `canary` | _por medir_ | | | |
+| Biblioteca | `crash`: uma instância termina | 0 s | 50 s (45 a 51) | 3 em 15 001 (0,02%) | 19 e 27 ms |
+| Biblioteca | `hang`: uma instância deixa de responder | 42 s (37 a 44) | 134 s (129 a 136) | 102 em 40 166 (0,25%) | 22 e 23 ms |
+| Biblioteca | `dependency`: utilizadores em baixo 1 minuto | | 118 s (117 a 121) | 0 em 35 400 | 157 e 61 ms |
+| Biblioteca | `same`: atualização | | Falhou, 1 ensaio | 124 em 136 256 (0,09%), no ensaio todo | 1 989 ms, no ensaio todo |
+| Biblioteca | `health`: versão que nunca fica saudável | 115 s (114 a 118) | 159 s (159 a 163) | 0 em 47 700 | 19 e 24 ms |
+| Biblioteca | `canary`: versão que avaria com tráfego | cerca de 1 s depois da avaria | 6 s depois da avaria | 3 em 39 900 (0,01%) | 19 e 55 ms |
+| Utilizadores | `crash` | 0 s | 33 s (33 a 37) | 0 em 823 | 92 e 441 ms |
+| Utilizadores | `hang` | 38 s (37 a 43) | 112 s (107 a 116) | 83 em 2 765 (3,13%) | 92 e 567 ms |
+| Utilizadores | `same` | | 283 s (282 a 286) | 0 em 7 075 | 93 e 94 ms |
+| Utilizadores | `health` | 114 s (114 a 228) | 159 s (159 a 273) | 0 em 3 975 | 90 e 91 ms |
+| Utilizadores | `canary` | 1 s depois da avaria | 6 s depois da avaria | 0 em 2 775 | 91 e 92 ms |
 
-- [ ] `failure`, `update` e `rollback`, 3 repetições, nos dois serviços: `3.x-continuidade/`.
-- [ ] Interpretação, face aos critérios do protocolo.
+Medido em 2027-01-02 (`lms-load` #5 a #10, [dados](evidencias/3.x-continuidade)). A procura normal foi de 300 pedidos/s na biblioteca e 25 nos utilizadores.
+
+**Resposta a P4, face aos [critérios](protocolo-medicao.md#2-cenários-e-pressupostos):**
+
+- **Versões más: cumpre.** O canary e o Swarm repuseram sempre a versão anterior, com 0,01% de falhas ou menos.
+- **Utilizadores em baixo: cumpre.** Quem já tinha token continuou a usar a biblioteca, sem erros. Entretanto, os registos responderam 503.
+- **Instância que termina: cumpre durante a falha, não depois.** A instância nova entra ao serviço ainda lenta, e a biblioteca passa cerca de 3 minutos com p95 acima de 4 s e 0,18% de erros.
+- **Instância que deixa de responder: não cumpre.** A biblioteca demora 134 s a repor, acima dos 2 minutos. Os utilizadores têm 3,13% de falhas, acima de 1%, porque metade dos pedidos fica à espera até à deteção.
+- **Atualização: cumpre nos utilizadores, não na biblioteca.** Na biblioteca, com 300 pedidos/s, o canary passou, mas depois da troca as duas instâncias novas estavam lentas ao mesmo tempo. Um smoke test ficou sem resposta em 10 s e `deploy.sh` repôs a versão anterior. Os deploys reais, com poucos pedidos, passaram sempre.
+
+**Causa comum na biblioteca:** uma instância nova, limitada a 1 CPU, demora cerca de 3 minutos a atingir o débito normal, e é considerada saudável muito antes disso.
 
 ## 4. Release
 
@@ -451,7 +476,7 @@ Lançamento do commit `1a06dbe` em `illu`, em 2026-12-26. Medido de outra máqui
 
 Horas em UTC. A latência inclui a rede entre as duas máquinas.
 
-- [ ] Os mesmos valores com mais carga: caso `same` da campanha `update`.
+**Com mais carga**, no caso `same` de [continuidade](#continuidade-em-falhas-e-atualizações): os utilizadores não perderam nenhum pedido, com 25 por segundo. A biblioteca, com 300 por segundo, passou nos dois passos do canary sem erros, mas a troca final falhou e foi revertida.
 
 ### 4.2 Revogação automática
 
@@ -475,9 +500,19 @@ Enquanto a versão nova recebe pedidos, `deploy.sh` vigia-a a cada segundo. Se f
 
 **Limites:** só conta respostas 5xx e smoke tests. Depois do deploy, uma versão que comece a falhar é revertida à mão. Se o script for morto com SIGKILL, o canary fica até ao deploy seguinte.
 
-- [ ] Falha provocada em `illu`: causa, reação e build falhado: `4.2-revogacao.log`.
-- [ ] Versão e pedidos antes, durante e depois, com 100% na versão segura no fim: `4.2-estado-final.csv`.
-- [ ] Segunda execução, para mostrar que se repete: `4.2-revogacao-2.log`.
+**Em `illu`, em staging, com 300 pedidos por segundo** (`lms-load` #5). A versão nova passa os smoke tests, recebe 10% dos pedidos e o processo termina:
+
+| | Execução 1 | Execução 2 |
+|---|---:|---:|
+| Canary com 10% dos pedidos | 96 s | 93 s |
+| A versão nova avaria | 128 s | 125 s |
+| Detetada, e os pedidos voltam todos à versão atual | 129 s | 126 s |
+| Canary retirado | 134 s | 132 s |
+| Pedidos falhados, durante o deploy | 3 em 40 200 | 3 em 39 600 |
+| Pedidos falhados depois | 0 em 68 277 | 0 em 68 312 |
+| Saída de `deploy.sh` | 1, que falha o build | 1 |
+
+Logs: [execução 1](evidencias/4.2-revogacao.log), [execução 2](evidencias/4.2-revogacao-2.log) e [pedidos de 10 em 10 segundos](evidencias/4.2-estado-final.csv). A terceira repetição e as três dos utilizadores tiveram o mesmo resultado.
 
 ### 4.3 Dark launch e kill switch
 
@@ -544,7 +579,7 @@ A lista completa está em [implementacao.md](implementacao.md#10-limitações); 
 
 - **Uma só máquina** aloja Jenkins, três ambientes, bases de dados e gerador de carga. As medições sofrem interferência, e não há tolerância à falha da máquina.
 - **A deteção automática só existe durante o deploy.** Depois, só há substituição de instâncias.
-- **As falhas de staging e prod foram, até agora, provocadas num Mac.**
+- **Uma instância nova da biblioteca demora cerca de 3 minutos a aquecer**, e entra ao serviço antes disso. Com muita procura, um deploy pode falhar.
 
 ## Questões em aberto
 
@@ -555,4 +590,4 @@ A lista completa está em [implementacao.md](implementacao.md#10-limitações); 
 | Valor de Y, base dos 25%, e limites de latência, erros e recuperação | Product Owner | [Pressupostos do protocolo](protocolo-medicao.md#2-cenários-e-pressupostos) |
 
 - [ ] Registar as respostas e a data.
-- [ ] Identificar código ou medições partilhados com ARQSOFT, se houver.
+- [x] Não há código nem medições partilhados com ARQSOFT.

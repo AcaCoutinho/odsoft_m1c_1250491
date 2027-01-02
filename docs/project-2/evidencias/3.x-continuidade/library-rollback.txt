@@ -1,0 +1,56 @@
+# lms-load #5
+run                                                            phase   seconds  requests  failed  failed %  p50 ms  p95 ms  max ms   seconds with failures
+20270101T233955Z-staging-library-normal-rollback233952-health  before  60       11713     1       0.01      1476.7  3613.8  10000.8  1
+20270101T233955Z-staging-library-normal-rollback233952-health  during  163      47892     0       0.00      148.7   2258.4  8505.7   0
+20270101T233955Z-staging-library-normal-rollback233952-health  after   198      59192     0       0.00      7.7     25.2    185.0    0
+20270101T234759Z-staging-library-normal-rollback233952-canary  before  59       17524     0       0.00      7.0     19.2    70.0     0
+20270101T234759Z-staging-library-normal-rollback233952-canary  during  134      40200     3       0.01      11.6    64.1    2566.5   1
+20270101T234759Z-staging-library-normal-rollback233952-canary  after   228      68277     0       0.00      7.0     19.3    59.8     0
+20270101T235603Z-staging-library-normal-rollback233952-health  before  60       17963     0       0.00      7.2     19.4    43.8     0
+20270101T235603Z-staging-library-normal-rollback233952-health  during  159      47700     0       0.00      7.7     24.5    97.4     0
+20270101T235603Z-staging-library-normal-rollback233952-health  after   202      60338     0       0.00      7.1     20.0    167.3    0
+20270102T000405Z-staging-library-normal-rollback233952-canary  before  61       18089     0       0.00      6.9     19.5    57.9     0
+20270102T000405Z-staging-library-normal-rollback233952-canary  during  132      39600     3       0.01      11.0    52.0    1502.6   2
+20270102T000405Z-staging-library-normal-rollback233952-canary  after   228      68312     0       0.00      6.9     19.1    64.8     0
+20270102T001208Z-staging-library-normal-rollback233952-health  before  60       17921     0       0.00      6.6     19.0    53.1     0
+20270102T001208Z-staging-library-normal-rollback233952-health  during  159      47699     0       0.00      7.6     24.2    80.0     0
+20270102T001208Z-staging-library-normal-rollback233952-health  after   202      60381     0       0.00      7.0     19.4    56.9     0
+20270102T002011Z-staging-library-normal-rollback233952-canary  before  61       18037     0       0.00      6.9     19.2    54.1     0
+20270102T002011Z-staging-library-normal-rollback233952-canary  during  133      39900     2       0.01      11.1    54.7    1080.6   1
+20270102T002011Z-staging-library-normal-rollback233952-canary  after   227      68064     0       0.00      7.0     19.2    61.1     0
+20270101T233955Z-staging-library-normal-rollback233952-health
+     0 s  start
+   118 s  Swarm detected it and is going back
+   163 s  recovered
+20270101T234759Z-staging-library-normal-rollback233952-canary
+     0 s  start
+    96 s  canary: 10% of the requests
+   128 s  the canary stopped
+   128 s  canary: it is not healthy any more
+   129 s  canary: no more requests
+   134 s  canary: removed
+   134 s  recovered
+20270101T235603Z-staging-library-normal-rollback233952-health
+     0 s  start
+   114 s  Swarm detected it and is going back
+   159 s  recovered
+20270102T000405Z-staging-library-normal-rollback233952-canary
+     0 s  start
+    93 s  canary: 10% of the requests
+   125 s  the canary stopped
+   126 s  canary: it is not healthy any more
+   126 s  canary: no more requests
+   132 s  canary: removed
+   132 s  recovered
+20270102T001208Z-staging-library-normal-rollback233952-health
+     0 s  start
+   115 s  Swarm detected it and is going back
+   159 s  recovered
+20270102T002011Z-staging-library-normal-rollback233952-canary
+     0 s  start
+    93 s  canary: 10% of the requests
+   127 s  the canary stopped
+   127 s  canary: it is not healthy any more
+   127 s  canary: no more requests
+   133 s  canary: removed
+   133 s  recovered

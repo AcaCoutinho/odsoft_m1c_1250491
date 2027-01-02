@@ -1,0 +1,57 @@
+# illu, 2027-01-02T10:31:06Z
+node illu Ready Leader
+NAME                       MODE             REPLICAS              PORTS
+lms-dev_gateway            replicated       1/1                   *:8180->8080/tcp, *:8184->8084/tcp
+lms-dev_library            replicated       1/1                   
+lms-dev_library-db         replicated       1/1                   
+lms-dev_library-init       replicated job   0/1 (1/1 completed)   
+lms-dev_users              replicated       1/1                   
+lms-dev_users-db           replicated       1/1                   
+lms-dev_users-init         replicated job   0/1 (1/1 completed)   
+lms-prod_gateway           replicated       1/1                   *:8380->8080/tcp, *:8384->8084/tcp
+lms-prod_library           replicated       2/2                   
+lms-prod_library-db        replicated       1/1                   
+lms-prod_library-init      replicated job   0/1 (1/1 completed)   
+lms-prod_users             replicated       2/2                   
+lms-prod_users-db          replicated       1/1                   
+lms-prod_users-init        replicated job   0/1 (1/1 completed)   
+lms-staging_gateway        replicated       1/1                   *:8280->8080/tcp, *:8284->8084/tcp
+lms-staging_library        replicated       2/2                   
+lms-staging_library-db     replicated       1/1                   
+lms-staging_library-init   replicated job   0/1 (1/1 completed)   
+lms-staging_users          replicated       2/2                   
+lms-staging_users-db       replicated       1/1                   
+lms-staging_users-init     replicated job   0/1 (1/1 completed)   
+
+NAME                  DRIVER    SCOPE
+lms-dev_default       overlay   swarm
+lms-prod_default      overlay   swarm
+lms-staging_default   overlay   swarm
+
+VOLUME NAME                   DRIVER
+lms-dev_library_db_data       local
+lms-dev_library_uploads       local
+lms-dev_users_data            local
+lms-prod_library_db_data      local
+lms-prod_library_uploads      local
+lms-prod_users_data           local
+lms-staging_library_db_data   local
+lms-staging_library_uploads   local
+lms-staging_users_data        local
+
+NAME                                           CREATED
+lms-dev_bootstrap_password_b9db8d329701        6 days ago
+lms-dev_jwt_private_key_b9db8d329701           6 days ago
+lms-dev_jwt_public_key_b9db8d329701            6 days ago
+lms-dev_library_db_password_b9db8d329701       6 days ago
+lms-dev_users_db_password_b9db8d329701         6 days ago
+lms-prod_bootstrap_password_72660f7df9e4       6 days ago
+lms-prod_jwt_private_key_72660f7df9e4          6 days ago
+lms-prod_jwt_public_key_72660f7df9e4           6 days ago
+lms-prod_library_db_password_72660f7df9e4      6 days ago
+lms-prod_users_db_password_72660f7df9e4        6 days ago
+lms-staging_bootstrap_password_754de0627738    6 days ago
+lms-staging_jwt_private_key_754de0627738       6 days ago
+lms-staging_jwt_public_key_754de0627738        6 days ago
+lms-staging_library_db_password_754de0627738   6 days ago
+lms-staging_users_db_password_754de0627738     6 days ago

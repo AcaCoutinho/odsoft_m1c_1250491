@@ -1,0 +1,41 @@
+# PIT, classes of the packages *.model, from lms-library/main #12 and lms-users/main #13 (2027-01-01)
+service,class,killed,survived,no_coverage
+library,authormanagement.model.Author,14,0,3
+library,authormanagement.model.Bio,6,0,0
+library,bookmanagement.model.Book,26,0,3
+library,bookmanagement.model.Description,6,0,0
+library,bookmanagement.model.Isbn,35,0,17
+library,bookmanagement.model.Title,6,0,1
+library,featuremanagement.model.FeatureFlag,10,1,1
+library,genremanagement.model.Genre,6,0,1
+library,lendingmanagement.model.Fine,6,0,1
+library,lendingmanagement.model.Lending,27,3,1
+library,lendingmanagement.model.LendingNumber,11,0,0
+library,readermanagement.model.BirthDate,6,0,0
+library,readermanagement.model.PhoneNumber,5,0,0
+library,readermanagement.model.ReaderDetails,42,1,2
+library,readermanagement.model.ReaderNumber,1,0,0
+library,shared.model.EntityWithPhoto,3,0,0
+library,shared.model.FileUtils,3,1,0
+library,shared.model.ForbiddenName,1,0,0
+library,shared.model.Name,5,0,1
+library,shared.model.Photo,2,0,0
+library,shared.model.StringUtilsCustom,6,0,0
+library,usermanagement.model.Librarian,1,0,0
+library,usermanagement.model.Reader,1,0,0
+library,usermanagement.model.User,3,1,4
+users,shared.model.EntityWithPhoto,0,0,3
+users,shared.model.ForbiddenName,0,0,1
+users,shared.model.Name,5,0,1
+users,shared.model.Photo,2,0,0
+users,shared.model.StringUtilsCustom,2,0,4
+users,usermanagement.model.Librarian,3,0,0
+users,usermanagement.model.Password,4,0,0
+users,usermanagement.model.Reader,3,0,0
+users,usermanagement.model.Role,5,5,5
+users,usermanagement.model.User,15,0,7
+
+# Lending, before and after ensureCommentaryIsKeptWhenReturned (run on the Mac, 2027-01-02)
+when,killed,survived,no_coverage,surviving lines
+before,26,3,2,144 145 166
+after,27,2,2,144 145

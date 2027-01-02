@@ -1,0 +1,9 @@
+time="2027-01-02T03:40:04Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8280/api/books/9791000031637\": request timeout"
+time="2027-01-02T03:40:21Z" level=warning msg="Insufficient VUs, reached 900 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=main
+time="2027-01-02T03:40:27Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8280/api/books?title=0151\": request timeout"
+time="2027-01-02T03:40:32Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8280/api/books?title=0450\": request timeout"
+time="2027-01-02T03:40:57Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8280/api/books?title=0118\": request timeout"
+time="2027-01-02T03:41:01Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8280/api/books/9791000046211\": request timeout"
+time="2027-01-02T03:41:42Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8280/api/books/9791000047737\": request timeout"
+time="2027-01-02T03:42:43Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8280/api/books/9791000044309\": request timeout"
+time="2027-01-02T03:43:19Z" level=error msg="thresholds on metrics 'dropped_iterations{scenario:main}, http_req_duration{scenario:main}' have been crossed"

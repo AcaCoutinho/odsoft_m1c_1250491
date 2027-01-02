@@ -1,0 +1,10 @@
+# lms-users/main #13, commit 1e88f94: rejected on 2027-01-01
+users in staging now runs ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401
+Sending email to: <address>
+Timeout set to expire in 1 day 0 hr
+Deploy the users service to production?
+Deploy or Abort
+Rejected by Acácio Coutinho
+Finished: ABORTED
+users in prod before (end of #12): users in prod now runs ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3
+users in prod after, at 2027-01-01T23:40:33Z: "commit":"c8a8009bb23f7348c3ea9563b728a3c9c0883626"

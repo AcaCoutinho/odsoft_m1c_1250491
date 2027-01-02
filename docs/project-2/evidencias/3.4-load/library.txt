@@ -1,0 +1,11 @@
+# lms-load #11
+run                                               result  requests/s  not sent  errors %  p50 ms  p95 ms  p99 ms  cpu  db cpu
+20270102T032954Z-staging-library-high-l032954-x2  FAIL    438.4       83082     77.66     1502.1  6392.5  8488.8  164  79
+20270102T033435Z-staging-library-high-l032954-x3  FAIL    337.3       101290    0.70      2570.1  6232.1  8546.6  289  253
+20270102T033916Z-staging-library-high-l032954-x4  FAIL    414.6       87375     0.01      1822.3  4630.5  6458.8  293  329
+20270102T034325Z-staging-library-high-l032954-x4  FAIL    486.0       74527     0.00      1791.9  3862.4  4592.7  182  347
+20270102T034733Z-staging-library-high-l032954-x3  FAIL    497.7       72411     0.00      1786.9  3237.3  3896.6  171  356
+20270102T035142Z-staging-library-high-l032954-x2  FAIL    508.5       70470     0.00      1767.9  2662.0  3282.3  156  357
+20270102T035550Z-staging-library-high-l032954-x2  FAIL    508.3       70512     0.00      1772.6  2664.5  3278.4  156  358
+20270102T040027Z-staging-library-high-l032954-x3  FAIL    440.3       82755     0.37      1890.1  4316.6  7551.5  231  325
+20270102T040517Z-staging-library-high-l032954-x4  FAIL    405.0       89101     0.03      1481.5  5770.4  6940.8  276  317

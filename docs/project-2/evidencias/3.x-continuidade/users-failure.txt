@@ -1,0 +1,44 @@
+# lms-load #8
+run                                                        phase   seconds  requests  failed  failed %  p50 ms  p95 ms  max ms   seconds with failures
+20270102T021109Z-staging-users-normal-failure021109-crash  before  60       1486      0       0.00      5.6     93.5    181.5    0
+20270102T021109Z-staging-users-normal-failure021109-crash  during  37       828       0       0.00      251.7   2530.0  3995.3   0
+20270102T021109Z-staging-users-normal-failure021109-crash  after   204      5083      0       0.00      5.1     94.1    2878.2   0
+20270102T021711Z-staging-users-normal-failure021109-hang   before  60       1489      0       0.00      4.2     91.6    144.4    0
+20270102T021711Z-staging-users-normal-failure021109-hang   during  116      2875      92      3.20      4.0     566.7   10001.4  41
+20270102T021711Z-staging-users-normal-failure021109-hang   after   125      3112      0       0.00      4.3     96.0    7212.3   0
+20270102T022312Z-staging-users-normal-failure021109-crash  before  60       1489      0       0.00      3.9     91.0    144.1    0
+20270102T022312Z-staging-users-normal-failure021109-crash  during  33       823       0       0.00      3.8     440.9   3802.8   0
+20270102T022312Z-staging-users-normal-failure021109-crash  after   208      5186      0       0.00      4.1     93.4    3176.7   0
+20270102T022913Z-staging-users-normal-failure021109-hang   before  60       1492      0       0.00      3.9     91.2    272.3    0
+20270102T022913Z-staging-users-normal-failure021109-hang   during  112      2765      80      2.89      3.9     1112.7  10001.2  38
+20270102T022913Z-staging-users-normal-failure021109-hang   after   129      3210      12      0.37      4.2     267.3   10000.9  7
+20270102T023514Z-staging-users-normal-failure021109-crash  before  60       1493      0       0.00      3.9     91.6    151.1    0
+20270102T023514Z-staging-users-normal-failure021109-crash  during  33       823       0       0.00      4.0     393.5   1553.1   0
+20270102T023514Z-staging-users-normal-failure021109-crash  after   208      5183      0       0.00      4.0     92.1    1154.6   0
+20270102T024115Z-staging-users-normal-failure021109-hang   before  60       1493      0       0.00      3.7     91.6    239.1    0
+20270102T024115Z-staging-users-normal-failure021109-hang   during  107      2655      83      3.13      3.6     136.8   10001.8  38
+20270102T024115Z-staging-users-normal-failure021109-hang   after   134      3332      0       0.00      4.1     102.7   6298.0   0
+20270102T021109Z-staging-users-normal-failure021109-crash
+     0 s  start
+     0 s  detected
+    37 s  recovered
+20270102T021711Z-staging-users-normal-failure021109-hang
+     0 s  start
+    43 s  detected
+   116 s  recovered
+20270102T022312Z-staging-users-normal-failure021109-crash
+     0 s  start
+     1 s  detected
+    33 s  recovered
+20270102T022913Z-staging-users-normal-failure021109-hang
+     0 s  start
+    37 s  detected
+   112 s  recovered
+20270102T023514Z-staging-users-normal-failure021109-crash
+     0 s  start
+     0 s  detected
+    33 s  recovered
+20270102T024115Z-staging-users-normal-failure021109-hang
+     0 s  start
+    38 s  detected
+   107 s  recovered

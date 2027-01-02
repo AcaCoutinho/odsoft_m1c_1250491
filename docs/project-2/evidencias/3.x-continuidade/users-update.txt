@@ -1,0 +1,35 @@
+# lms-load #10
+run                                                      phase   seconds  requests  failed  failed %  p50 ms  p95 ms  max ms  seconds with failures
+20270102T025752Z-staging-users-normal-update025752-same  before  60       1491      0       0.00      3.8     91.1    171.8   0
+20270102T025752Z-staging-users-normal-update025752-same  during  283      7075      0       0.00      4.5     93.2    888.3   0
+20270102T025752Z-staging-users-normal-update025752-same  after   138      3435      0       0.00      5.4     93.3    431.9   0
+20270102T030830Z-staging-users-normal-update025752-same  before  60       1482      0       0.00      5.7     93.7    161.3   0
+20270102T030830Z-staging-users-normal-update025752-same  during  286      7150      0       0.00      5.2     94.3    2235.7  0
+20270102T030830Z-staging-users-normal-update025752-same  after   135      3369      0       0.00      5.4     93.0    382.3   0
+20270102T031907Z-staging-users-normal-update025752-same  before  59       1471      0       0.00      5.8     93.1    292.8   0
+20270102T031907Z-staging-users-normal-update025752-same  during  282      7050      0       0.00      5.1     93.5    874.8   0
+20270102T031907Z-staging-users-normal-update025752-same  after   140      3480      0       0.00      5.3     93.3    236.4   0
+20270102T025752Z-staging-users-normal-update025752-same
+     0 s  start
+    48 s  canary: 10% of the requests
+   112 s  canary at 10%: 187 requests, 0 errors, 5283 ms in total; current version: 1634 requests, 0 errors, 26315 ms
+   112 s  canary: 50% of the requests
+   177 s  canary at 50%: 928 requests, 0 errors, 17667 ms in total; current version: 923 requests, 0 errors, 15229 ms
+   281 s  canary: removed
+   283 s  recovered
+20270102T030830Z-staging-users-normal-update025752-same
+     0 s  start
+    47 s  canary: 10% of the requests
+   111 s  canary at 10%: 187 requests, 0 errors, 4013 ms in total; current version: 1636 requests, 0 errors, 30438 ms
+   111 s  canary: 50% of the requests
+   175 s  canary at 50%: 915 requests, 0 errors, 28312 ms in total; current version: 909 requests, 0 errors, 14637 ms
+   283 s  canary: removed
+   286 s  recovered
+20270102T031907Z-staging-users-normal-update025752-same
+     0 s  start
+    47 s  canary: 10% of the requests
+   111 s  canary at 10%: 187 requests, 0 errors, 5602 ms in total; current version: 1636 requests, 0 errors, 30144 ms
+   111 s  canary: 50% of the requests
+   175 s  canary at 50%: 914 requests, 0 errors, 21268 ms in total; current version: 910 requests, 0 errors, 15307 ms
+   281 s  canary: removed
+   282 s  recovered

@@ -1,0 +1,6 @@
+1798858167,start
+1798858253,canary: 10% of the requests
+1798858320,canary at 10%: 1952 requests, 0 errors, 110144 ms in total; current version: 17378 requests, 0 errors, 181849 ms
+1798858320,canary: 50% of the requests
+1798858386,canary at 50%: 9603 requests, 0 errors, 908286 ms in total; current version: 9563 requests, 0 errors, 115164 ms
+1798858544,canary: removed

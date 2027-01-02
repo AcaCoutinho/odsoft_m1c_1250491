@@ -125,4 +125,11 @@ class BookRepositoryIntegrationTest {
         assertThrows(PersistenceException.class, () -> entityManager.persistAndFlush(
                 new Book("9782826012092", "Outro livro", null, genre, List.of(sophia), null)));
     }
+
+    @Test
+    void theAuthorsOfTheBooksHaveIndexes() {
+        final List<?> indexes = entityManager.getEntityManager().createNativeQuery(
+                "select lower(index_name) from information_schema.indexes where lower(table_name) = 'book_authors'").getResultList();
+        assertThat(indexes.stream().map(Object::toString)).contains("ix_book_authors_book", "ix_book_authors_author");
+    }
 }
