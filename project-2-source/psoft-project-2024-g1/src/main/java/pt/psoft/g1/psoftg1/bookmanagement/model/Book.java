@@ -43,6 +43,11 @@ public class Book extends EntityWithPhoto {
 
     @Getter
     @ManyToMany
+    // Without them, reading the authors of a book or the books of an author goes through the whole table
+    @JoinTable(indexes = {
+            @Index(name = "ix_book_authors_book", columnList = "book_pk"),
+            @Index(name = "ix_book_authors_author", columnList = "authors_author_number")
+    })
     private List<Author> authors = new ArrayList<>();
 
     @Embedded
