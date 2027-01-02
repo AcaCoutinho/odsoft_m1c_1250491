@@ -97,6 +97,8 @@ for user in manuel@gmail.com joao@gmail.com; do
     login "$user"
     # Several times, to reach all the instances
     for _ in 1 2 3 4 5 6; do
+        # Reading a book is what runs it in the dark
+        as_user "$token" -f -o /dev/null "$library/api/books/$isbn" || fail "$user cannot read the book $isbn"
         actual=$(as_user "$token" -o /dev/null -w '%{http_code}' "$library/api/books/$isbn/related" || true)
         [ "$actual" = "$expected" ] || fail "$user got $actual instead of $expected"
     done
