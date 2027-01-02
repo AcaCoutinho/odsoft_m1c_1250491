@@ -1,0 +1,18 @@
+10:34:18 before: ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a, "commit":"1e88f94, 2 healthy
+lms-prod_library.1 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb Running 11 hours ago 
+lms-prod_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb Running 52 seconds ago 
+lms-prod_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb Failed about a minute ago "task: non-zero exit (137): dockerexec: unhealthy container"
+10:34:33 a version that is never healthy, given to Swarm without the canary
+10:34:33 0 s: update updating, 2 healthy, answers "commit":"1e88f94
+10:39:41 308 s: update rollback_started, 2 healthy, answers "commit":"1e88f94
+10:40:26 353 s: update rollback_completed, 2 healthy, answers "commit":"1e88f94
+10:40:46 after: ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a, "commit":"1e88f94, 2 healthy
+lms-prod_library.1 lms-prodfail:health Shutdown 59 seconds ago 
+lms-prod_library.1 lms-prodfail:health Failed 3 minutes ago "task: non-zero exit (137): dockerexec: unhealthy container"
+lms-prod_library.1 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb Running 11 hours ago 
+lms-prod_library.2 lms-prodfail:health Shutdown about a minute ago 
+lms-prod_library.2 lms-prodfail:health Failed about a minute ago "task: non-zero exit (137): dockerexec: unhealthy container"
+lms-prod_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb Running 7 minutes ago 
+lms-prod_library.2 ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb Failed 7 minutes ago "task: non-zero exit (137): dockerexec: unhealthy container"
+requests to prod, 5 per second: 1918; by status:
+   1918 200

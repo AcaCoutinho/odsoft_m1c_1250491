@@ -35,7 +35,7 @@ grep -n -e '- \[ \]' -e '_por ' docs/project-2/relatorio.md
 | [3.4](#34-testes-de-carga) | Testes de carga | 9% | Três campanhas; cumpre nos utilizadores, não na biblioteca | | Base de dados da biblioteca |
 | [3.5](#35-escala-por-script) | Escala por script | 6% | Sobe e desce; menos 22% de recursos nos utilizadores | | Sem efeito na biblioteca |
 | [3.6](#36-smoke-tests) | Smoke tests | 1,5% | Passam, e travam uma promoção | Outras falhas | |
-| [3.7](#37-health-checks) | Health checks | 1,5% | Estado saudável em prod | Estado não saudável | Estado não saudável em prod |
+| [3.7](#37-health-checks) | Health checks | 1,5% | Instância bloqueada substituída e rollback automático, em prod | Instância que termina | |
 | [3.8](#38-canary) | Canary | 9% | Promoção e recuperação | Outras falhas | |
 | [4.1](#41-exposição-gradual) | Exposição gradual | 9% | 0 falhas em 14 636 pedidos, com dados em bruto | | |
 | [4.2](#42-revogação-automática) | Revogação automática | 13,5% | 6 revogações em 6, com carga | Outras falhas | |
@@ -380,7 +380,7 @@ Cada contentor consulta o seu `/actuator/health`, que inclui a ligação à base
 **Em prod, em 2027-01-02:**
 
 - [x] Instância da biblioteca bloqueada com SIGSTOP: dada como não saudável ao fim de 37 s e substituída aos 113 s. Falharam 16 de 731 pedidos, todos antes da deteção; a partir daí, nenhum ([log](evidencias/3.7-nao-saudavel.log)).
-- [ ] Rollback automático em prod, com a versão antes e depois: `3.7-rollback.log`.
+- [x] Versão que nunca fica saudável, dada ao Swarm sem canary: o rollback começou aos 308 s e acabou aos 353 s, com a versão anterior (`1e88f94`) e 2 instâncias saudáveis. Falharam 0 de 1 918 pedidos, porque uma instância só é trocada quando a nova está saudável ([log](evidencias/3.7-rollback.log)).
 
 ### 3.8 Canary
 
