@@ -1,21 +1,18 @@
-# illu, 2027-01-02T10:34:55Z: the image of each service and of each running instance
-dev library ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
-    instance ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
-staging library ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
-    instance ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
-    instance ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
-prod library lms-prodfail:health
-    instance lms-prodfail:health
-    instance ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
-    instance ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
-dev users ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401
-    instance ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401
-staging users ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401
-    instance ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401
-    instance ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401
-prod users ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3
-    instance ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3
-    instance ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3
-# library-main-12.log:Published ghcr.io/acacoutinho/lms-library:1e88f94e30ac@sha256:fa2c26eb6139a0011f6770bfef4c7fe14f86fade0d43ce1ae856ec3051eb6c4a
-# users-main-12.log:Published ghcr.io/acacoutinho/lms-users:c8a8009bb23f@sha256:74a5521d692765356c181e93c0a957325d120eeb55572b0f93daaf6d81cc44c3
-# users-main-13.log:Published ghcr.io/acacoutinho/lms-users:1e88f94e30ac@sha256:0b58cee0892579c7df7e3345fdd3122961845b17dcfa7f70b85d6dd45b705401
+# illu, 2027-01-02T11:10:06Z: the image of each service and of each running instance
+dev library ghcr.io/acacoutinho/lms-library:4f5d0ad40883@sha256:a81ba8bc551180674ce2079144cb1c3a7f4dd6a037b700286c9d7fd17e632a9b
+instance ghcr.io/acacoutinho/lms-library:4f5d0ad40883@sha256:a81ba8bc551180674ce2079144cb1c3a7f4dd6a037b700286c9d7fd17e632a9b
+staging library ghcr.io/acacoutinho/lms-library:4f5d0ad40883@sha256:a81ba8bc551180674ce2079144cb1c3a7f4dd6a037b700286c9d7fd17e632a9b
+instance ghcr.io/acacoutinho/lms-library:4f5d0ad40883@sha256:a81ba8bc551180674ce2079144cb1c3a7f4dd6a037b700286c9d7fd17e632a9b
+prod library ghcr.io/acacoutinho/lms-library:4f5d0ad40883@sha256:a81ba8bc551180674ce2079144cb1c3a7f4dd6a037b700286c9d7fd17e632a9b
+instance ghcr.io/acacoutinho/lms-library:4f5d0ad40883@sha256:a81ba8bc551180674ce2079144cb1c3a7f4dd6a037b700286c9d7fd17e632a9b
+instance ghcr.io/acacoutinho/lms-library:4f5d0ad40883@sha256:a81ba8bc551180674ce2079144cb1c3a7f4dd6a037b700286c9d7fd17e632a9b
+dev users ghcr.io/acacoutinho/lms-users:4f5d0ad40883@sha256:aac6cf75b908b39b02a6160894a0d8dd858d42570dfe47a50d9ac94d504b979a
+instance ghcr.io/acacoutinho/lms-users:4f5d0ad40883@sha256:aac6cf75b908b39b02a6160894a0d8dd858d42570dfe47a50d9ac94d504b979a
+staging users ghcr.io/acacoutinho/lms-users:4f5d0ad40883@sha256:aac6cf75b908b39b02a6160894a0d8dd858d42570dfe47a50d9ac94d504b979a
+instance ghcr.io/acacoutinho/lms-users:4f5d0ad40883@sha256:aac6cf75b908b39b02a6160894a0d8dd858d42570dfe47a50d9ac94d504b979a
+instance ghcr.io/acacoutinho/lms-users:4f5d0ad40883@sha256:aac6cf75b908b39b02a6160894a0d8dd858d42570dfe47a50d9ac94d504b979a
+prod users ghcr.io/acacoutinho/lms-users:4f5d0ad40883@sha256:aac6cf75b908b39b02a6160894a0d8dd858d42570dfe47a50d9ac94d504b979a
+instance ghcr.io/acacoutinho/lms-users:4f5d0ad40883@sha256:aac6cf75b908b39b02a6160894a0d8dd858d42570dfe47a50d9ac94d504b979a
+instance ghcr.io/acacoutinho/lms-users:4f5d0ad40883@sha256:aac6cf75b908b39b02a6160894a0d8dd858d42570dfe47a50d9ac94d504b979a
+published by lms-library/main #13: ghcr.io/acacoutinho/lms-library:4f5d0ad40883@sha256:a81ba8bc551180674ce2079144cb1c3a7f4dd6a037b700286c9d7fd17e632a9b
+published by lms-users/main #14: ghcr.io/acacoutinho/lms-users:4f5d0ad40883@sha256:aac6cf75b908b39b02a6160894a0d8dd858d42570dfe47a50d9ac94d504b979a

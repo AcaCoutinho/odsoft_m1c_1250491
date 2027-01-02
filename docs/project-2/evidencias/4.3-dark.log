@@ -1,0 +1,22 @@
+# illu, prod, 2027-01-02: dark, commit 4f5d0ad. Each run reads a book 6 times with each of 2 readers, 9 runs
+
+== lms-feature #29 Finished: SUCCESS
+{"name":"related-books","state":"OFF","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:43:16.948027Z"}
+{"name":"related-books","state":"DARK","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T11:09:14.401258Z"}
+ok manuel@gmail.com gets 404
+ok joao@gmail.com gets 404
+
+== lms-feature #37 Finished: SUCCESS
+{"name":"related-books","state":"DARK","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T11:09:39.884370Z"}
+{"name":"related-books","state":"DARK","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T11:09:43.086539Z"}
+ok manuel@gmail.com gets 404
+ok joao@gmail.com gets 404
+
+== lms-feature #39 Finished: SUCCESS
+state  outcome    uses  empty     p50 ms     p95 ms
+BETA   hidden      108    108        0.0        0.0
+BETA   ok          108      0        4.0        7.2
+DARK   hidden      144    144        0.0        0.0
+DARK   ok          108      0        3.1       37.7
+OFF    hidden       36     36        0.0        0.0
+ON     ok           12      0        3.7        4.8

@@ -1,0 +1,19 @@
+# illu, prod, 2027-01-02: beta, with one reader included and the other left out, and then on
+
+== lms-feature #7 Finished: SUCCESS
+{"name":"related-books","state":"DARK","betaUsers":[],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:41:25.916720Z"}
+{"name":"related-books","state":"BETA","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:41:41.767290Z"}
+ok manuel@gmail.com gets 200
+ok joao@gmail.com gets 404
+
+== lms-feature #24 Finished: SUCCESS
+{"name":"related-books","state":"BETA","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:42:35.882473Z"}
+{"name":"related-books","state":"BETA","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:42:40.781256Z"}
+ok manuel@gmail.com gets 200
+ok joao@gmail.com gets 404
+
+== lms-feature #26 Finished: SUCCESS
+{"name":"related-books","state":"BETA","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:42:40.781256Z"}
+{"name":"related-books","state":"ON","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:43:13.991287Z"}
+ok manuel@gmail.com gets 200
+ok joao@gmail.com gets 200

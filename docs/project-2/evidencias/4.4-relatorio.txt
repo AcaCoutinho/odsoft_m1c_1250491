@@ -1,0 +1,10 @@
+# illu, prod, 2027-01-02: feature.sh prod report, after all the states
+
+== lms-feature #39 Finished: SUCCESS
+state  outcome    uses  empty     p50 ms     p95 ms
+BETA   hidden      108    108        0.0        0.0
+BETA   ok          108      0        4.0        7.2
+DARK   hidden      144    144        0.0        0.0
+DARK   ok          108      0        3.1       37.7
+OFF    hidden       36     36        0.0        0.0
+ON     ok           12      0        3.7        4.8
