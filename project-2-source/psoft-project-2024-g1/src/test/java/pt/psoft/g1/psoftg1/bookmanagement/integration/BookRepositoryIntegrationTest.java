@@ -1,6 +1,7 @@
 package pt.psoft.g1.psoftg1.bookmanagement.integration;
 
 import jakarta.persistence.PersistenceException;
+import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -131,5 +132,19 @@ class BookRepositoryIntegrationTest {
         final List<?> indexes = entityManager.getEntityManager().createNativeQuery(
                 "select lower(index_name) from information_schema.indexes where lower(table_name) = 'book_authors'").getResultList();
         assertThat(indexes.stream().map(Object::toString)).contains("ix_book_authors_book", "ix_book_authors_author");
+    }
+
+    @Test
+    void theAuthorsOfSeveralBooksAreReadTogether() {
+        entityManager.clear();
+        final var statistics = entityManager.getEntityManager().getEntityManagerFactory()
+                .unwrap(SessionFactory.class).getStatistics();
+        final List<Book> books = bookRepository.findByTitle("o");
+        assertThat(books).hasSize(3);
+
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+        books.forEach(b -> assertThat(b.getAuthors()).isNotEmpty());
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
     }
 }

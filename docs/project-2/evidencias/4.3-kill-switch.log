@@ -1,0 +1,27 @@
+# illu, prod, 2027-01-02: from on to off, commit 1e88f94
+
+== lms-feature #26 Finished: SUCCESS
+{"name":"related-books","state":"BETA","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:42:40.781256Z"}
+{"name":"related-books","state":"ON","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:43:13.991287Z"}
+ok manuel@gmail.com gets 200
+ok joao@gmail.com gets 200
+
+== lms-feature #27 Finished: SUCCESS
+{"name":"related-books","state":"ON","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:43:13.991287Z"}
+{"name":"related-books","state":"OFF","betaUsers":["manuel@gmail.com"],"modifiedBy":"9,maria@gmail.com","modifiedAt":"2027-01-02T10:43:16.948027Z"}
+ok manuel@gmail.com gets 404
+ok joao@gmail.com gets 404
+
+# instances of lms-prod_library before, 2027-01-02T10:43:10Z
+instance f7e7f33892ce started 2027-01-02T10:32:56.562425475Z restarts 0
+instance 7723c1a471c9 started 2027-01-01T23:37:26.642560722Z restarts 0
+# instances after, 2027-01-02T10:43:21Z
+instance f7e7f33892ce started 2027-01-02T10:32:56.562425475Z restarts 0
+instance 7723c1a471c9 started 2027-01-01T23:37:26.642560722Z restarts 0
+
+# logs of the two instances
+7723c1a471c9 2027-01-02T10:43:13.991656111Z related-books changed from=BETA to=ON betaUsers=1 by=9
+f7e7f33892ce 2027-01-02T10:43:14.184977505Z related-books state=ON outcome=ok books=3 us=3897
+7723c1a471c9 2027-01-02T10:43:16.948327026Z related-books changed from=ON to=OFF betaUsers=1 by=9
+7723c1a471c9 2027-01-02T10:43:17.105904417Z related-books state=OFF outcome=hidden books=0 us=0
+f7e7f33892ce 2027-01-02T10:43:17.144930756Z related-books state=OFF outcome=hidden books=0 us=0
